@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Build a release of the PHP course: only the reviewed pages go live.
 
-Run from the php-course checkout, pointing at a checkout of the release branch
-(a branch cut from main):
+One folder, branches only. With a clean tree, switch to the release branch
+(cut from main), then run this script straight out of the php-course branch:
 
-    python3 scripts/php-release.py ../phillipharrington.com-release
+    git switch php-release && git reset --hard origin/main
+    git show php-course:scripts/php-release.py > /tmp/php-release.py
+    python3 /tmp/php-release.py
+
+It reads the course from the php-course branch (via git archive, no second
+checkout) and writes into the current checkout.
 
 It brings over the shared pieces from this checkout (components, styles,
 build settings, deploy script, the home page), each published lesson's
@@ -16,12 +21,16 @@ keeps only the words the live pages use. Nothing is committed or deployed.
 """
 import pathlib, re, shutil, sys
 
-SRC = pathlib.Path(__file__).resolve().parent.parent
-if len(sys.argv) != 2:
-    sys.exit(__doc__)
-DST = pathlib.Path(sys.argv[1]).resolve()
-if not (DST / '.git').exists():
-    sys.exit(f'{DST} is not a git checkout')
+import subprocess, tempfile
+DST = pathlib.Path(subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True, check=True).stdout.strip())
+branch = subprocess.run(['git', 'branch', '--show-current'], capture_output=True, text=True, cwd=DST).stdout.strip()
+if branch != 'php-release':
+    sys.exit(f'switch to the php-release branch first (on {branch!r})')
+if subprocess.run(['git', 'status', '--porcelain'], capture_output=True, text=True, cwd=DST).stdout.strip():
+    sys.exit('the working tree has uncommitted changes; commit or stash them first')
+SRC = pathlib.Path(tempfile.mkdtemp(prefix='php-course-'))
+archive = subprocess.run(['git', 'archive', 'php-course'], capture_output=True, check=True, cwd=DST).stdout
+subprocess.run(['tar', '-x', '-C', str(SRC)], input=archive, check=True)
 
 SHARED = [
     'content/components', 'src/styles/style.css', 'src/app.js', 'site.config.js',
