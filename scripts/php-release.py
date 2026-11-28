@@ -7,7 +7,8 @@ Run from the php-course checkout, pointing at a checkout of the release branch
     python3 scripts/php-release.py ../phillipharrington.com-release
 
 It brings over the shared pieces from this checkout (components, styles,
-build settings, deploy script, the home page), copies the pages listed in
+build settings, deploy script, the home page), each published lesson's
+screenshots (public/img/php/<slug>), copies the pages listed in
 scripts/php-published.txt plus /php and /php/vocabulary, and then makes every
 link into the course point only at pages that are live: links to unreleased
 lessons become plain text, /php lists the rest as coming, and the vocabulary
@@ -45,6 +46,15 @@ for rel in SHARED:
     else:
         d.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(s, d)
+
+# 1b. Screenshots: each published lesson's image folder, fresh
+imgs = DST / 'public/img/php'
+if imgs.exists():
+    shutil.rmtree(imgs)
+for slug in published:
+    s = SRC / 'public/img/php' / slug
+    if s.is_dir():
+        shutil.copytree(s, imgs / slug)
 
 # 2. Pages: start the course folder fresh, so nothing unreleased lingers
 course = DST / 'content/pages/php'
