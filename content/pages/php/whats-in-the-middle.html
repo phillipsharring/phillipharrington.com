@@ -185,6 +185,14 @@
                 <cde>Ctrl+C</cde>.</part
             >
         </breakdown>
+        <screenshot
+            img="php/whats-in-the-middle/compose-up-running"
+            wide
+            w="2046"
+            h="1214"
+            alt="Terminal: docker compose up running, with nginx's start-up notices from proxy-1 and Compose's key menu at the bottom: View in Docker Desktop, View Config, Enable Watch, Detach."
+            caption="Both up and waiting. This terminal is busy now; leave it be."
+        />
         <p>
             From a second <term def="terminal">terminal</term>, ask PHP directly, then through the
             proxy:
@@ -304,7 +312,8 @@ curl -i http://localhost:8000</code-block>
             <li>
                 <strong
                     >The first <cde>X-Forwarded-For</cde> entry is whatever the visitor
-                    typed.</strong>
+                    typed.</strong
+                >
                 Code that trusts it lets anyone pick their own address, and dodge any limit keyed on
                 it.
             </li>
