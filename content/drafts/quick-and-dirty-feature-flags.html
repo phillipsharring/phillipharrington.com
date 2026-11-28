@@ -1,0 +1,233 @@
+<layout name="default" title="Quick and Dirty Feature Flags" />
+<page-head>
+    <meta
+        name="description"
+        content="Feature flags let your team merge unfinished code, and that's what keeps PRs small. You don't need LaunchDarkly yet: a config file and a five-line helper go a long way. Plus when to graduate to a platform."
+    />
+    <meta
+        name="keywords"
+        content="feature flags, feature toggles, small PRs, PHP, Laravel, Blade, LaunchDarkly, Unleash, continuous integration, merging unfinished code, software development, Phillip Harrington"
+    />
+    <meta
+        property="og:description"
+        content="Why your team doesn't need LaunchDarkly yet: a config file, a five-line helper, and permission to merge unfinished code."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://phillipharrington.com/quick-and-dirty-feature-flags" />
+    <meta property="og:title" content="Quick and Dirty Feature Flags" />
+    <!-- TK: placeholder path. The og image isn't made yet. -->
+    <meta
+        property="og:image"
+        content="https://phillipharrington.com/img/quick-and-dirty-feature-flags-og.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="TK" />
+</page-head>
+<article>
+    <spaced>
+        <tk
+            >hero image: a single light switch taped to a wall with duct tape, labeled
+            "new_billing_flow," next to a giant, blinking enterprise control panel. Add the credits
+            line at the foot when it's made.</tk
+        >
+        <heading h1 id="quick-and-dirty-feature-flags">Quick and Dirty Feature Flags</heading>
+        <byline date="May 2026">Phillip Harrington</byline>
+        <p class="text-th-muted font-serif text-sm italic">
+            First published on LinkedIn, May 2026.
+        </p>
+        <comment-count />
+        <tldr>
+            Feature flags give your team permission to merge unfinished code, and that's what keeps
+            PRs small. You don't need LaunchDarkly yet. A config file and a five-line helper will
+            carry a small-to-mid team a long way.
+        </tldr>
+        <hr />
+        <p>
+            I've been ranting about <lnk to="/nobody-reviews-a-70-file-pr">small PRs</lnk> and
+            <lnk to="/the-ticket-that-ate-your-sprint">breaking down tickets</lnk>. The pushback I
+            always get, from the strawman in my head, is the same:
+        </p>
+        <quote>
+            "Sure, Phil, but how am I supposed to ship a feature that isn't finished yet? Half-built
+            code goes to prod, users see weird half-rendered junk, on-call gets paged, everybody
+            loses."
+        </quote>
+        <p>
+            Fair point. So here's the missing piece nobody explains when they preach the gospel of
+            small PRs: feature flags. And no, you don't need LaunchDarkly.
+        </p>
+
+        <heading h2 id="the-cycle-that-produces-monster-prs"
+            >The Cycle That Produces Monster PRs</heading
+        >
+        <p>
+            A dev gets handed a two-week ticket and starts building. The work is too tangled to ship
+            piece by piece. Half of it is wrong without the rest, so they hold the branch. The
+            branch keeps growing. By the end they're rebasing daily, the PR is 4,000 lines, and the
+            reviewer skims it, because nobody can hold 4,000 lines in their head. Bugs slip through.
+            The cycle repeats next sprint.
+        </p>
+        <p>
+            The dev didn't want a monster PR. They were trying to be responsible by not shipping
+            half a feature. That's the bind feature flags break.
+        </p>
+
+        <heading h2 id="the-unlock">The Unlock</heading>
+        <p>
+            You merge code daily, even unfinished code, but you wrap the user-visible parts in a
+            flag check. The flag stays off in production. Users don't see the half-built thing.
+            Reviewers see small, focused PRs landing one after another. When the feature is done,
+            you flip the flag. If something breaks, you flip it back.
+        </p>
+        <p>The PRs stay small because the code is gated, not absent.</p>
+
+        <heading h2 id="quick-and-dirty">Quick and Dirty</heading>
+        <p>
+            You don't need a platform for this. A config file and a helper function get you 80% of
+            the value. Here's the entire library:
+        </p>
+        <!-- prettier-ignore -->
+        <code-block>// config/features.php
+return [
+    'new_billing_flow'    =&gt; false,
+    'csv_export_v2'       =&gt; true,
+    'experimental_search' =&gt; false,
+];</code-block>
+        <!-- prettier-ignore -->
+        <code-block>// app/helpers.php
+function feature(string $name): bool {
+    static $flags = null;
+    $flags ??= require __DIR__ . '/../config/features.php';
+    return $flags[$name] ?? false;
+}</code-block>
+        <p>Now, in your code:</p>
+        <!-- prettier-ignore -->
+        <code-block>if (feature('new_billing_flow')) {
+    return $this-&gt;renderNewBillingFlow($invoice);
+} else {
+    return $this-&gt;renderLegacyBillingFlow($invoice);
+}</code-block>
+        <p>Or, in a template:</p>
+        <!-- prettier-ignore -->
+        <code-block>&lt;div&gt;
+    @if(feature('team_invites'))
+        &lt;a href="/admin/teams/invite"&gt;Invite team members.&lt;/a&gt;
+    @endif
+&lt;/div&gt;</code-block>
+        <p>
+            That's the whole system. Five lines of helper, one config file, and a habit of wrapping
+            new behavior in a check until it's ready.
+        </p>
+
+        <heading h3 id="a-note-on-the-static-variable">A Note on the Static Variable</heading>
+        <p>
+            <cde>static $flags = null</cde> caches the config inside the function, across calls in a
+            single request. If you've got static-variable hesitancy (a defensible position, since
+            statics hide state and complicate tests), you have cleaner options:
+        </p>
+        <list>
+            <li>
+                <strong>Skip the cache.</strong>
+                PHP's opcache makes <cde>require</cde> nearly free; you're just allocating a small
+                array on each call. Profile before you optimize.
+            </li>
+            <li>
+                <strong>Wrap it in a class with a singleton lifecycle</strong>, registered through
+                your container. Laravel's <cde>app()-&gt;singleton()</cde> or Symfony's service
+                container gives you the same single instance, and you can swap the binding in tests.
+            </li>
+            <li>
+                <strong>Inject a <cde>FeatureFlags</cde> service</strong> as a proper dependency.
+                The most senior path, but it breaks the "dirt simple" promise, and the whole point
+                of this pattern is staying out of architecture conversations until you actually need
+                them.
+            </li>
+        </list>
+        <p>
+            The static in the helper is fine for the dirt-simple tier. If your codebase already has
+            DI discipline, do it the disciplined way. The implementation doesn't matter much. The
+            habit of gating new code does.
+        </p>
+
+        <heading h3 id="from-shipping-this">From Shipping This in Real Codebases</heading>
+        <list>
+            <li>
+                <strong>Default to <cde>false</cde>.</strong>
+                An unknown flag name returns false. New code stays dark until you turn it on on
+                purpose.
+            </li>
+            <li>
+                <strong>Name flags after the feature, not the implementation.</strong>
+                <cde>new_billing_flow</cde> ages well. <cde>use_new_invoice_calculator_v3</cde> does
+                not.
+            </li>
+            <li>
+                <strong>Plan to delete them.</strong>
+                Every flag is technical debt with a half-life. Once a feature is launched and
+                stable, rip out the flag and the dead branch. Otherwise your codebase becomes a
+                museum of toggles nobody remembers.
+            </li>
+        </list>
+
+        <heading h2 id="when-to-graduate">When to Graduate</heading>
+        <p>
+            The config-file version handles more than people expect. It breaks down when you need
+            any of these:
+        </p>
+        <list>
+            <li>
+                <strong>Per-tenant flags.</strong>
+                "Turn this on for ACME Corp, but not for everyone else." A boolean isn't enough. You
+                need a check against the tenant ID, and you probably want it stored somewhere
+                editable.
+            </li>
+            <li>
+                <strong>Percentage rollouts.</strong>
+                "Show this to 5% of users, then 25%, then 100%." That's a real platform feature.
+            </li>
+            <li>
+                <strong>Runtime toggles.</strong>
+                Flipping a flag without redeploying. Useful for incident response.
+            </li>
+            <li>
+                <strong>Audit trails.</strong>
+                Who turned what on, and when. Required in some regulated environments.
+            </li>
+        </list>
+        <p>
+            If you really need any of those, LaunchDarkly, Unleash or your own database-backed
+            system earns its keep.
+        </p>
+        <p>
+            But most teams reach for those tools the way developers reach for Redux: about a year
+            before they need them. A config file of booleans, a helper function, and discipline
+            about wrapping new features will carry a small-to-mid team a long way.
+        </p>
+
+        <heading h2 id="the-actual-lesson">The Actual Lesson</heading>
+        <p>
+            Feature flags give your team permission to merge unfinished code. The toggle is just
+            how.
+        </p>
+        <p>
+            That permission is what unlocks small PRs, daily merges, and review cycles that don't
+            bleed across two sprints. Without it, your team will keep producing 4,000-line PRs no
+            matter how loudly you preach "break it down." The mechanism matters more than the
+            lecture.
+        </p>
+        <p>
+            A senior engineer once told me the difference between a junior team and a senior team is
+            what they're allowed to merge. Junior teams ship finished features in big chunks. Senior
+            teams ship unfinished code on purpose, behind flags, and turn it on when it's ready. The
+            work happens in the open, and the blast radius stays small.
+        </p>
+        <two-dollars>
+            <p>
+                Your team doesn't need a feature flag platform. They need permission to merge
+                unfinished code, and a five-line helper function to make it safe.
+            </p>
+        </two-dollars>
+    </spaced>
+    <inject-comments />
+</article>

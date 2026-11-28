@@ -1,0 +1,182 @@
+<layout name="default" title="Nobody Reviews a 70-File PR" />
+<page-head>
+    <meta
+        name="description"
+        content="Why small pull requests beat big ones, why 70-file PRs keep happening anyway, and how to make your work mergeable before it's finished: unwired code first, feature flags for the rest."
+    />
+    <meta
+        name="keywords"
+        content="pull requests, small PRs, code review, merge conflicts, QA, feature flags, ticket breakdown, continuous integration, software development, Phillip Harrington"
+    />
+    <meta
+        property="og:description"
+        content="If your PR touches 70 files, nobody is reviewing it. They're approving it so it goes away. Why big PRs hurt, why they keep happening, and how to stop."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://phillipharrington.com/nobody-reviews-a-70-file-pr" />
+    <meta property="og:title" content="Nobody Reviews a 70-File PR" />
+    <!-- TK: placeholder path. The og image isn't made yet. -->
+    <meta
+        property="og:image"
+        content="https://phillipharrington.com/img/nobody-reviews-a-70-file-pr-og.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="TK" />
+</page-head>
+<article>
+    <spaced>
+        <tk
+            >hero image: a reviewer slumped at a desk, scrolling an endless diff, with GitHub's
+            "Large diffs are not rendered by default" on the screen. Add the credits line at the
+            foot when it's made.</tk
+        >
+        <heading h1 id="nobody-reviews-a-70-file-pr">Nobody Reviews a 70-File PR</heading>
+        <byline date="Apr 2026">Phillip Harrington</byline>
+        <p class="text-th-muted font-serif text-sm italic">
+            First published on LinkedIn, April 2026.
+        </p>
+        <comment-count />
+        <tldr>
+            If your PR touches 70 files, nobody is reviewing it. They're approving it so it goes
+            away, or ignoring it forever. The 70-file PR is a planning failure, and the fix is
+            shaped like a feature flag.
+        </tldr>
+        <hr />
+        <p>
+            I've been reviewing pull requests for a long time, and I have seen some absolute units.
+            60 files. 70 files. PRs so long that GitHub gives up and says "Large diffs are not
+            rendered by default."
+        </p>
+        <p>
+            Everyone already knows big PRs are bad. I don't think people appreciate how many things
+            go wrong at once. So let me speed-run it.
+        </p>
+
+        <heading h2 id="everything-goes-wrong-at-once">Everything Goes Wrong at Once</heading>
+        <list>
+            <li>
+                <strong>Reviewer fatigue.</strong>
+                Nobody is carefully reading 70 files of changes. They're not. Their eyes glaze over
+                around file 15, and the rest gets a courtesy scroll. "Looks good to me" becomes
+                "looks like a lot to me, but I don't want to be here anymore."
+            </li>
+            <li>
+                <strong>Merge conflicts.</strong>
+                The longer a branch lives and the more files it touches, the more likely it
+                conflicts with main. And when it does, it's not one conflict. It's twelve, in files
+                you changed four days ago and barely remember. I've heard this called "conflict
+                hell," as if that's different from plain old conflicts. It's not. It's conflicts.
+                Only a lot of them.
+            </li>
+            <li>
+                <strong>Testing.</strong>
+                The acceptance criteria read like a Dickens novel. It is truly the worst of times.
+                (As Spock once said, quoting Dickens: "It was the best of times, it was the worst of
+                times." He was talking about Kirk's birthday, but he could easily have been talking
+                about your QA checklist.)
+            </li>
+            <li>
+                <strong>Comment volume.</strong>
+                If the reviewer does engage, you might get 40 comments back. That's demoralizing
+                even if half of them are nitpicks, because you still have to address every one.
+            </li>
+            <li>
+                <strong>The fundamental misstep.</strong>
+                This is the real killer. If the dev made a questionable design choice early on,
+                something imprecise or just slightly off, that choice is now baked into 70 files.
+                The reviewer catches it in file 3, and the whole thing goes back to the drawing
+                board. Days of work, and everyone involved feels it.
+            </li>
+            <li>
+                <strong>Deployment risk.</strong>
+                More surface area, more things that can go sideways, and it's harder to isolate what
+                broke.
+            </li>
+            <li>
+                <strong>The QA loop from hell.</strong>
+                QA won't find every bug in one pass. They hit a blocker on the third test case and
+                kick it back. The dev fixes it and sends it back. QA starts over and finds a new
+                issue on test case seven. Repeat until everyone involved is questioning their career
+                choices.
+            </li>
+        </list>
+
+        <heading h2 id="small-prs-flip-all-of-it">Small PRs Flip All of It</heading>
+        <p>
+            The reviewer actually reads it. Merge conflicts are rare and trivial. Testing is
+            focused. Comments are manageable. A bad design choice gets caught in a 5-file PR before
+            it metastasizes into a 70-file one. Deploys are low-risk. QA finds the bug, you fix the
+            bug, done.
+        </p>
+        <p>
+            None of this is controversial. Everyone nods along when you say "keep PRs small." Then
+            Monday morning, someone opens a 70-file PR anyway.
+        </p>
+
+        <heading h2 id="why-big-prs-keep-happening">Why Big PRs Keep Happening</heading>
+        <p>Here's the pattern I see over and over.</p>
+        <list>
+            <li>
+                <strong>One feature, one ticket, one PR.</strong>
+                It's a simple, natural mapping, and it creates a massive problem. If nobody breaks
+                the feature ticket into smaller pieces, the PR won't come in smaller pieces either.
+                The dev gets a ticket that says "build the widget dashboard," so they build the
+                entire widget dashboard in one branch. That's what the ticket said.
+            </li>
+            <li>
+                <strong>Not enough planning up front.</strong>
+                Not enough thinking about which pieces can land on their own. Not enough asking
+                "what's the smallest useful thing I can merge first?" The dev starts building from
+                one end and doesn't stop until the feature is done.
+            </li>
+        </list>
+        <p>And then there's the cause I think is the real one, the one nobody talks about.</p>
+        <p>
+            <strong>Developers who work alone work in giant chunks.</strong>
+            Nothing pushes them to break things up. The work becomes one big pile, and they keep
+            committing to the same branch until it's done. Because it feels like one big pile, they
+            don't push back on the scope of the ticket, either. They just absorb it. A 70-file PR
+            (or, heck, a commit with no PR at all) is what happens when someone works in isolation
+            and nobody asks, "Hey, can we land some of this early?"
+        </p>
+
+        <heading h2 id="how-to-fix-it">How to Fix It</heading>
+        <p>The trick is making your work mergeable before it's finished. A few ways:</p>
+        <list>
+            <li>
+                <strong>Do the unwired new code first.</strong>
+                Building a new service, a new API endpoint, a new utility? Write it, test it, merge
+                it. Nobody cares that it isn't wired up to anything yet. It exists, it works, it got
+                reviewed in isolation, and the diff is sane.
+            </li>
+            <li>
+                <strong>Make feature flags your whole strategy.</strong>
+                Not a nice-to-have. If you're building a new UI, put it behind a feature flag from
+                day one. Merge it to main, hidden. Nobody sees it. You get small PRs, continuous
+                integration, and the ability to turn the whole thing on when it's ready.
+            </li>
+        </list>
+        <p>
+            Same on the backend. New endpoints that nothing calls yet? Merge them. New data models?
+            Merge them. Unimplemented services or gateways? You know what to do. Keep things unwired
+            until the final, small PR that connects everything and flips the switch.
+        </p>
+        <p>
+            The goal is never to have a branch that's lived for two weeks and touched 70 files. If
+            your branch is more than a day or two old, something went wrong in the planning.
+        </p>
+        <p>If your PR is too big to review, it was too big to write.</p>
+        <p>
+            This is a living rant. Next up:
+            <lnk to="/the-ticket-that-ate-your-sprint">a worked example</lnk> of breaking a real-ish
+            ticket into pieces, and then
+            <lnk to="/quick-and-dirty-feature-flags">the feature flags themselves</lnk>, no platform
+            required.
+        </p>
+        <two-dollars>
+            <p>Break the work up before you start, not after the reviewer asks you to.</p>
+        </two-dollars>
+    </spaced>
+    <inject-comments />
+</article>

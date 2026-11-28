@@ -1,0 +1,137 @@
+<layout name="default" title="Scanner Bot Honey Trap" />
+<page-head>
+    <meta
+        name="description"
+        content="The CloudFront function in front of Reuse Lists answers scanner bots with a 301 to the NIST page for the exact CVE they're probing for. About 150 lines at the edge, and the false-positive math behind it."
+    />
+    <meta
+        name="keywords"
+        content="CloudFront Functions, scanner bots, CVE-2024-4577, PHP-CGI, honeypot, edge computing, AWS, web security, 301 redirect, Reuse Lists, Phillip Harrington"
+    />
+    <meta
+        property="og:description"
+        content="Polite revenge at the edge: scanner bots probing Reuse Lists get a 301 to the NIST page for the exact bug they were looking for."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://phillipharrington.com/scanner-bot-honey-trap" />
+    <meta property="og:title" content="Scanner Bot Honey Trap" />
+    <!-- TK: placeholder path. The og image isn't made yet. -->
+    <meta
+        property="og:image"
+        content="https://phillipharrington.com/img/scanner-bot-honey-trap-og.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="TK" />
+</page-head>
+<article>
+    <spaced>
+        <tk
+            >hero image: a little robot with a flashlight jiggling a door handle, and the door opens
+            onto a library shelf with a single book on it, labeled CVE-2024-4577. Add the credits
+            line at the foot when it's made.</tk
+        >
+        <heading h1 id="scanner-bot-honey-trap">Scanner Bot Honey Trap</heading>
+        <byline date="Jun 2026">Phillip Harrington</byline>
+        <p class="text-th-muted font-serif text-sm italic">
+            First published on LinkedIn, June 2026.
+        </p>
+        <comment-count />
+        <tldr>
+            The CloudFront function in front of Reuse Lists sends scanner bots a 301 to the NIST
+            page for the exact CVE they're probing for. Polite revenge, about 150 lines, running at
+            the edge.
+        </tldr>
+        <hr />
+        <p>
+            This came up while building
+            <lnk to="https://reuselists.com" blank>Reuse Lists</lnk>, the checklist app I'm working
+            on. Its CloudFront function lives at the edge and runs on every request, and it answers
+            scanner bots with a redirect to the NIST page for the bug they're scanning for.
+        </p>
+        <p>
+            Specifically: CVE-2024-4577, the PHP-CGI argument-injection bug from 2024. By volume,
+            it's the noisiest probe in the Reuse Lists logs. Every flavor of
+            <cde>?-d allow_url_include=on</cde> you can imagine, plus the usual
+            <cde>/wp-admin</cde>, <cde>/.env</cde>, <cde>/.git</cde>, <cde>/xampp</cde>,
+            <cde>/telescope</cde>, <cde>/actuator</cde> and <cde>/wp-login.php</cde>, plus a long
+            tail of credential-file probes like <cde>/service-account.json</cde> and
+            <cde>/aws-ses.env</cde>.
+        </p>
+
+        <heading h2 id="the-trap">The Trap</heading>
+        <p>
+            The function inspects two things: the URI and the query string. If either matches a
+            scanner pattern, it returns this:
+        </p>
+        <!-- prettier-ignore -->
+        <code-block>return {
+    statusCode: 301,
+    statusDescription: 'Moved Permanently',
+    headers: {
+        location: { value: 'https://nvd.nist.gov/vuln/detail/CVE-2024-4577' },
+    },
+};</code-block>
+        <p>
+            Catching the PHP-CGI probe is the satisfying part. Real CVE-2024-4577 payloads show up
+            as query string keys that start with <cde>-</cde> (that's the argument-injection trick).
+            So:
+        </p>
+        <!-- prettier-ignore -->
+        <code-block>var qsKeys = Object.keys(request.querystring || {});
+var isPhpCgiProbe = false;
+for (var i = 0; i &lt; qsKeys.length; i++) {
+    if (qsKeys[i].charAt(0) === '-' || qsKeys[i] === '') {
+        isPhpCgiProbe = true;
+        break;
+    }
+}</code-block>
+        <p>
+            The path checks are a chain of regexes covering the categories that actually show up in
+            the logs: WordPress paths, framework debug endpoints (Laravel Telescope, Spring
+            Actuator, Symfony Profiler, Yii debug), Docker registry, Atlassian Jira, F5 BIG-IP,
+            Microsoft Exchange ECP, observability stacks, and a deep set of credential filenames.
+        </p>
+
+        <heading h2 id="false-positives">False Positives</heading>
+        <p>Posts like this usually gloss over this part, so:</p>
+        <list>
+            <li>
+                Reuse Lists has no <cde>.php</cde> files, no <cde>.sql</cde> files, no
+                <cde>.env</cde> served publicly, and no <cde>/wp-*</cde> paths.
+            </li>
+            <li>
+                Legitimate query strings (<cde>utm_*</cde>, <cde>q=</cde>, <cde>filter=</cde>) never
+                start with <cde>-</cde>.
+            </li>
+            <li>
+                The trap runs <em>before</em> host canonicalization, so it catches probes against
+                all four of the app's domain variants in one shot.
+            </li>
+            <li>
+                If I ever add a route called <cde>/actuator</cde> or <cde>/telescope</cde>, I'll
+                notice on day one.
+            </li>
+        </list>
+
+        <heading h2 id="why-the-cve-page">Why the CVE Page</heading>
+        <p>
+            The redirect to the CVE isn't load-bearing. A 404 would do the same job. But there's a
+            small, real pleasure in picturing a scanner operator looking at their dashboard and
+            seeing a 301 to the NIST page for the exact bug they were probing for.
+        </p>
+        <p>
+            Bots that follow the redirect get educated. Bots that don't follow it burn a few CPU
+            cycles on a 301 and learn nothing. Either way, I get one line in the access log, and it
+            costs a fraction of a cent.
+        </p>
+        <p>The function is <cde>deploy/cloudfront-router.js</cde> in the Reuse Lists repo.</p>
+        <two-dollars>
+            <p>
+                If you control the edge, you control the conversation. A scanner's worst day should
+                be the day it scans you.
+            </p>
+        </two-dollars>
+    </spaced>
+    <inject-comments />
+</article>
