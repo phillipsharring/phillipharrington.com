@@ -36,11 +36,12 @@
         <heading h3 id="reverse-proxy">A Reverse Proxy</heading>
         <p>
             The smallest middle there is: one server in front of your app that takes every request,
-            passes it along, and passes the answer back. It's usually a
-            <term def="web-server">web server</term>, like nginx or Apache, sitting in front of PHP.
-            It does the jobs your code shouldn't have to: <term def="https">HTTPS</term>, sending
-            static files like images and stylesheets, and holding on to slow connections so your app
-            doesn't.
+            passes it along, and passes the answer back. It's usually a web server, like nginx or
+            Apache, sitting in front of PHP, very often on the same machine. That pair, one web
+            server with PHP behind it, is how most simple hosting works, and
+            <xref to="/php/how-php-runs">How PHP Actually Runs</xref> takes it apart. It does the
+            jobs your code shouldn't have to: <term def="https">HTTPS</term>, sending static files
+            like images and stylesheets, and holding on to slow connections so your app doesn't.
         </p>
 
         <heading h3 id="load-balancer">A Load Balancer</heading>
@@ -55,8 +56,8 @@
             A content delivery network: servers all over the world, close to your visitors, that
             keep copies of your files and pages. <term def="dns">DNS</term> points your name at the
             <term def="cdn">CDN</term>, so a visitor in Tokyo gets your stylesheet from a server in
-            Tokyo, and your own server never hears about it. Only what the CDN doesn't have, or
-            isn't allowed to keep, goes all the way back.
+            Tokyo, and your own server never hears about it. Anything it can't keep a copy of, like
+            a logged-in page, a form post or an API call, it passes straight through to your server.
         </p>
 
         <heading h3 id="firewall">A Firewall</heading>
@@ -116,9 +117,11 @@
         <heading h2 id="try-it">Try It</heading>
         <p>
             Put the smallest middle, one reverse proxy, in front of PHP, and see what changes. This
-            one needs three files in a folder. First, <cde>index.php</cde>, which reports what PHP
-            can see:
+            one's a step up from every <sect>Try It</sect> so far: two containers instead of one,
+            three files instead of one, and a new tool, Docker Compose, to start them together. Stay
+            with me. Each file is short, and you'll see what each one does.
         </p>
+        <p>In a folder, first, <cde>index.php</cde>, which reports what PHP can see:</p>
         <code-block example="whats-in-the-middle/index.php" />
         <p>
             Then the proxy's settings, <cde>nginx.conf</cde>. Every request goes to PHP, with the
@@ -177,7 +180,22 @@ curl http://localhost:8000</code-block>
                 the last few if you run several layers.
             </p>
         </nti>
-        <p><cde>Ctrl+C</cde> stops both.</p>
+        <p>Last, take PHP away and leave the proxy standing. From the second terminal:</p>
+        <!-- prettier-ignore -->
+        <code-block>docker compose stop php
+curl -i http://localhost:8000</code-block>
+        <code-note>New here:</code-note>
+        <breakdown>
+            <part code="docker compose stop php"
+                >Stop one service, <cde>php</cde>, and leave the rest running.</part
+            >
+        </breakdown>
+        <p>
+            Three seconds later: <cde>504 Gateway Timeout</cde>. The proxy is fine; the thing behind
+            it isn't answering, and the proxy says so. That's the middle's own error, the one you'll
+            see when the PHP behind a real site falls over. <cde>Ctrl+C</cde> in the first terminal
+            stops the rest.
+        </p>
         <p class="text-th-muted text-base">
             New to Docker or the terminal? <xref to="/php/tools">Tools</xref> has the setup.
         </p>
@@ -226,8 +244,14 @@ curl http://localhost:8000</code-block>
             <li>
                 <strong>The middle has its own errors.</strong> <cde>502 Bad Gateway</cde>: a layer
                 couldn't reach the one behind it. <cde>504 Gateway Timeout</cde>: it gave up
-                waiting, often after a minute or less, so a slow page can fail in the middle while
-                PHP is still working on it.
+                waiting, like the proxy in <sect>Try It</sect>, often after a minute or less, so a
+                slow page can fail in the middle while PHP is still working on it.
+            </li>
+            <li>
+                <strong>"Not a directory," from Docker.</strong> If a file that
+                <cde>compose.yml</cde> mounts doesn't exist when you start it (a typo in its name
+                will do it), Docker makes an empty folder by that name instead, and then can't mount
+                a folder where a file goes. Delete the folder, fix the file's name, and start again.
             </li>
         </list>
 
