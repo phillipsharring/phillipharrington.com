@@ -192,6 +192,22 @@
         <!-- prettier-ignore -->
         <code-block>curl http://localhost:8001
 curl http://localhost:8000</code-block>
+        <screenshot
+            img="php/whats-in-the-middle/curl-direct"
+            wide
+            w="2046"
+            h="281"
+            alt="Terminal: curl http://localhost:8001 shows PHP connected from 192.168.65.1, with no X-Forwarded-For."
+            caption="Straight to PHP: your address, no header."
+        />
+        <screenshot
+            img="php/whats-in-the-middle/curl-through-proxy"
+            wide
+            w="2046"
+            h="281"
+            alt="Terminal: curl http://localhost:8000 shows PHP connected from the proxy, 172.19.0.3, with your address in X-Forwarded-For."
+            caption="Through the proxy: its address, and yours in the header."
+        />
         <p>
             Directly, PHP sees your address, and no <cde>X-Forwarded-For</cde>. Through the proxy,
             PHP sees the proxy's address, and your address arrives in the header instead. Add
@@ -208,6 +224,14 @@ curl http://localhost:8000</code-block>
                 like.</part
             >
         </breakdown>
+        <screenshot
+            img="php/whats-in-the-middle/curl-forged-xff"
+            wide
+            w="2046"
+            h="235"
+            alt="Terminal: curl with a forged X-Forwarded-For of 1.2.3.4 shows PHP receiving 1.2.3.4, then the real address."
+            caption="The lie first, the truth last."
+        />
         <nti>
             <p>
                 PHP gets <cde>1.2.3.4</cde> first, then your real address. The proxy didn't replace
@@ -228,11 +252,20 @@ curl -i http://localhost:8000</code-block>
                 >Stop one service, <cde>php</cde>, and leave the rest running.</part
             >
         </breakdown>
+        <screenshot
+            img="php/whats-in-the-middle/curl-php-stopped"
+            wide
+            w="2046"
+            h="790"
+            alt="Terminal: curl -i http://localhost:8000 with PHP stopped shows HTTP/1.1 502 Bad Gateway from nginx, with the proxy's X-Passed-Through header."
+            caption="PHP is gone. The proxy is still here, and says so."
+        />
         <p>
-            Three seconds later: <cde>504 Gateway Timeout</cde>. The proxy is fine; the thing behind
-            it isn't answering, and the proxy says so. That's the middle's own error, the one you'll
-            see when the PHP behind a real site falls over. <cde>Ctrl+C</cde> in the first terminal
-            stops the rest.
+            Within a few seconds, the proxy answers on its own: <cde>502 Bad Gateway</cde> or
+            <cde>504 Gateway Timeout</cde>, depending on exactly how it finds PHP gone. Either way,
+            the proxy is fine; the thing behind it isn't answering, and the proxy says so. That's
+            the middle's own error, the one you'll see when the PHP behind a real site falls over.
+            <cde>Ctrl+C</cde> in the first terminal stops the rest.
         </p>
         <p class="text-th-muted text-base">
             New to Docker or the terminal? <xref to="/php/tools">Tools</xref> has the setup.
@@ -271,8 +304,7 @@ curl -i http://localhost:8000</code-block>
             <li>
                 <strong
                     >The first <cde>X-Forwarded-For</cde> entry is whatever the visitor
-                    typed.</strong
-                >
+                    typed.</strong>
                 Code that trusts it lets anyone pick their own address, and dodge any limit keyed on
                 it.
             </li>
@@ -282,9 +314,9 @@ curl -i http://localhost:8000</code-block>
             </li>
             <li>
                 <strong>The middle has its own errors.</strong> <cde>502 Bad Gateway</cde>: a layer
-                couldn't reach the one behind it. <cde>504 Gateway Timeout</cde>: it gave up
-                waiting, like the proxy in <sect>Try It</sect>, often after a minute or less, so a
-                slow page can fail in the middle while PHP is still working on it.
+                couldn't reach the one behind it, like the proxy in <sect>Try It</sect>.
+                <cde>504 Gateway Timeout</cde>: it gave up waiting, often after a minute or less, so
+                a slow page can fail in the middle while PHP is still working on it.
             </li>
             <li>
                 <strong>"Not a directory," from Docker.</strong> If a file that
