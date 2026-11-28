@@ -1,0 +1,371 @@
+<layout name="default" title="What's in the Middle" />
+<page-head>
+    <meta
+        name="description"
+        content="Almost no request goes straight from a browser to PHP. Reverse proxies, load balancers, CDNs and firewalls: what each one does, and what they change about what your code sees. A lesson in Web Nerdism w/ PHP 101."
+    />
+    <meta
+        name="keywords"
+        content="reverse proxy, load balancer, CDN, web application firewall, X-Forwarded-For, REMOTE_ADDR, nginx, caching, 502 Bad Gateway, 504 Gateway Timeout, learn PHP"
+    />
+    <meta
+        property="og:description"
+        content="What sits between the browser and your code. A lesson in Web Nerdism w/ PHP 101."
+    />
+</page-head>
+<article>
+    <spaced>
+        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Basics</p>
+        <heading h1 id="whats-in-the-middle">What's in the Middle</heading>
+        <byline date="Nov 2026">Phillip Harrington</byline>
+
+        <!-- Intro -->
+        <p>
+            Client/Server drew two boxes and a line between them. Every <sect>Try It</sect> so far
+            has been exactly that: your <term def="browser">browser</term>, straight to PHP on your
+            own computer. On the real web, the line is a chain. A
+            <term def="request">request</term> passes through several
+            <term def="server">servers</term> before it reaches your code, and each one can answer
+            it, change it, or stop it. Each is a server to whatever is in front of it, and a
+            <term def="client">client</term> to whatever is behind.
+        </p>
+
+        <!-- What is/are -->
+        <heading h2 id="the-pieces">The Pieces</heading>
+
+        <heading h3 id="reverse-proxy">A Reverse Proxy</heading>
+        <p class="text-th-muted italic">"I'll take it from here."</p>
+        <p>
+            The smallest middle there is: one server in front of your app that takes every request,
+            passes it along, and passes the answer back. It's usually a web server, like nginx or
+            Apache, sitting in front of PHP, very often on the same machine. That pair, one web
+            server with PHP behind it, is how most simple hosting works, and
+            How PHP Actually Runs takes it apart. It does the
+            jobs your code shouldn't have to: <term def="https">HTTPS</term>, sending static files
+            like images and stylesheets, and holding on to slow connections so your app doesn't.
+        </p>
+        <!-- prettier-ignore -->
+        <diagram caption="One server, two programs: the proxy faces the world, and PHP faces the proxy.">
+            <svg viewBox="0 0 640 130" role="img" aria-label="Your browser talks to a reverse proxy, which passes the request to PHP behind it; both often run on one server." class="block h-auto w-full"><defs><marker id="m11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--th-faint)"/></marker></defs><rect x="10" y="40" width="130" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="75.0" y="72.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">Your browser</text><rect x="200" y="14" width="430" height="106" rx="8" style="fill:none;stroke:var(--th-border);stroke-width:1.5;stroke-dasharray:5 4"/><text x="415" y="112" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">one server</text><rect x="220" y="40" width="170" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-accent);stroke-width:1.5"/><text x="305.0" y="64.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">Reverse proxy</text><text x="305.0" y="85" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">nginx, Apache</text><rect x="440" y="40" width="170" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="525.0" y="72.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">PHP</text><line x1="143" y1="67" x2="217" y2="67" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m11)"/><line x1="393" y1="67" x2="437" y2="67" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m11)"/></svg>
+        </diagram>
+
+        <heading h3 id="load-balancer">A Load Balancer</heading>
+        <p class="text-th-muted italic">"One of us will take it from here."</p>
+        <p>
+            For when one copy of your app isn't enough. Adding more servers side by side is called
+            horizontal scaling (making one server bigger is vertical scaling). A load balancer is
+            what makes horizontal work: it spreads requests across several app servers, checks which
+            ones are healthy, and stops sending traffic to any that aren't. Visitors never know
+            there's more than one.
+        </p>
+        <!-- prettier-ignore -->
+        <diagram caption="A different app server can answer every request. Visitors never know.">
+            <svg viewBox="0 0 640 214" role="img" aria-label="Your browser talks to a load balancer, which picks one of several app servers for each request." class="block h-auto w-full"><defs><marker id="m12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--th-faint)"/></marker></defs><rect x="10" y="78" width="130" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="75.0" y="110.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">Your browser</text><rect x="210" y="78" width="150" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-accent);stroke-width:1.5"/><text x="285.0" y="110.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">Load balancer</text><rect x="450" y="10" width="170" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="535.0" y="34.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">App server</text><text x="535.0" y="55" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">one</text><line x1="363" y1="105" x2="447" y2="37" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m12)"/><rect x="450" y="78" width="170" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="535.0" y="102.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">App server</text><text x="535.0" y="123" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">two</text><line x1="363" y1="105" x2="447" y2="105" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m12)"/><rect x="450" y="146" width="170" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="535.0" y="170.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">App server</text><text x="535.0" y="191" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">three</text><line x1="363" y1="105" x2="447" y2="173" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m12)"/><line x1="143" y1="105" x2="207" y2="105" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m12)"/></svg>
+        </diagram>
+
+        <heading h3 id="cdn">A CDN</heading>
+        <p class="text-th-muted italic">
+            "I've got a copy. Nobody else needs to take it from here."
+        </p>
+        <p>
+            A content delivery network: servers all over the world, close to your visitors, that
+            keep copies of your files and pages. <term def="dns">DNS</term> points your name at the
+            <term def="cdn">CDN</term>, so a visitor in Tokyo gets your stylesheet from a server in
+            Tokyo, and your own server never hears about it. Anything it can't keep a copy of, like
+            a logged-in page, a form post or an API call, it passes straight through to your server.
+        </p>
+        <!-- prettier-ignore -->
+        <diagram caption="Most requests end at the CDN. The rest go all the way back.">
+            <svg viewBox="0 0 640 132" role="img" aria-label="Your browser asks a CDN near you, which answers from a copy right away; only what it can&#x27;t keep a copy of goes on to your server." class="block h-auto w-full"><defs><marker id="m13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--th-faint)"/></marker></defs><rect x="10" y="40" width="130" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="75.0" y="72.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">Your browser</text><rect x="220" y="40" width="170" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-accent);stroke-width:1.5"/><text x="305.0" y="64.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">CDN</text><text x="305.0" y="85" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">near you, keeps copies</text><rect x="470" y="40" width="160" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="550.0" y="72.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">Your server</text><line x1="143" y1="60" x2="217" y2="60" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m13)"/><line x1="217" y1="76" x2="143" y2="76" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m13)"/><text x="180" y="108" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">a copy, right away</text><line x1="393" y1="67" x2="467" y2="67" style="stroke:var(--th-faint);stroke-width:1.5;stroke-dasharray:4 4" marker-end="url(#m13)"/><text x="430" y="108" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">only what it</text><text x="430" y="122" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">can't keep</text></svg>
+        </diagram>
+        <soaking>
+            <p>
+                This page is one of those copies. This site sits behind a CDN, and what you're
+                reading came from a server somewhere near you.
+            </p>
+        </soaking>
+
+        <heading h3 id="firewall">A Firewall</heading>
+        <p class="text-th-muted italic">"Not you. You're not going anywhere from here."</p>
+        <p>
+            A web application <term def="firewall">firewall</term> reads each request and blocks the
+            ones that look like attacks or floods before they reach you. Useful, and never a reason
+            to skip checking input in your own code: it catches the common attacks, not all of them.
+        </p>
+        <!-- prettier-ignore -->
+        <diagram caption="The firewall reads every request before your code does.">
+            <svg viewBox="0 0 640 160" role="img" aria-label="A visitor and an attack both reach the firewall; the visitor is passed on to your app, and the attack is stopped." class="block h-auto w-full"><defs><marker id="m14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--th-faint)"/></marker></defs><rect x="10" y="14" width="130" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="75.0" y="46.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">A visitor</text><rect x="10" y="96" width="130" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="75.0" y="128.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">An attack</text><rect x="220" y="55" width="160" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-accent);stroke-width:1.5"/><text x="300.0" y="79.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">Firewall</text><text x="300.0" y="100" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">reads every request</text><rect x="460" y="55" width="170" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="545.0" y="87.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">Your app</text><line x1="143" y1="41" x2="217" y2="72" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m14)"/><line x1="383" y1="82" x2="457" y2="82" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m14)"/><line x1="143" y1="123" x2="204" y2="99" style="stroke:var(--th-faint);stroke-width:1.5"/><path d="M199,90 l12,12 M211,90 l-12,12" style="stroke:var(--th-accent);stroke-width:2.5"/><text x="180" y="146" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">stopped here</text></svg>
+        </diagram>
+
+        <side-story title="The Slashdot Effect">
+            In the early 2000s, a link from the tech news site Slashdot could send more visitors to
+            a small site in an hour than it normally saw in a year, and the site would fall over.
+            People called it being "slashdotted." <term def="cache">Caching</term>, and later CDNs,
+            are why a sudden crowd rarely knocks a site over now.
+        </side-story>
+
+        <!-- How it works -->
+        <heading h2 id="how-it-works">How It Works</heading>
+        <p>A busy site's request might go like this:</p>
+        <ol class="marker:text-th-faint list-outside list-decimal space-y-1 pl-[1.15em]">
+            <li>
+                The CDN gets it first. If it has a fresh copy of the answer, it sends that, and it's
+                done.
+            </li>
+            <li>
+                If not, a firewall checks it, and turns away anything that looks like an attack.
+            </li>
+            <li>A <term def="load-balancer">load balancer</term> picks one of the app servers.</li>
+            <li>
+                That server's <term def="reverse-proxy">reverse proxy</term> handles the HTTPS and
+                the static files.
+            </li>
+            <li>What's left reaches PHP.</li>
+        </ol>
+        <!-- prettier-ignore -->
+        <diagram caption="The whole chain, numbered like the list. A small site has only some of it.">
+            <svg viewBox="0 0 732 126" role="img" aria-label="The whole chain, numbered like the list: the browser, then a CDN, a firewall, a load balancer, a reverse proxy, and finally PHP. Any layer can answer, change the request, or stop it." class="block h-auto w-full"><defs><marker id="m15" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--th-faint)"/></marker></defs><rect x="4" y="40" width="96" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="52.0" y="72.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">Browser</text><rect x="126" y="40" width="104" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="178.0" y="64.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">CDN</text><text x="178.0" y="85" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">I've got a copy</text><circle cx="178.0" cy="28" r="9" style="fill:var(--th-page);stroke:var(--th-accent);stroke-width:1.2"/><text x="178.0" y="32" text-anchor="middle" font-size="11" style="fill:var(--th-text)">1</text><line x1="102" y1="67" x2="123" y2="67" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m15)"/><rect x="256" y="40" width="104" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="308.0" y="64.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">Firewall</text><text x="308.0" y="85" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">Not in my house</text><circle cx="308.0" cy="28" r="9" style="fill:var(--th-page);stroke:var(--th-accent);stroke-width:1.2"/><text x="308.0" y="32" text-anchor="middle" font-size="11" style="fill:var(--th-text)">2</text><line x1="232" y1="67" x2="253" y2="67" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m15)"/><rect x="386" y="40" width="104" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="438.0" y="64.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">Load balancer</text><text x="438.0" y="85" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">One of us will</text><circle cx="438.0" cy="28" r="9" style="fill:var(--th-page);stroke:var(--th-accent);stroke-width:1.2"/><text x="438.0" y="32" text-anchor="middle" font-size="11" style="fill:var(--th-text)">3</text><line x1="362" y1="67" x2="383" y2="67" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m15)"/><rect x="516" y="40" width="104" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="568.0" y="64.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">Reverse proxy</text><text x="568.0" y="85" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">I've got it</text><circle cx="568.0" cy="28" r="9" style="fill:var(--th-page);stroke:var(--th-accent);stroke-width:1.2"/><text x="568.0" y="32" text-anchor="middle" font-size="11" style="fill:var(--th-text)">4</text><line x1="492" y1="67" x2="513" y2="67" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m15)"/><rect x="646" y="40" width="70" height="54" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="681.0" y="72.0" text-anchor="middle" font-size="13.5" font-weight="600" style="fill:var(--th-text)">PHP</text><circle cx="681.0" cy="28" r="9" style="fill:var(--th-page);stroke:var(--th-accent);stroke-width:1.2"/><text x="681.0" y="32" text-anchor="middle" font-size="11" style="fill:var(--th-text)">5</text><line x1="622" y1="67" x2="643" y2="67" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#m15)"/><text x="422.0" y="118" text-anchor="middle" font-size="11.5" style="fill:var(--th-muted)">Any layer can answer, change the request, or stop it.</text></svg>
+        </diagram>
+        <p>
+            A small site might have only step four, or none at all. Either way, each layer can
+            change what your code sees:
+        </p>
+        <list>
+            <li>
+                <strong>The address.</strong> PHP's <cde>REMOTE_ADDR</cde> is whoever connected to
+                PHP, which is the last server in the chain, not the visitor. The middle reports the
+                visitor's address in a <term def="header">header</term>, <cde>X-Forwarded-For</cde>,
+                instead.
+            </li>
+            <li>
+                <strong>The protocol.</strong> The visitor used HTTPS, but the last hop to PHP may
+                be plain <term def="http">HTTP</term>. That's the gotcha from the HTTP lesson.
+            </li>
+            <li>
+                <strong>The answer.</strong> A cache can send a copy without asking you, and a layer
+                can rewrite your error pages, like the 403s in Request and Response.
+            </li>
+        </list>
+
+        <!-- Try it -->
+        <heading h2 id="try-it">Try It</heading>
+        <p>
+            Put the smallest middle, one reverse proxy, in front of PHP, and see what changes. This
+            one's a step up from every <sect>Try It</sect> so far: two containers instead of one,
+            three files instead of one, and a new tool, Docker Compose, to start them together. Stay
+            with me. Each file is short, and you'll see what each one does.
+        </p>
+        <p>In a folder, first, <cde>index.php</cde>, which reports what PHP can see:</p>
+        <code-block example="whats-in-the-middle/index.php" />
+        <p>
+            Then the proxy's settings, <cde>nginx.conf</cde>. Every request goes to PHP, with the
+            visitor's address added in <cde>X-Forwarded-For</cde>, and every answer is marked on the
+            way back:
+        </p>
+        <code-block example="whats-in-the-middle/nginx.conf" />
+        <p>
+            And <cde>compose.yml</cde>, which starts both, the proxy on
+            <term def="port">port</term> 8000 and PHP on 8001:
+        </p>
+        <code-block example="whats-in-the-middle/compose.yml" />
+        <p class="text-th-muted text-base">
+            You'll also see this file called <cde>docker-compose.yml</cde>, its older name. Both
+            work.
+        </p>
+        <p>Start them together:</p>
+        <!-- prettier-ignore -->
+        <code-block>docker compose up</code-block>
+        <breakdown>
+            <part code="docker compose"
+                >Docker's tool for running several containers together, as described in the
+                <cde>compose.yml</cde> in the folder you're in.</part
+            >
+            <part code="up"
+                >Start every container in the file, and show their output until you press
+                <cde>Ctrl+C</cde>.</part
+            >
+        </breakdown>
+        <screenshot
+            img="php/whats-in-the-middle/compose-up-running"
+            wide
+            w="2046"
+            h="1214"
+            alt="Terminal: docker compose up running, with nginx's start-up notices from proxy-1 and Compose's key menu at the bottom: View in Docker Desktop, View Config, Enable Watch, Detach."
+            caption="Both up and waiting. This terminal is busy now; leave it be."
+        />
+        <p>
+            From a second <term def="terminal">terminal</term>, ask PHP directly, then through the
+            proxy:
+        </p>
+        <!-- prettier-ignore -->
+        <code-block>curl http://localhost:8001
+curl http://localhost:8000</code-block>
+        <screenshot
+            img="php/whats-in-the-middle/curl-direct"
+            wide
+            w="2046"
+            h="281"
+            alt="Terminal: curl http://localhost:8001 shows PHP connected from 192.168.65.1, with no X-Forwarded-For."
+            caption="Straight to PHP: your address, no header."
+        />
+        <screenshot
+            img="php/whats-in-the-middle/curl-through-proxy"
+            wide
+            w="2046"
+            h="281"
+            alt="Terminal: curl http://localhost:8000 shows PHP connected from the proxy, 172.19.0.3, with your address in X-Forwarded-For."
+            caption="Through the proxy: its address, and yours in the header."
+        />
+        <p>
+            Directly, PHP sees your address, and no <cde>X-Forwarded-For</cde>. Through the proxy,
+            PHP sees the proxy's address, and your address arrives in the header instead. Add
+            <cde>-I</cde> to the second one, and the proxy's mark shows in the answer:
+            <cde>X-Passed-Through: proxy</cde>.
+        </p>
+        <p>Now lie to it:</p>
+        <!-- prettier-ignore -->
+        <code-block>curl -H 'X-Forwarded-For: 1.2.3.4' http://localhost:8000</code-block>
+        <code-note>New here:</code-note>
+        <breakdown>
+            <part code="-H 'X-Forwarded-For: 1.2.3.4'"
+                >Add a header to the request: its name, a colon, and its value. Any header you
+                like.</part
+            >
+        </breakdown>
+        <screenshot
+            img="php/whats-in-the-middle/curl-forged-xff"
+            wide
+            w="2046"
+            h="235"
+            alt="Terminal: curl with a forged X-Forwarded-For of 1.2.3.4 shows PHP receiving 1.2.3.4, then the real address."
+            caption="The lie first, the truth last."
+        />
+        <nti>
+            <p>
+                PHP gets <cde>1.2.3.4</cde> first, then your real address. The proxy didn't replace
+                what you sent; it added what it saw to the end. Everything before the last entry
+                came from the client, which means from anyone. As you may recall,
+                <strong>never trust input,</strong> and
+                that includes headers. Trust only the entry your own proxy added: the last one, or
+                the last few if you run several layers.
+            </p>
+        </nti>
+        <p>Last, take PHP away and leave the proxy standing. From the second terminal:</p>
+        <!-- prettier-ignore -->
+        <code-block>docker compose stop php
+curl -i http://localhost:8000</code-block>
+        <code-note>New here:</code-note>
+        <breakdown>
+            <part code="docker compose stop php"
+                >Stop one service, <cde>php</cde>, and leave the rest running.</part
+            >
+        </breakdown>
+        <screenshot
+            img="php/whats-in-the-middle/curl-php-stopped"
+            wide
+            w="2046"
+            h="790"
+            alt="Terminal: curl -i http://localhost:8000 with PHP stopped shows HTTP/1.1 502 Bad Gateway from nginx, with the proxy's X-Passed-Through header."
+            caption="PHP is gone. The proxy is still here, and says so."
+        />
+        <p>
+            Within a few seconds, the proxy answers on its own: <cde>502 Bad Gateway</cde> or
+            <cde>504 Gateway Timeout</cde>, depending on exactly how it finds PHP gone. Either way,
+            the proxy is fine; the thing behind it isn't answering, and the proxy says so. That's
+            the middle's own error, the one you'll see when the PHP behind a real site falls over.
+            <cde>Ctrl+C</cde> in the first terminal stops the rest.
+        </p>
+        <p class="text-th-muted text-base">
+            New to Docker or the terminal? <xref to="/php/tools">Tools</xref> has the setup.
+        </p>
+
+        <!-- In PHP -->
+        <heading h2 id="in-php">In PHP</heading>
+        <list>
+            <li>
+                <cde>$_SERVER['REMOTE_ADDR']</cde> is the last hop: right when PHP faces visitors
+                directly, wrong behind anything.
+            </li>
+            <li>
+                <cde>$_SERVER['HTTP_X_FORWARDED_FOR']</cde> is the chain of addresses, visitor
+                first. It's a header, so it's input: take the entries your own layers added, from
+                the end, and ignore the rest.
+            </li>
+            <li>
+                <cde>$_SERVER['HTTP_X_FORWARDED_PROTO']</cde>, when your proxy sets it, says whether
+                the visitor used HTTPS.
+            </li>
+            <li>
+                <cde>header('Cache-Control: private, no-store');</cde> on any page that's about one
+                person, so no layer in the middle keeps a copy.
+            </li>
+        </list>
+
+        <!-- Gotchas -->
+        <heading h2 id="gotchas">Gotchas</heading>
+        <list>
+            <li>
+                <strong>Limits keyed on <cde>REMOTE_ADDR</cde> limit everyone.</strong> Behind a
+                proxy, every request comes from the proxy's address, so "ten tries per address"
+                becomes ten tries for the whole world.
+            </li>
+            <li>
+                <strong
+                    >The first <cde>X-Forwarded-For</cde> entry is whatever the visitor
+                    typed.</strong
+                >
+                Code that trusts it lets anyone pick their own address, and dodge any limit keyed on
+                it.
+            </li>
+            <li>
+                <strong>A cache can show one person's page to another.</strong> A page that says
+                "Hi, Alice" must not be cached anywhere shared. Mark it private.
+            </li>
+            <li>
+                <strong>The middle has its own errors.</strong> <cde>502 Bad Gateway</cde>: a layer
+                couldn't reach the one behind it, like the proxy in <sect>Try It</sect>.
+                <cde>504 Gateway Timeout</cde>: it gave up waiting, often after a minute or less, so
+                a slow page can fail in the middle while PHP is still working on it.
+            </li>
+            <li>
+                <strong>"Not a directory," from Docker.</strong> If a file that
+                <cde>compose.yml</cde> mounts doesn't exist when you start it (a typo in its name
+                will do it), Docker makes an empty folder by that name instead, and then can't mount
+                a folder where a file goes. Delete the folder, fix the file's name, and start again.
+            </li>
+        </list>
+
+        <side-story title="The Wrong End">
+            One of my own apps checked its bot protection against the first address in
+            <cde>X-Forwarded-For</cde>. That's the one a visitor writes, so anyone could have
+            claimed any address they liked. The fix was one line: take the last one, the one the
+            app's own CDN added.
+        </side-story>
+
+        <!-- RANT (Phillip's to write): don't scale before you have to. He guesses he has
+             to agree with DHH here, or frame it as YAGNI: build for the traffic you have. -->
+
+        <!-- $2 tip -->
+        <two-dollars title="Ask which layer answered">
+            <p>
+                Most layers leave a mark in the <term def="response">response</term> headers: a
+                <cde>Server</cde>, a <cde>Via</cde>, a cache status, an <cde>Age</cde> (more than 0
+                means it came from a cache). When a change doesn't show up, <cde>curl -I</cde> the
+                page and read them. You're often looking at a copy someone in the middle kept.
+            </p>
+        </two-dollars>
+
+        <p>
+            At the far end of every chain is a server handing out files from a folder. Next, in
+            <chapter to="web-server-basics">Web Server Basics</chapter>: the
+            <term def="document-root">document root</term>.
+        </p>
+
+        <!-- Next -->
+        <hr />
+        <nav aria-label="Lesson" class="flex justify-between gap-4 text-sm">
+            <lnk to="/php/forms">&larr; Forms</lnk>
+            <span class="text-th-muted">Next: Document Root (coming soon)</span>
+        </nav>
+    </spaced>
+</article>
