@@ -1,0 +1,54 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "WeatherFunction",
+            "Effect": "Allow",
+            "Action": [
+                "lambda:CreateFunction",
+                "lambda:GetFunction",
+                "lambda:GetFunctionConfiguration",
+                "lambda:UpdateFunctionCode",
+                "lambda:UpdateFunctionConfiguration",
+                "lambda:AddPermission",
+                "lambda:GetPolicy",
+                "lambda:TagResource",
+                "lambda:InvokeFunction"
+            ],
+            "Resource": "arn:aws:lambda:us-east-1:*:function:phillipharrington-weather"
+        },
+        {
+            "Sid": "WeatherFunctionRole",
+            "Effect": "Allow",
+            "Action": [
+                "iam:CreateRole",
+                "iam:GetRole",
+                "iam:TagRole",
+                "iam:PutRolePolicy",
+                "iam:GetRolePolicy",
+                "iam:AttachRolePolicy",
+                "iam:ListAttachedRolePolicies"
+            ],
+            "Resource": "arn:aws:iam::*:role/phillipharrington-weather-lambda"
+        },
+        {
+            "Sid": "PassWeatherFunctionRole",
+            "Effect": "Allow",
+            "Action": "iam:PassRole",
+            "Resource": "arn:aws:iam::*:role/phillipharrington-weather-lambda",
+            "Condition": { "StringEquals": { "iam:PassedToService": "lambda.amazonaws.com" } }
+        },
+        {
+            "Sid": "WeatherSchedule",
+            "Effect": "Allow",
+            "Action": ["events:PutRule", "events:DescribeRule", "events:PutTargets", "events:ListTargetsByRule"],
+            "Resource": "arn:aws:events:us-east-1:*:rule/phillipharrington-weather-every-10-minutes"
+        },
+        {
+            "Sid": "WeatherFunctionLogs",
+            "Effect": "Allow",
+            "Action": ["logs:DescribeLogStreams", "logs:GetLogEvents", "logs:FilterLogEvents"],
+            "Resource": "arn:aws:logs:us-east-1:*:log-group:/aws/lambda/phillipharrington-weather:*"
+        }
+    ]
+}

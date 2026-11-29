@@ -1,0 +1,30 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "ListTheVariants",
+            "Effect": "Allow",
+            "Action": "s3:ListBucket",
+            "Resource": "arn:aws:s3:::phillipharrington.com",
+            "Condition": { "StringLike": { "s3:prefix": ["img/weather/*", "img/weather.json"] } }
+        },
+        {
+            "Sid": "ReadTheVariantsAndState",
+            "Effect": "Allow",
+            "Action": "s3:GetObject",
+            "Resource": [
+                "arn:aws:s3:::phillipharrington.com/img/weather/*",
+                "arn:aws:s3:::phillipharrington.com/img/weather.json"
+            ]
+        },
+        {
+            "Sid": "WriteTheCurrentImageAndState",
+            "Effect": "Allow",
+            "Action": "s3:PutObject",
+            "Resource": [
+                "arn:aws:s3:::phillipharrington.com/img/weather.webp",
+                "arn:aws:s3:::phillipharrington.com/img/weather.json"
+            ]
+        }
+    ]
+}

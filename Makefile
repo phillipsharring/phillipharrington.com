@@ -1,4 +1,4 @@
-.PHONY: help start tail stop restart vite-clear clean build deploy provision cf-report cf-report-clean comments-test deploy-comments
+.PHONY: help start tail stop restart vite-clear clean build deploy provision cf-report cf-report-clean comments-test deploy-comments weather-test deploy-weather weather-now provision-weather
 
 help: ## Print help.
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n\nTargets:\n"} /^[a-zA-Z_-]+:.*?##/ { printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -61,3 +61,23 @@ deploy-comments: comments-test ## Ship the comments Lambda (needs a live ops MFA
 	  (cd cloud/comments && zip -q -X "$$zip" app.mjs index.mjs) && \
 	  AWS_PROFILE=ops aws lambda update-function-code --function-name phillipharrington-comments \
 	    --zip-file "fileb://$$zip" --query LastUpdateStatus --output text
+
+# Unit tests for the weather Lambda (no AWS needed).
+weather-test: ## Unit tests for the weather Lambda.
+	node --test cloud/weather/
+
+# Ship cloud/weather/ to the weather Lambda (needs a live ops MFA session).
+# First-time setup is in docs/weather-plan.md.
+deploy-weather: weather-test ## Ship the weather Lambda (needs a live ops MFA session).
+	@zip=$$(mktemp -d)/weather.zip; \
+	  (cd cloud/weather && zip -q -X "$$zip" app.mjs index.mjs) && \
+	  AWS_PROFILE=ops aws lambda update-function-code --function-name phillipharrington-weather \
+	    --zip-file "fileb://$$zip" --query LastUpdateStatus --output text
+
+# Run the weather Lambda once, now, and show what it picked.
+weather-now: ## Run the weather Lambda once and print its result (ops MFA session).
+	@out=$$(mktemp); AWS_PROFILE=ops aws lambda invoke --function-name phillipharrington-weather "$$out" >/dev/null && cat "$$out"; echo
+
+# First-time setup: role, Lambda, 10-minute schedule (ops MFA session).
+provision-weather: weather-test ## One-time setup for the weather Lambda (ops MFA session).
+	bash deploy/provision-weather.sh
