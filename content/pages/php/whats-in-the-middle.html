@@ -39,10 +39,10 @@
             The smallest middle there is: one server in front of your app that takes every request,
             passes it along, and passes the answer back. It's usually a web server, like nginx or
             Apache, sitting in front of PHP, very often on the same machine. That pair, one web
-            server with PHP behind it, is how most simple hosting works, and
-            How PHP Actually Runs takes it apart. It does the
-            jobs your code shouldn't have to: <term def="https">HTTPS</term>, sending static files
-            like images and stylesheets, and holding on to slow connections so your app doesn't.
+            server with PHP behind it, is how most simple hosting works, and How PHP Actually Runs
+            takes it apart. It does the jobs your code shouldn't have to:
+            <term def="https">HTTPS</term>, sending static files like images and stylesheets, and
+            holding on to slow connections so your app doesn't.
         </p>
         <!-- prettier-ignore -->
         <diagram caption="One server, two programs: the proxy faces the world, and PHP faces the proxy.">
@@ -245,9 +245,8 @@ curl http://localhost:8000</code-block>
                 PHP gets <cde>1.2.3.4</cde> first, then your real address. The proxy didn't replace
                 what you sent; it added what it saw to the end. Everything before the last entry
                 came from the client, which means from anyone. As you may recall,
-                <strong>never trust input,</strong> and
-                that includes headers. Trust only the entry your own proxy added: the last one, or
-                the last few if you run several layers.
+                <strong>never trust input,</strong> and that includes headers. Trust only the entry
+                your own proxy added: the last one, or the last few if you run several layers.
             </p>
         </nti>
         <p>Last, take PHP away and leave the proxy standing. From the second terminal:</p>
@@ -312,8 +311,7 @@ curl -i http://localhost:8000</code-block>
             <li>
                 <strong
                     >The first <cde>X-Forwarded-For</cde> entry is whatever the visitor
-                    typed.</strong
-                >
+                    typed.</strong>
                 Code that trusts it lets anyone pick their own address, and dodge any limit keyed on
                 it.
             </li>
