@@ -2,7 +2,7 @@
 <page-head>
     <meta
         name="description"
-        content="Why small pull requests beat big ones, why 70-file PRs keep happening anyway, and how to make your work mergeable before it's finished: unwired code first, feature flags for the rest."
+        content="Why small pull requests beat big ones, why 70-file PRs keep happening anyway, and how to make your work mergeable before it's finished: unwired code first, or a feature flag first."
     />
     <meta
         name="keywords"
@@ -15,32 +15,39 @@
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://phillipharrington.com/nobody-reviews-a-70-file-pr" />
     <meta property="og:title" content="Nobody Reviews a 70-File PR" />
-    <!-- TK: placeholder path. The og image isn't made yet. -->
     <meta
         property="og:image"
-        content="https://phillipharrington.com/img/nobody-reviews-a-70-file-pr-og.jpg"
+        content="https://phillipharrington.com/img/blog/nobody-reviews-a-70-file-pr-og.jpg"
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="TK" />
+    <meta
+        property="og:image:alt"
+        content="A towering stack of printed code, red and green diff lines on the top page, next to a wooden APPROVED rubber stamp on a desk"
+    />
 </page-head>
 <article>
     <spaced>
-        <tk
-            >hero image: a reviewer slumped at a desk, scrolling an endless diff, with GitHub's
-            "Large diffs are not rendered by default" on the screen. Add the credits line at the
-            foot when it's made.</tk
-        >
+        <fig
+            priority
+            full
+            credit
+            img="blog/nobody-reviews-a-70-file-pr"
+            w="600"
+            h="600"
+            alt="A towering stack of printed code, red and green diff lines on the top page, next to a wooden APPROVED rubber stamp on a desk"
+            caption="Looks good to me."
+        ></fig>
         <heading h1 id="nobody-reviews-a-70-file-pr">Nobody Reviews a 70-File PR</heading>
-        <byline date="Apr 2026">Phillip Harrington</byline>
+        <byline date="May 2026">Phillip Harrington</byline>
         <p class="text-th-muted font-serif text-sm italic">
             First published on LinkedIn, April 2026.
         </p>
         <comment-count />
         <tldr>
-            If your PR touches 70 files, nobody is reviewing it. They're approving it so it goes
-            away, or ignoring it forever. The 70-file PR is a planning failure, and the fix is
-            shaped like a feature flag.
+            If your Pull Request touches 70 files, nobody is reviewing it. They're approving it so
+            it goes away, or ignoring it forever. The 70-file PR is a planning failure. The fix is
+            smaller tickets, with some unwired code and a feature flag or two.
         </tldr>
         <hr />
         <p>
@@ -49,15 +56,30 @@
             rendered by default."
         </p>
         <p>
-            Everyone already knows big PRs are bad. I don't think people appreciate how many things
-            go wrong at once. So let me speed-run it.
+            At one job, two developers on my team turned them in like clockwork. One would get a
+            ticket, never break it down, and disappear for two weeks. Sometimes four. (No joke.) His
+            standup update was the same every day: "Still working on" whatever it was. The features
+            he got were huge, like a saved-search feature where you build a search, save it, share
+            it, and get alerts when new results show up. That's three or four tickets handed over as
+            one, which is on product. He'd build the whole thing in one branch, learn as he went,
+            change his mind, and then try to merge weeks of work all at once.
+        </p>
+        <p>
+            The other would turn in 70 files and announce it wasn't done, but he'd been told to move
+            on. So we got a lot of half-baked code that took forever to review anyway. If the work
+            had been broken down, somebody else could have picked up the rest without needing 70
+            files of context out of his head.
+        </p>
+        <p>
+            Everyone already knows big PRs are bad. What I don't think people appreciate is how many
+            things go wrong at the same time.
         </p>
 
         <heading h2 id="everything-goes-wrong-at-once">Everything Goes Wrong at Once</heading>
         <list>
             <li>
                 <strong>Reviewer fatigue.</strong>
-                Nobody is carefully reading 70 files of changes. They're not. Their eyes glaze over
+                Nobody is carefully reading 40 files of changes. They're not. Their eyes glaze over
                 around file 15, and the rest gets a courtesy scroll. "Looks good to me" becomes
                 "looks like a lot to me, but I don't want to be here anymore."
             </li>
@@ -66,15 +88,15 @@
                 The longer a branch lives and the more files it touches, the more likely it
                 conflicts with main. And when it does, it's not one conflict. It's twelve, in files
                 you changed four days ago and barely remember. I've heard this called "conflict
-                hell," as if that's different from plain old conflicts. It's not. It's conflicts.
-                Only a lot of them.
+                hell," as if that's different from plain old conflicts. It's not. It's just a lot of
+                them.
             </li>
             <li>
                 <strong>Testing.</strong>
-                The acceptance criteria read like a Dickens novel. It is truly the worst of times.
-                (As Spock once said, quoting Dickens: "It was the best of times, it was the worst of
-                times." He was talking about Kirk's birthday, but he could easily have been talking
-                about your QA checklist.)
+                The acceptance criteria read like a Dickens novel. <em>A Tale of Two Cities</em>
+                opens with "It was the best of times, it was the worst of times." (Spock gave Kirk a
+                copy for his birthday, and called the birthday the best of times.) Your QA checklist
+                is the other one.
             </li>
             <li>
                 <strong>Comment volume.</strong>
@@ -84,7 +106,7 @@
             <li>
                 <strong>The fundamental misstep.</strong>
                 This is the real killer. If the dev made a questionable design choice early on,
-                something imprecise or just slightly off, that choice is now baked into 70 files.
+                something imprecise or just slightly off, that choice is now baked into 40 files.
                 The reviewer catches it in file 3, and the whole thing goes back to the drawing
                 board. Days of work, and everyone involved feels it.
             </li>
@@ -103,15 +125,81 @@
         </list>
 
         <heading h2 id="small-prs-flip-all-of-it">Small PRs Flip All of It</heading>
-        <p>
-            The reviewer actually reads it. Merge conflicts are rare and trivial. Testing is
-            focused. Comments are manageable. A bad design choice gets caught in a 5-file PR before
-            it metastasizes into a 70-file one. Deploys are low-risk. QA finds the bug, you fix the
-            bug, done.
-        </p>
+        <div class="max-w-[60ch] overflow-x-auto">
+            <table class="w-full border-collapse text-left text-base max-sm:text-sm">
+                <thead>
+                    <tr>
+                        <td class="border-th-border-strong border-b pt-1 pr-4 pb-3"></td>
+                        <th
+                            scope="col"
+                            class="font-display text-th-accent border-th-border-strong border-b pt-1 pr-4 pb-3 text-xs font-semibold tracking-widest uppercase"
+                        >
+                            40 files
+                        </th>
+                        <th
+                            scope="col"
+                            class="font-display text-th-accent border-th-border-strong border-b pt-1 pr-4 pb-3 text-xs font-semibold tracking-widest uppercase"
+                        >
+                            5 files
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="border-th-border-subtle border-b">
+                        <th scope="row" class="text-th-muted py-3 pr-4 align-top font-normal">
+                            Review
+                        </th>
+                        <td class="py-3 pr-4 align-top">a courtesy scroll</td>
+                        <td class="py-3 align-top">actually read</td>
+                    </tr>
+                    <tr class="border-th-border-subtle border-b">
+                        <th scope="row" class="text-th-muted py-3 pr-4 align-top font-normal">
+                            Merge conflicts
+                        </th>
+                        <td class="py-3 pr-4 align-top">twelve at once</td>
+                        <td class="py-3 align-top">rare and trivial</td>
+                    </tr>
+                    <tr class="border-th-border-subtle border-b">
+                        <th scope="row" class="text-th-muted py-3 pr-4 align-top font-normal">
+                            Testing
+                        </th>
+                        <td class="py-3 pr-4 align-top">a Dickens novel</td>
+                        <td class="py-3 align-top">focused</td>
+                    </tr>
+                    <tr class="border-th-border-subtle border-b">
+                        <th scope="row" class="text-th-muted py-3 pr-4 align-top font-normal">
+                            Comments
+                        </th>
+                        <td class="py-3 pr-4 align-top">40 of them</td>
+                        <td class="py-3 align-top">a handful</td>
+                    </tr>
+                    <tr class="border-th-border-subtle border-b">
+                        <th scope="row" class="text-th-muted py-3 pr-4 align-top font-normal">
+                            A bad design choice
+                        </th>
+                        <td class="py-3 pr-4 align-top">baked into 40 files</td>
+                        <td class="py-3 align-top">caught before it spreads</td>
+                    </tr>
+                    <tr class="border-th-border-subtle border-b">
+                        <th scope="row" class="text-th-muted py-3 pr-4 align-top font-normal">
+                            Deploys
+                        </th>
+                        <td class="py-3 pr-4 align-top">hard to tell what broke</td>
+                        <td class="py-3 align-top">low-risk</td>
+                    </tr>
+                    <tr class="border-th-border-subtle border-b">
+                        <th scope="row" class="text-th-muted py-3 pr-4 align-top font-normal">
+                            QA
+                        </th>
+                        <td class="py-3 pr-4 align-top">the loop from hell</td>
+                        <td class="py-3 align-top">find it, fix it, done</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
         <p>
             None of this is controversial. Everyone nods along when you say "keep PRs small." Then
-            Monday morning, someone opens a 70-file PR anyway.
+            Monday morning, someone opens a 40-file PR anyway.
         </p>
 
         <heading h2 id="why-big-prs-keep-happening">Why Big PRs Keep Happening</heading>
@@ -131,52 +219,92 @@
                 one end and doesn't stop until the feature is done.
             </li>
         </list>
-        <p>And then there's the cause I think is the real one, the one nobody talks about.</p>
+        <p>And then there's the cause I think matters most.</p>
         <p>
-            <strong>Developers who work alone work in giant chunks.</strong>
-            Nothing pushes them to break things up. The work becomes one big pile, and they keep
-            committing to the same branch until it's done. Because it feels like one big pile, they
-            don't push back on the scope of the ticket, either. They just absorb it. A 70-file PR
-            (or, heck, a commit with no PR at all) is what happens when someone works in isolation
-            and nobody asks, "Hey, can we land some of this early?"
+            <strong>Developers who are used to working alone work in giant chunks.</strong>
+            Solo projects, side projects, years as the only dev on the team: nothing ever pushed
+            them to break things up. The work becomes one big pile, and they keep committing to the
+            same branch until it's done. Because it feels like one big pile, they don't push back on
+            the scope of the ticket, either. They just absorb it. A 40-file PR (or, heck, a commit
+            with no PR at all) is what happens when someone's used to working in isolation and
+            nobody asks, "Hey, can we land some of this early?"
         </p>
 
         <heading h2 id="how-to-fix-it">How to Fix It</heading>
-        <p>The trick is making your work mergeable before it's finished. A few ways:</p>
+        <p>
+            The trick is making your work mergeable before it's finished. There's more than one way
+            to skin this cat. Here are two I've used:
+        </p>
         <list>
             <li>
-                <strong>Do the unwired new code first.</strong>
-                Building a new service, a new API endpoint, a new utility? Write it, test it, merge
-                it. Nobody cares that it isn't wired up to anything yet. It exists, it works, it got
-                reviewed in isolation, and the diff is sane.
+                <strong>Bottom up: unwired code first.</strong>
+                A new service, endpoint, data model, or a query nothing calls yet? Write it, test
+                it, merge it. Nobody cares that it isn't wired up to anything. It works, it got
+                reviewed on its own, and the diff is sane. Gate it anyway, though: an endpoint
+                nothing calls can still be found, so new endpoints go behind a flag from day one.
+                The last small PR connects everything and flips the switch. The catch: there's
+                nothing for QA to click, so your process has to allow merging code that doesn't do
+                anything yet, or QA has to be fine passing a ticket whose acceptance criteria say
+                "none."
             </li>
             <li>
-                <strong>Make feature flags your whole strategy.</strong>
-                Not a nice-to-have. If you're building a new UI, put it behind a feature flag from
-                day one. Merge it to main, hidden. Nobody sees it. You get small PRs, continuous
-                integration, and the ability to turn the whole thing on when it's ready.
+                <strong>Top down: feature flag first.</strong>
+                Build the UI first, behind a flag, and say plainly in the acceptance criteria that
+                the button doesn't work yet. (Making it work is another ticket.) Next, the endpoint
+                it talks to, behind the same flag on the backend, so even if the button leaks,
+                clicking it does nothing. Then work your way down. QA watches it grow, and product
+                can try the screen with the flag on and ask for changes before you've built the
+                schema.
             </li>
         </list>
+        <!-- prettier-ignore -->
+        <diagram caption="The same four seams, worked in either direction. The top two stay behind the flag either way.">
+            <svg viewBox="0 0 460 304" role="img" aria-label="Four layers, stacked: front end, endpoint and controller, service, then queries, events and listeners. The front end and the endpoint are behind the flag. An arrow on the left climbs from the bottom layer to the top: bottom up, unwired code first. An arrow on the right runs from the top layer down: top down, flag first." class="block h-auto w-full"><defs><marker id="seam-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--th-faint)"/></marker></defs><rect x="100" y="50" width="260" height="46" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-accent);stroke-width:1.5"/><text x="230.0" y="70" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--th-text)">Front end</text><text x="230.0" y="87" text-anchor="middle" font-size="12" style="fill:var(--th-accent)">behind the flag</text><rect x="100" y="104" width="260" height="46" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-accent);stroke-width:1.5"/><text x="230.0" y="124" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--th-text)">Endpoint and controller</text><text x="230.0" y="141" text-anchor="middle" font-size="12" style="fill:var(--th-accent)">validation; behind the flag</text><rect x="100" y="158" width="260" height="46" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="230.0" y="178" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--th-text)">Service</text><text x="230.0" y="195" text-anchor="middle" font-size="12" style="fill:var(--th-muted)">orchestrates it all</text><rect x="100" y="212" width="260" height="46" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="230.0" y="232" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--th-text)">Queries, events, listeners</text><text x="230.0" y="249" text-anchor="middle" font-size="12" style="fill:var(--th-muted)">the lower stuff</text><line x1="58" y1="258" x2="58" y2="52" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#seam-ah)"/><text x="58" y="282" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--th-text)">Bottom up</text><text x="58" y="298" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">unwired code first</text><line x1="402" y1="50" x2="402" y2="256" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#seam-ah)"/><text x="402" y="24" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--th-text)">Top down</text><text x="402" y="40" text-anchor="middle" font-size="11" style="fill:var(--th-muted)">flag first</text></svg>
+        </diagram>
         <p>
-            Same on the backend. New endpoints that nothing calls yet? Merge them. New data models?
-            Merge them. Unimplemented services or gateways? You know what to do. Keep things unwired
-            until the final, small PR that connects everything and flips the switch.
+            Going top down, make "doesn't work yet" something QA can see. Wrap unfinished UI in a
+            component they learn to recognize, with a dashed border or a "not wired yet" label, and
+            nobody files a bug against a button that isn't supposed to work:
         </p>
+        <!-- prettier-ignore -->
+        <code-block>&lt;not-implemented&gt;
+    &lt;button type="submit"&gt;Give everyone a puppy&lt;/button&gt;
+&lt;/not-implemented&gt;</code-block>
         <p>
-            The goal is never to have a branch that's lived for two weeks and touched 70 files. If
-            your branch is more than a day or two old, something went wrong in the planning.
+            Either way, the goal is never to have a branch that's lived for two weeks and touched 40
+            files. If your branch is more than a day or two old, something went wrong in the
+            planning.
         </p>
         <p>If your PR is too big to review, it was too big to write.</p>
         <p>
-            This is a living rant. Next up:
+            So how did it end with those two? It didn't. I argued, emphatically and often, that big
+            PRs were behind the merge conflicts everybody kept complaining about. The team went
+            looking for a technical fix for what they called "circular merge conflicts." I said
+            "make your pull requests smaller" like a broken record. Nothing changed.
+        </p>
+        <p>
+            So this is a living rant. Next up:
             <lnk to="/the-ticket-that-ate-your-sprint">a worked example</lnk> of breaking a real-ish
             ticket into pieces, and then
             <lnk to="/quick-and-dirty-feature-flags">the feature flags themselves</lnk>, no platform
             required.
         </p>
-        <two-dollars>
-            <p>Break the work up before you start, not after the reviewer asks you to.</p>
+        <two-dollars title="Write the PR titles first">
+            <p>
+                Before you write any code, write the titles of the PRs you plan to open, in order,
+                right in the ticket. Each title gets one thing. If a title needs an "and," it's two
+                PRs.
+            </p>
         </two-dollars>
+
+        <!-- Older / newer -->
+        <post-nav
+            prev="/a-20-year-side-project"
+            prev-title="A 20-Year Side Project"
+            next="/the-ticket-that-ate-your-sprint"
+            next-title="The Ticket That Ate Your Sprint"
+        />
     </spaced>
     <inject-comments />
 </article>
+<credits pixlr />

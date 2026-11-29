@@ -2,15 +2,15 @@
 <page-head>
     <meta
         name="description"
-        content="A worked example of breaking down work: one real-ish feature ticket, team invitations, split into eight small sub-tickets before writing any code. Plus what that breakdown unlocks beyond smaller PRs."
+        content="A worked example of breaking down work: one real-ish feature ticket, team invitations, split into nine small sub-tickets before writing any code. Plus what that breakdown unlocks beyond smaller PRs."
     />
     <meta
         name="keywords"
-        content="ticket breakdown, user stories, sub-tickets, small PRs, code review, feature flags, Laravel, invariants, product owner, software development, Phillip Harrington"
+        content="ticket breakdown, user stories, sub-tickets, small PRs, code review, feature flags, invariants, product owner, software development, Phillip Harrington"
     />
     <meta
         property="og:description"
-        content="Here's a real-ish feature ticket, the kind that turns into a 70-file PR, and how to break it into pieces before you write a single line of code."
+        content="Here's a real-ish feature ticket, the kind that turns into a 40-file PR, and how to break it into pieces before you write a single line of code."
     />
     <meta property="og:type" content="article" />
     <meta
@@ -18,37 +18,44 @@
         content="https://phillipharrington.com/the-ticket-that-ate-your-sprint"
     />
     <meta property="og:title" content="The Ticket That Ate Your Sprint" />
-    <!-- TK: placeholder path. The og image isn't made yet. -->
     <meta
         property="og:image"
-        content="https://phillipharrington.com/img/the-ticket-that-ate-your-sprint-og.jpg"
+        content="https://phillipharrington.com/img/blog/the-ticket-that-ate-your-sprint-og.jpg"
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="TK" />
+    <meta
+        property="og:image:alt"
+        content="Vintage exploded-view illustration: a tall, tangled machine on the left, with dashed lines out to four rows of its separate parts: gears, springs, bearings and brackets, down to a last row of tiny screws and ball bearings"
+    />
 </page-head>
 <article>
     <spaced>
-        <tk
-            >hero image: a giant Jira card with teeth, chewing through a sprint calendar. Add the
-            credits line at the foot when it's made.</tk
-        >
+        <fig
+            priority
+            full
+            credit
+            img="blog/the-ticket-that-ate-your-sprint"
+            w="600"
+            h="600"
+            alt="Vintage exploded-view illustration: a tall, tangled machine on the left, with dashed lines out to four rows of its separate parts: gears, springs, bearings and brackets, down to a last row of tiny screws and ball bearings"
+            caption="One feature, exploded view."
+        ></fig>
         <heading h1 id="the-ticket-that-ate-your-sprint">The Ticket That Ate Your Sprint</heading>
-        <byline date="Apr 2026">Phillip Harrington</byline>
+        <byline date="Jun 2026">Phillip Harrington</byline>
         <p class="text-th-muted font-serif text-sm italic">
             First published on LinkedIn, April 2026.
         </p>
         <comment-count />
         <tldr>
-            Here's a real-ish feature ticket, the kind that turns into a 70-file PR, and how to
+            Here's a real-ish feature ticket, the kind that turns into a 40-file PR, and how to
             break it into pieces before you write a single line of code.
         </tldr>
         <hr />
         <p>
             I've written about
             <lnk to="/nobody-reviews-a-70-file-pr"
-                >why big PRs are bad, and why they keep happening anyway</lnk
-            >. The short version: one feature becomes one ticket becomes one branch becomes one
+                >why big PRs are bad, and why they keep happening anyway</lnk>. The short version: one feature becomes one ticket becomes one branch becomes one
             massive PR that nobody can actually review. Everyone agrees it's a problem. Nobody seems
             to know what to do about it in the moment.
         </p>
@@ -89,46 +96,46 @@
             </list>
         </quote>
         <p>
-            That's a clean, well-written ticket. The product owner did their job. The acceptance
-            criteria are clear and testable. It looks like a single feature.
+            That's a clean ticket. The product owner did their job: the acceptance criteria are
+            clear and testable. It looks like one feature.
         </p>
-        <p>
-            It's also going to touch <strong>at least</strong> 40 to 70 files if you build it in one
-            pass. Let me count:
-        </p>
+        <p>It's also going to touch 40 to 50 files if you build it in one pass.</p>
+
+        <heading h3 id="let-me-count">Let Me Count</heading>
         <list>
-            <li>2-3 database migrations</li>
-            <li>2-3 models (Invitation, plus maybe OrganizationMember and AuditLog)</li>
-            <li>A form request or two for validation</li>
+            <li>2 migrations (invitations, and an audit log if you don't have one)</li>
+            <li>2 models (Invitation and AuditLog)</li>
+            <li>2 validation classes (sending an invite, accepting one)</li>
+            <li>2 controllers (the admin's: create, list, revoke; the invitee's: show, accept)</li>
+            <li>1 service for the invitation logic</li>
             <li>
-                A controller with 4-5 methods (store, index and destroy for the admin side; show and
-                accept for the invitee)
+                2 or 3 for the email: the message, its template, and sometimes a class that builds
+                it
             </li>
-            <li>A service class for the invitation logic</li>
-            <li>A mailable or notification class, plus its template</li>
-            <li>An event and a listener (or two)</li>
-            <li>A policy for authorization</li>
-            <li>A scheduled command to expire old invitations</li>
-            <li>Routes</li>
-            <li>Whatever frontend it needs</li>
+            <li>1 event and 1 listener</li>
+            <li>1 policy for authorization</li>
+            <li>1 scheduled job to expire old invitations</li>
+            <li>1 routes file</li>
+            <li>4 to 6 for the front end, depending on what it needs</li>
             <li><strong>Tests for all of the above</strong></li>
         </list>
         <p>
-            That's before the edge cases: duplicate invite prevention, the two-path accept flow
-            (existing user and new user), expiration, revocation, audit logging. Each one adds
-            files.
+            That's 22 to 25 files, generously, and the tests double it. Then come the edge cases:
+            duplicate invite prevention, the two-path accept flow (existing user and new user),
+            expiration, revocation, audit logging. Each edge case adds files.
         </p>
         <p>
             A junior dev looks at this ticket and thinks, "Got it. One feature. I'll start a branch
             and build it." And honestly, why wouldn't they? The ticket is one ticket. The feature is
-            one feature. Nothing about the Jira card suggests it should be eight branches.
+            one feature. Nothing about the Jira card suggests it should be nine branches.
         </p>
         <p>But it should be. Here's how.</p>
 
         <heading h2 id="the-breakdown">The Breakdown</heading>
         <p>
             Don't think about the feature. Think about the <strong>layers</strong>. What can exist,
-            tested and merged, before anything depends on it?
+            tested and merged, before anything depends on it? This is the bottom-up way from the
+            last post: start at the lowest layer and work up. Every PR carries its own tests.
         </p>
 
         <heading h3 id="sub-ticket-1">1. The Invitation Model and Migration (ORG-1247a)</heading>
@@ -159,7 +166,7 @@
         </p>
         <p>
             Validation checks user input. Invariants are business rules the service enforces, every
-            time. If something upstream skips the form request or calls the service directly, the
+            time. If something upstream skips validation or calls the service directly, the
             invariants still hold. Put them here, not in the controller.
         </p>
         <p>
@@ -169,16 +176,16 @@
         </p>
         <p><strong>2-4 files.</strong> Merge it.</p>
         <p>
-            You could split this further: the basic create flow in one PR, then duplicate invite
-            prevention in a second. That's a separately testable behavior with its own edge cases.
-            The first PR proves the happy path works. The second proves you can't abuse it.
+            You could split this further: the happy path in one PR, duplicate invite prevention in a
+            second. One proves it works; the other proves you can't abuse it.
         </p>
 
         <heading h3 id="sub-ticket-3">3. The Invitation Email (ORG-1247c)</heading>
         <p>
-            Build the mailable. It takes an Invitation, builds the acceptance URL from the token,
-            and renders the email. Test it: does it render? Does the URL contain the token? Is the
-            subject line right?
+            Build the email: a class for the message and its template (and, if that's how your app
+            does it, a separate class that builds the message). It takes an Invitation, builds the
+            acceptance URL from the token, and renders the email. Test it: does it render? Does the
+            URL contain the token? Is the subject line right?
         </p>
         <p>
             Don't wire it up to anything. Don't send it from the service. Build the email and prove
@@ -206,25 +213,25 @@
 
         <heading h3 id="sub-ticket-5">5. Admin Endpoints: Create, List, Revoke (ORG-1247e)</heading>
         <p>
-            Now the controller: <cde>InvitationController</cde> with <cde>store</cde>,
-            <cde>index</cde> and <cde>destroy</cde>. The form request for validation. The policy for
+            Now the admin controller: <cde>InvitationController</cde> with <cde>store</cde>,
+            <cde>index</cde> and <cde>destroy</cde>. A validation class. The policy for
             authorization (only org admins can invite). Routes. This is also where the feature flag
             lives. Gate these endpoints, and any navigation links that point to them. The feature is
             on main, but invisible until you're ready.
         </p>
         <p>
-            This is where people panic: "Three methods, a form request and a policy? That's a big
-            PR!" It's not. The service already exists. The model already exists. The email already
-            sends itself through the event. The controller is thin: it calls the service and returns
-            a response. The policy is straightforward. The form request handles user-facing
-            validation. (The service already enforces the invariants, remember. The form request is
-            there to give the user good error messages.)
+            This is where people panic: "Three methods, a validation class and a policy? That's a
+            big PR!" It's not. The service already exists. The model already exists. The email
+            already sends itself through the event. The controller is thin: it calls the service and
+            returns a response. The policy is straightforward. The validation class handles
+            user-facing validation. (The service already enforces the invariants, remember.
+            Validation is there to give the user good error messages.)
         </p>
         <p>
             Still feels too big? Each controller method can be its own PR with its related files:
-            <cde>store</cde>, the form request and its tests in one; <cde>index</cde> and its tests
-            in another; <cde>destroy</cde> and its tests in a third. Nothing says you have to ship
-            the whole controller at once just because it's one class.
+            <cde>store</cde>, its validation class and its tests in one; <cde>index</cde> and its
+            tests in another; <cde>destroy</cde> and its tests in a third. Nothing says you have to
+            ship the whole controller at once just because it's one class.
         </p>
         <p>
             Test it: can an admin create an invitation? Is the input validated? Does a non-admin get
@@ -240,12 +247,12 @@
             activity.
         </p>
         <p>
-            Build the public-facing controller action: <cde>GET /invitations/{token}</cde> checks
-            the token, and if the user already has an account and is logged in, calls accept and
-            redirects. Put this endpoint behind the feature flag too. The accept link only works
-            once the feature is live.
+            Build the invitee's controller, the second one:
+            <cde>GET /invitations/{token}</cde> checks the token, and if the user already has an
+            account and is logged in, calls accept and redirects. Put this endpoint behind the
+            feature flag too. The accept link only works once the feature is live.
         </p>
-        <p><strong>4-6 files.</strong> Merge it.</p>
+        <p><strong>3-4 files.</strong> Merge it.</p>
 
         <heading h3 id="sub-ticket-7">7. The Accept Flow, New Users (ORG-1247g)</heading>
         <p>
@@ -256,45 +263,53 @@
         </p>
         <p>
             It also suggests a post-registration redirect service: something that decides where a
-            user goes after signup, based on context. Laravel has some of this built in. But if your
-            app doesn't already have a clean way to say "after signup, take them here instead of the
-            default dashboard," that service could be an earlier PR of its own, with its own tests,
-            before this ticket ever touches it. One more piece that can exist and get reviewed on
-            its own.
+            user goes after signup, based on context. Your framework may have some of this built in.
+            But if your app doesn't already have a clean way to say "after signup, take them here
+            instead of the default dashboard," that service could be an earlier PR of its own, with
+            its own tests, before this ticket ever touches it. One more piece that can exist and get
+            reviewed on its own.
         </p>
         <p><strong>3-5 files.</strong> Merge it.</p>
 
         <heading h3 id="sub-ticket-8">8. Expiration Cleanup (ORG-1247h)</heading>
         <p>
-            A scheduled Artisan command that finds and marks expired invitations, run daily (or
-            hourly, depending on your needs). Test it: given three invitations, one pending, one
-            expired and one accepted, does the command touch only the expired one?
+            A scheduled job that finds and marks expired invitations, run daily (or hourly,
+            depending on your needs). Test it: given three invitations, one pending, one expired and
+            one accepted, does the job touch only the expired one? In QA, run it every 5 or 10
+            minutes, with a short expiry, so nobody waits three days to test it. (Anything on a
+            schedule deserves the same treatment in QA.)
         </p>
         <p><strong>2-3 files.</strong> Merge it.</p>
 
-        <heading h2 id="the-math">The Math</heading>
-        <list>
-            <li>
-                <strong>One ticket, one branch:</strong>
-                1 PR, 40-70 files, a branch that lives 1-2 weeks
-            </li>
-            <li>
-                <strong>Broken down:</strong>
-                8 PRs, about 10 files in the largest, a day each
-            </li>
-        </list>
+        <heading h3 id="sub-ticket-9">9. Remove the Flag (ORG-1247i)</heading>
         <p>
-            Same feature. Same code. Same tests. Same result. The difference is that every PR can be
-            reviewed, tested and deployed on its own. Nobody's eyes glaze over. Nobody rubber-stamps
-            it. If you made a bad design choice in the model layer, the reviewer catches it in
-            sub-ticket 1, before you've built six layers of logic on top of it.
+            One last PR: once the feature is live, deployed and stable, delete the flag and the code
+            that checked it. File this ticket the day you add the flag. A commit hook can make sure
+            you do.
+        </p>
+        <p><strong>2-4 files.</strong> Merge it, and the feature's done.</p>
+
+        <heading h2 id="the-math">The Math</heading>
+        <!-- prettier-ignore -->
+        <diagram caption="Files per PR, on one scale. The big branch lives a week or two; each small one, about a day.">
+            <svg viewBox="0 0 500 294" role="img" aria-label="Files per PR on one scale. One ticket on one branch: 40 to 50 files. Broken down into nine PRs: 1. Model and migration, 3 to 5 files; 2. Service, 2 to 4 files; 3. Email, 2 to 4 files; 4. Event and listener, 3 to 5 files; 5. Admin endpoints, 6 to 10 files; 6. Accept, existing users, 3 to 4 files; 7. Accept, new users, 3 to 5 files; 8. Expiration cleanup, 2 to 3 files; 9. Remove the flag, 2 to 4 files." class="block h-auto w-full"><text x="176" y="19" text-anchor="end" font-size="13" font-weight="600" style="fill:var(--th-text)">One ticket, one branch</text><rect x="188" y="4" width="200.0" height="20" style="fill:var(--th-accent)"/><rect x="388.0" y="4" width="50.0" height="20" style="fill:var(--th-accent);opacity:0.35"/><text x="446.0" y="19" font-size="13" style="fill:var(--th-muted)">40-50</text><text x="176" y="40" text-anchor="end" font-size="12" font-weight="600" style="fill:var(--th-muted)">Broken down</text><text x="176" y="61" text-anchor="end" font-size="13" style="fill:var(--th-text)">1. Model and migration</text><rect x="188" y="46" width="15.0" height="20" style="fill:var(--th-accent)"/><rect x="203.0" y="46" width="10.0" height="20" style="fill:var(--th-accent);opacity:0.35"/><text x="221.0" y="61" font-size="13" style="fill:var(--th-muted)">3-5</text><text x="176" y="89" text-anchor="end" font-size="13" style="fill:var(--th-text)">2. Service</text><rect x="188" y="74" width="10.0" height="20" style="fill:var(--th-accent)"/><rect x="198.0" y="74" width="10.0" height="20" style="fill:var(--th-accent);opacity:0.35"/><text x="216.0" y="89" font-size="13" style="fill:var(--th-muted)">2-4</text><text x="176" y="117" text-anchor="end" font-size="13" style="fill:var(--th-text)">3. Email</text><rect x="188" y="102" width="10.0" height="20" style="fill:var(--th-accent)"/><rect x="198.0" y="102" width="10.0" height="20" style="fill:var(--th-accent);opacity:0.35"/><text x="216.0" y="117" font-size="13" style="fill:var(--th-muted)">2-4</text><text x="176" y="145" text-anchor="end" font-size="13" style="fill:var(--th-text)">4. Event and listener</text><rect x="188" y="130" width="15.0" height="20" style="fill:var(--th-accent)"/><rect x="203.0" y="130" width="10.0" height="20" style="fill:var(--th-accent);opacity:0.35"/><text x="221.0" y="145" font-size="13" style="fill:var(--th-muted)">3-5</text><text x="176" y="173" text-anchor="end" font-size="13" style="fill:var(--th-text)">5. Admin endpoints</text><rect x="188" y="158" width="30.0" height="20" style="fill:var(--th-accent)"/><rect x="218.0" y="158" width="20.0" height="20" style="fill:var(--th-accent);opacity:0.35"/><text x="246.0" y="173" font-size="13" style="fill:var(--th-muted)">6-10</text><text x="176" y="201" text-anchor="end" font-size="13" style="fill:var(--th-text)">6. Accept, existing users</text><rect x="188" y="186" width="15.0" height="20" style="fill:var(--th-accent)"/><rect x="203.0" y="186" width="5.0" height="20" style="fill:var(--th-accent);opacity:0.35"/><text x="216.0" y="201" font-size="13" style="fill:var(--th-muted)">3-4</text><text x="176" y="229" text-anchor="end" font-size="13" style="fill:var(--th-text)">7. Accept, new users</text><rect x="188" y="214" width="15.0" height="20" style="fill:var(--th-accent)"/><rect x="203.0" y="214" width="10.0" height="20" style="fill:var(--th-accent);opacity:0.35"/><text x="221.0" y="229" font-size="13" style="fill:var(--th-muted)">3-5</text><text x="176" y="257" text-anchor="end" font-size="13" style="fill:var(--th-text)">8. Expiration cleanup</text><rect x="188" y="242" width="10.0" height="20" style="fill:var(--th-accent)"/><rect x="198.0" y="242" width="5.0" height="20" style="fill:var(--th-accent);opacity:0.35"/><text x="211.0" y="257" font-size="13" style="fill:var(--th-muted)">2-3</text><text x="176" y="285" text-anchor="end" font-size="13" style="fill:var(--th-text)">9. Remove the flag</text><rect x="188" y="270" width="10.0" height="20" style="fill:var(--th-accent)"/><rect x="198.0" y="270" width="10.0" height="20" style="fill:var(--th-accent);opacity:0.35"/><text x="216.0" y="285" font-size="13" style="fill:var(--th-muted)">2-4</text></svg>
+        </diagram>
+        <p>
+            Same feature, same code, same tests. The difference is that every PR can be reviewed,
+            tested and deployed on its own. Nobody's eyes glaze over. Nobody rubber-stamps it. If
+            you made a bad design choice in the model layer, the reviewer catches it in sub-ticket
+            1, before you've built six layers of logic on top of it.
         </p>
         <p>
-            And here's the part junior devs don't expect: <strong>it's actually faster.</strong>
-            You're not waiting two days for a review on a monster PR. You're not reworking 40 files
-            because the reviewer found a problem in the foundation. You're merging daily. You're
-            unblocked. Your branch never conflicts with main, because it barely exists before it's
-            merged.
+            And it's <strong>faster</strong>, which surprises people. You're not waiting two days
+            for a review on a monster PR. You're not reworking 40 files because the reviewer found a
+            problem in the foundation. You're merging daily. You're unblocked. Your branch never
+            conflicts with main, because it barely exists before it's merged.
+        </p>
+        <p>
+            It keeps you focused, too. On one big branch, the whole feature lives in your head, and
+            fixes land all over the place. Here, if an earlier layer needs a change, that's another
+            small PR.
         </p>
         <p>
             "But that's more process overhead!" Yes. More PRs means more descriptions to write, more
@@ -302,7 +317,7 @@
         </p>
         <p>
             First, writing a description and testing steps for a 4-file change is <em>easy</em>. You
-            know exactly what it does and exactly how to test it. A 70-file PR is where you stare at
+            know exactly what it does and exactly how to test it. A 40-file PR is where you stare at
             the screen for twenty minutes trying to summarize what happened. The overhead per PR
             drops dramatically when the PR is small.
         </p>
@@ -317,34 +332,39 @@
             >The Conversation You Need to Have</heading
         >
         <p>
-            None of this happens by itself. It starts with a conversation with the product owner or
-            your team lead. When that ticket lands, don't open your IDE. Say this:
+            None of this happens by itself. Whoever shapes the ticket shapes the PR, so it starts
+            with a conversation with the product owner or your team lead. When that ticket lands,
+            don't open your IDE. Say this:
         </p>
         <quote>
-            "This is a solid ticket. I can see about eight pieces of work here. Can we create
+            "This is a solid ticket. I can see about nine pieces of work here. Can we create
             sub-tickets so I can merge them incrementally? The feature won't be user-facing until
             the last piece lands, but every piece will be tested and reviewed on its own."
         </quote>
         <p>
             Any reasonable product owner says yes. They don't care about your branching strategy.
             They care about the feature shipping reliably, and if sub-tickets do that with less
-            risk, they're all for it. Bonus: when they see sub-tickets closing and merging every
-            day, they see <em>progress</em>. That makes PMs happier than one ticket sitting in "In
-            Progress" for two weeks with no visible movement.
+            risk, they're all for it.
+        </p>
+        <p>
+            <strong>Bonus:</strong> when they see sub-tickets closing and merging every day, they
+            see <em>progress</em>. That makes PMs happier than one ticket sitting in "In Progress"
+            for two weeks with no visible movement.
         </p>
         <p>
             If your product owner insists on one ticket and one PR? That's a different conversation,
             and probably a different article.
         </p>
 
-        <heading h2 id="what-the-breakdown-unlocks">What the Breakdown Unlocks</heading>
+        <heading h2 id="what-else-you-get">What Else You Get</heading>
         <p>Smaller PRs are the obvious win. The breakdown buys you a few more.</p>
 
         <heading h3 id="the-fixes-have-a-place-to-go">The Fixes Have a Place to Go</heading>
         <p>
-            In <lnk to="/nobody-reviews-a-70-file-pr#how-to-fix-it">the last post</lnk> I talked
-            about two ideas: do the unwired new code first, and make feature flags your whole
-            strategy. Here's what that looks like on the actual tickets.
+            In <lnk to="/nobody-reviews-a-70-file-pr#how-to-fix-it">the last post</lnk> I described
+            two ways to make work mergeable before it's finished: bottom up, unwired code first, and
+            top down, feature flag first. This breakdown goes bottom up. Here's what that looks like
+            on the actual tickets.
         </p>
         <p>
             Sub-tickets 1 through 4 (model, service, email, event and listener) are all unwired new
@@ -354,28 +374,29 @@
         <p>
             Sub-ticket 5, the admin endpoints, is where the feature flag goes. Gate the routes and
             any links that point to them. The feature is on main, but invisible. You keep merging
-            and keep getting reviews, and nobody sees anything until you flip the switch.
+            and keep getting reviews, and nobody sees anything until you flip the switch. (Going top
+            down, you'd flip the order: the admin screen first, behind the flag, then the endpoints,
+            and on down.)
         </p>
 
-        <heading h3 id="the-breakdown-drives-collaboration"
-            >The Breakdown Drives Collaboration</heading
-        >
+        <heading h3 id="the-questions-show-up-early">The Questions Show Up Early</heading>
         <p>
-            I didn't have a name for this one until I saw it in practice. The ticket says "system
-            sends an invitation email." Great. What does the email say? What's the subject line?
-            What's the call to action? That copy isn't in the ticket. It almost never is.
+            The ticket says "system sends an invitation email." Great. What does the email say?
+            What's the subject line? What's the call to action? That copy isn't in the ticket. It
+            almost never is.
         </p>
         <p>
-            In the 70-file version, the developer either writes placeholder copy and hopes someone
-            reviews it, or sits blocked for three days waiting on marketing or product. In the
-            broken-down version, that detail belongs to sub-ticket 3, and the PM or PO has the whole
-            time you're working on sub-tickets 1 and 2 to go get it. You're not blocked. They're not
-            rushed.
+            In the one-big-PR version, the developer either writes placeholder copy and hopes
+            someone reviews it, or sits blocked for three days waiting on marketing or product. In
+            the broken-down version, that detail belongs to sub-ticket 3, and the PM or PO has the
+            whole time you're working on sub-tickets 1 and 2 to go get it. You're not blocked.
+            They're not rushed.
         </p>
         <p>
             Same with the UI design for the admin screens. That's a dependency of sub-ticket 5, not
             of the whole feature. The designers can see exactly when their input is needed, and plan
-            for it.
+            for it. Same, too, with what an invitee sees when the link has expired. The ticket
+            doesn't say. Sub-ticket 6 needs an answer, and now everybody knows that ahead of time.
         </p>
 
         <heading h3 id="room-to-grow">Room to Grow</heading>
@@ -385,26 +406,39 @@
             into the accept flow, it has an obvious place to live, and it gets its own tests.
         </p>
         <p>
-            In the 70-file version? Good luck finding where to slot it in without breaking anything.
-            Same with a "decline" action with audit logging, invitation reminders, or a limit on
-            invitations per org. Each one is a small, focused addition, because the feature was
-            built in layers instead of one tangled pass.
+            In the one-big-PR version? Good luck finding where to slot it in without breaking
+            anything. And ideas like that don't wait for launch: they show up while you're still
+            building, and each one sends you back through the whole branch to rethink it. Same with
+            a "decline" action with audit logging, invitation reminders, or a limit on invitations
+            per org. Each one is a small, focused addition, because the feature was built in layers
+            instead of one tangled pass.
         </p>
         <p>
             Breaking the work down shrinks the PRs. It also makes the work visible, makes the
             dependencies explicit, and leaves you something you can extend later without dreading
-            the diff. Small tickets are easier to review, and easier to build on.
+            the diff. The best time to break up a big PR is before it exists. The second best time
+            is never: break up the ticket first, and there's no big PR to break up.
         </p>
         <p>
             Next: <lnk to="/quick-and-dirty-feature-flags">quick and dirty feature flags</lnk>, the
             piece that makes merging unfinished code safe.
         </p>
-        <two-dollars>
+        <two-dollars title="Ask for the words and pictures on day one">
             <p>
-                The best time to break up a 70-file PR is before it exists. The second best time is
-                never, because you already broke it up.
+                When you break the ticket down, find every piece that needs something from someone
+                else (the email copy, the error messages, the admin screens) and ask for it that
+                day. They get the whole time you're building the earlier sub-tickets to deliver it.
             </p>
         </two-dollars>
+
+        <!-- Older / newer -->
+        <post-nav
+            prev="/nobody-reviews-a-70-file-pr"
+            prev-title="Nobody Reviews a 70-File PR"
+            next="/quick-and-dirty-feature-flags"
+            next-title="Quick and Dirty Feature Flags"
+        />
     </spaced>
     <inject-comments />
 </article>
+<credits pixlr />
