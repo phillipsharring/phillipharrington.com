@@ -93,6 +93,8 @@
     --nti-text: #2e2205;
     --soak-fill: #bcdc90;
     --soak-text: #19280b;
+    /* The ASK ME pin on Home: a muted red, shown at low opacity. */
+    --ask-pin: #a33a2a;
 }
 
 /* ── Dark theme ───────────────────────────────────────────── */
@@ -139,6 +141,7 @@
     --nti-text: #2e2205;
     --soak-fill: #a9cf74;
     --soak-text: #19280b;
+    --ask-pin: #e0806b;
 }
 
 @theme {
