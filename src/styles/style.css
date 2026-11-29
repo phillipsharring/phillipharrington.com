@@ -47,7 +47,7 @@
 
 /* ── Light theme (default) ────────────────────────────────── */
 :root {
-    --th-page: #f9f8f6;
+    --th-page: #fcfbf9;
     --th-text: #1f2937;
     --th-heading: #111827;
     --th-sub: #374151;
@@ -67,7 +67,7 @@
     --th-tint-deep: rgba(0, 0, 0, 0.06);
     --th-accent-deep: rgba(71, 107, 32, 0.65);
     --th-bar: #1f2937;
-    --th-header-bg: rgba(255, 255, 255, 0.82);
+    --th-header-bg: rgba(247, 244, 239, 0.86);
     --th-logo-filter: grayscale(100%);
     --th-logo-hover-filter: grayscale(0%);
     --th-logo-detail-filter: grayscale(40%);

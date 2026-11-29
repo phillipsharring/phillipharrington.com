@@ -165,4 +165,44 @@ window.onReady(() => {
         );
         reveals.forEach((el) => observer.observe(el));
     }
+
+    // Back to top: shown once you've scrolled past the first screen, or halfway
+    // down a page shorter than that, measured fresh on every scroll so each
+    // page gets its own point. The page scrolls in body (see the layout), so
+    // both body and window are read and scrolled. On wider screens it lifts to
+    // stay above the footer (--footer-lift, used by the component's sm: class).
+    const toTop = document.querySelector('[data-back-to-top]');
+    if (toTop) {
+        const scroller = document.body;
+        const doc = document.documentElement;
+        const footer = document.querySelector('nav[aria-label="More pages"]') || document.querySelector('footer');
+        let queued = false;
+        const update = () => {
+            queued = false;
+            const top = Math.max(scroller.scrollTop, doc.scrollTop);
+            const max = Math.max(scroller.scrollHeight - scroller.clientHeight, doc.scrollHeight - doc.clientHeight);
+            const shown = max > 0 && top > Math.min(window.innerHeight, max / 2);
+            toTop.toggleAttribute('data-shown', shown);
+            toTop.tabIndex = shown ? 0 : -1;
+            toTop.setAttribute('aria-hidden', shown ? 'false' : 'true');
+            const lift = footer ? Math.max(0, window.innerHeight - footer.getBoundingClientRect().top) : 0;
+            toTop.style.setProperty('--footer-lift', `${lift}px`);
+        };
+        const queue = () => {
+            if (!queued) {
+                queued = true;
+                requestAnimationFrame(update);
+            }
+        };
+        scroller.addEventListener('scroll', queue, { passive: true });
+        window.addEventListener('scroll', queue, { passive: true });
+        window.addEventListener('resize', queue);
+        update();
+        toTop.addEventListener('click', () => {
+            const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const opts = { top: 0, behavior: smooth ? 'smooth' : 'auto' };
+            scroller.scrollTo(opts);
+            window.scrollTo(opts);
+        });
+    }
 });
