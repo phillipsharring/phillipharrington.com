@@ -1,0 +1,27 @@
+<layout name="default" title="Where the Seams Are" />
+<article>
+    <p>
+        seed, 2026-11-29. working title. where i see the seams in a web app: the natural places to
+        cut a feature into tickets and PRs. ties back to the PR series and start-with-the-button.
+    </p>
+    <p>the four seams:</p>
+    <list>
+        <li>the front end</li>
+        <li>endpoints and controllers (validation)</li>
+        <li>the service, orchestrating all of that</li>
+        <li>the lower stuff: queries, events and listeners, and so on</li>
+    </list>
+    <p>
+        the point: both ways of breaking work down cut along these same seams. bottom up (unwired
+        code first, the ticket post) starts at the lower stuff and works up. top down (flag first,
+        start-with-the-button) starts at the front end and works down. know where the seams are, and
+        either direction gives you small PRs.
+    </p>
+    <p>
+        to figure out: what each seam owns and what it shouldn't (validation in the controller,
+        orchestration in the service). what happens when a codebase doesn't have the seams (every
+        file is a front controller: war-stories.md #4). whether the seams change in an HTMX app vs.
+        an API with a JS front end.
+    </p>
+    <p>dna: learn to love process. seams are what make features look alike. no need to say it.</p>
+</article>
