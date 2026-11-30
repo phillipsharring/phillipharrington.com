@@ -144,3 +144,15 @@ or fog nights, or on Christmas.
   `whisps-reference.png`. Would go on every windy variant.
 - **Lightning:** a bolt or flash for storm.
 - **Chimney smoke:** for cold.
+- **Santa on the roof:** Christmas Eve. SANTA! I KNOW HIM! (Yes, I know.)
+- **Real stars:** the actual sky over Smithfield for the date and time
+  (bright star catalog, RA/Dec to alt/az by sidereal time, J2000; precession
+  is going a bit too far). The picture looks about N+10°, so it's the
+  northern sky: Polaris about 35° up, the Dipper and Cassiopeia wheeling
+  around it. Planets ride the ecliptic, in the south, so they'll rarely be
+  in frame. The moon stays where it is: it's a storybook.
+- **The whole thing as layers, drawn by the Lambda:** one daylight drawing
+  per layer; light (night, dusk, dawn) as a grade plus an emissive layer;
+  shadows from each sprite's outline and the real sun angle; fog and rain
+  between depth planes; a scene file; render on demand and cache by state,
+  like the moon.
