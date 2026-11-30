@@ -205,4 +205,21 @@ window.onReady(() => {
             window.scrollTo(opts);
         });
     }
+
+    // The weather picture (Now page): the caption and alt text come from the
+    // Lambda's notes, so they match the picture. If the read fails, the
+    // generic caption stays.
+    const weather = document.querySelector('[data-weather]');
+    if (weather) {
+        fetch('/img/weather.json')
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+                if (!d || !d.alt) return;
+                const words = d.alt.replace(/^.*right now: /, '').replace(/\.$/, '');
+                weather.querySelector('img').alt = d.alt;
+                weather.querySelector('[data-weather-caption]').textContent =
+                    `: ${words}` + (d.variant === 'christmas' ? '. Merry Christmas' : '');
+            })
+            .catch(() => {});
+    }
 });
