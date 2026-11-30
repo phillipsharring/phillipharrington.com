@@ -25,8 +25,8 @@ header: ninety versions of one view, by weather and time of day.)
 |---|---|---|
 | time | `day`, `night` | the NWS icon, else 6am to 6pm local |
 | sky | `clear`, `cloudy`, `rain`, `storm`, `snow`, `fog` | the NWS icon code, else the description |
-| temp | `cold` (under 40°F), `hot` (over 85°F); mild is left out | temperature |
-| wind | `windy` (20 mph, or gusts of 30); calm is left out | wind and gusts |
+| temp | `cold` (under 40°F), `hot` (over 85°F), `hotter` (over 90°F), `hottest` (over 95°F); mild is left out | temperature |
+| wind | `windy` (20 mph, or gusts of 30), `gale` (30 mph, or gusts of 40; sticks until calm); calm is left out | wind and gusts |
 
 Names join them with hyphens: `day-clear`, `night-rain-cold`,
 `day-clear-hot-windy`. Every intersection has a name: 2 × 6 × 3 × 2 = 72 at
@@ -50,12 +50,12 @@ uses it. Nothing else changes.
 
 ## The images
 
-- `public/img/weather/<name>.webp`, all the same size. The placeholders are
-  1360×768 (Pixlr's size); keep whatever size the real set settles on.
-- Starter set (placeholders now): `default`, plus `day-` and `night-` for each
-  sky: 13 images.
-- Good first intersections: `day-clear-hot`, `day-clear-windy`,
-  `night-clear-cold`, `day-rain-windy`, `night-snow-cold`, `day-storm-windy`.
+- `public/img/weather/<name>.webp`, all 2172×724, built by
+  `make weather-images` from the layers in `art/weather/` (not deployed). The
+  list, and what each word means in the picture, is in
+  `docs/weather-variants.md`.
+- Alternates: `<name>.<something>.webp` is another picture for `<name>`; the
+  picker takes turns between them by the hour (the dogs).
 - Later, the way Orchard's grew: dawn and dusk, the moon's phase at night,
   something that moves every other day (his sheep).
 

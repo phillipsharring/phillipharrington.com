@@ -6,19 +6,35 @@
 //
 //   time  day | night
 //   sky   clear | cloudy | rain | storm | snow | fog
-//   temp  cold (under 40°F) | hot (over 85°F) | (mild: left out of the name)
-//   wind  windy (20 mph, or gusts of 30) | (calm: left out of the name)
+//   temp  cold (under 40°F) | hot (over 85°F) | hotter (over 90°F) |
+//         hottest (over 95°F) | (mild: left out of the name)
+//   wind  windy (20 mph, or gusts of 30) | gale (30 mph, or gusts of 40) |
+//         (calm: left out of the name)
 //
 // Image names are the dimensions joined with hyphens, mild and calm left out:
 // day-clear, night-rain-cold, day-clear-hot-windy, ... Every intersection has a
 // name (2 x 6 x 3 x 2 = 72 at most), and any of them can be added at any time:
 // a missing one falls back to the next most specific (see candidates()).
+// The heat tiers fall back to each other: hottest, then hotter, then hot; a
+// gale falls back to windy. A gale blows the cushions off the chairs, and they
+// stay in the yard (the gale sticks) until the wind drops back to calm.
+//
+// Christmas: on Christmas Eve and Christmas night (6 pm to 6 am in
+// Smithfield), christmas.webp, whatever the weather.
+//
+// Alternates: day-clear.dogs.webp is another picture for day-clear. When a name
+// has alternates, the picker rotates through them by the hour (see pickVariant),
+// so a picture stays up for a whole hour instead of flipping every run.
 
 export const SKIES = ['clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'];
 export const COLD_BELOW_F = 40;
 export const HOT_ABOVE_F = 85;
+export const HOTTER_ABOVE_F = 90;
+export const HOTTEST_ABOVE_F = 95;
 export const WINDY_MPH = 20;
 export const GUSTY_MPH = 30;
+export const GALE_MPH = 30;
+export const GALE_GUST_MPH = 40;
 export const STALE_AFTER_MINUTES = 180;
 
 const KMH_TO_MPH = 0.621371;
@@ -73,7 +89,13 @@ export function conditionsFrom(obs, now) {
 
     const c = value(obs.temperature);
     const tempF = c === null ? null : Math.round((c * 9) / 5 + 32);
-    const temp = tempF === null ? 'mild' : tempF < COLD_BELOW_F ? 'cold' : tempF > HOT_ABOVE_F ? 'hot' : 'mild';
+    const temp =
+        tempF === null ? 'mild'
+        : tempF < COLD_BELOW_F ? 'cold'
+        : tempF > HOTTEST_ABOVE_F ? 'hottest'
+        : tempF > HOTTER_ABOVE_F ? 'hotter'
+        : tempF > HOT_ABOVE_F ? 'hot'
+        : 'mild';
 
     const kmh = value(obs.windSpeed);
     const gustKmh = value(obs.windGust);
@@ -82,11 +104,13 @@ export function conditionsFrom(obs, now) {
     const windy =
         (code || '').startsWith('wind_') || (windMph ?? 0) >= WINDY_MPH || (gustMph ?? 0) >= GUSTY_MPH;
 
+    const gale = (windMph ?? 0) >= GALE_MPH || (gustMph ?? 0) >= GALE_GUST_MPH;
+
     return {
         time,
         sky,
         temp,
-        wind: windy ? 'windy' : 'calm',
+        wind: gale ? 'gale' : windy ? 'windy' : 'calm',
         tempF,
         windMph,
         gustMph,
@@ -96,34 +120,61 @@ export function conditionsFrom(obs, now) {
 
 const name = (...parts) => parts.filter(Boolean).join('-');
 
+const HEAT = { hottest: ['hottest', 'hotter', 'hot'], hotter: ['hotter', 'hot'] };
+const WIND = { gale: ['gale', 'windy'] };
+
 // Most specific first. Mild and calm aren't in names, so they drop out on
 // their own. Wind goes before temperature: a windy cold night falls back to
-// the cold night before the windy one.
+// the cold night before the windy one. A heat tier tries itself, then the
+// cooler tiers.
 export function candidates({ time, sky, temp, wind }) {
-    const t = temp === 'mild' ? null : temp;
-    const w = wind === 'calm' ? null : wind;
+    const temps = temp === 'mild' ? [null] : HEAT[temp] || [temp];
+    const winds = wind === 'calm' ? [null] : WIND[wind] || [wind];
     const list = [
-        name(time, sky, t, w),
-        name(time, sky, t),
-        name(time, sky, w),
+        ...temps.flatMap((t) => [...winds.map((w) => name(time, sky, t, w)), name(time, sky, t)]),
+        ...winds.map((w) => name(time, sky, w)),
         name(time, sky),
-        name(sky, t, w),
-        name(sky, t),
+        ...temps.flatMap((t) => [...winds.map((w) => name(sky, t, w)), name(sky, t)]),
         name(sky),
         name(time),
         'default',
     ];
-    return [...new Set(list)];
+    return [...new Set(list.filter(Boolean))];
 }
 
-export function pickVariant(conditions, available) {
-    return candidates(conditions).find((n) => available.has(n)) || 'default';
+// Christmas Eve from 6 pm, through the night, and Christmas night from 6 pm.
+export function isChristmasNight(now) {
+    const parts = Object.fromEntries(
+        new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23',
+        }).formatToParts(now).map((p) => [p.type, Number(p.value)]),
+    );
+    if (parts.month !== 12) return false;
+    return (parts.day === 24 && parts.hour >= 18) || (parts.day === 25 && (parts.hour < 6 || parts.hour >= 18));
+}
+
+// A number that changes once an hour (Smithfield time), the same all hour.
+export function hourSeed(now) {
+    const key = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23',
+    }).format(now);
+    let h = 2166136261;
+    for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    return h;
+}
+
+// The most specific name that exists; if it has alternates (name.something),
+// one of them or the plain one, chosen by the hour.
+export function pickVariant(conditions, available, now = new Date()) {
+    const base = candidates(conditions).find((n) => available.has(n)) || 'default';
+    const options = [base, ...[...available].filter((k) => k.startsWith(`${base}.`)).sort()];
+    return options[hourSeed(now) % options.length];
 }
 
 export function altText(c) {
     const words = c.text ? c.text.toLowerCase() : c.sky;
     const temp = c.tempF === null ? '' : `${c.tempF}°F and `;
-    const windy = c.wind === 'windy' ? ', and windy' : '';
+    const windy = c.wind === 'gale' ? ', and very windy' : c.wind === 'windy' ? ', and windy' : '';
     return `The weather in Smithfield, NC, right now: ${temp}${words}${windy}.`;
 }
 
@@ -138,9 +189,15 @@ export async function run(deps) {
         return { skipped: 'stale' };
     }
 
+    const prev = await deps.readState();
     const conditions = conditionsFrom(obs, now);
+    // The cushions stay in the yard until the wind settles.
+    if (prev?.conditions?.wind === 'gale' && conditions.wind === 'windy') conditions.wind = 'gale';
     const variants = await deps.listVariants();
-    const variant = pickVariant(conditions, new Set(variants.keys()));
+    const variant =
+        isChristmasNight(now) && variants.has('christmas')
+            ? 'christmas'
+            : pickVariant(conditions, new Set(variants.keys()), now);
     const state = {
         variant,
         etag: variants.get(variant) || null,
@@ -149,7 +206,6 @@ export async function run(deps) {
         observed: obs.timestamp,
     };
 
-    const prev = await deps.readState();
     const imageChanged = !prev || prev.variant !== state.variant || prev.etag !== state.etag;
     if (imageChanged) await deps.copyVariant(variant);
 

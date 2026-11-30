@@ -45,7 +45,7 @@ async function listVariants() {
             new ListObjectsV2Command({ Bucket: BUCKET, Prefix: PREFIX, ContinuationToken: token }),
         );
         for (const { Key, ETag } of page.Contents || []) {
-            const m = /^img\/weather\/([a-z-]+)\.webp$/.exec(Key);
+            const m = /^img\/weather\/([a-z-]+(?:\.[a-z0-9-]+)?)\.webp$/.exec(Key);
             if (m) variants.set(m[1], ETag);
         }
         token = page.IsTruncated ? page.NextContinuationToken : undefined;

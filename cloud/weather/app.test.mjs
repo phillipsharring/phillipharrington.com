@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseIcon, skyFromText, conditionsFrom, candidates, pickVariant, altText, run } from './app.mjs';
+import { parseIcon, skyFromText, conditionsFrom, candidates, pickVariant, hourSeed, isChristmasNight, altText, run } from './app.mjs';
 
 const noonUTC = new Date('2026-07-01T17:00:00Z'); // 1 pm in Smithfield
 const obs = (over = {}) => ({
@@ -92,6 +92,92 @@ test('pickVariant takes the most specific image that exists', () => {
     assert.equal(pickVariant(c, new Set(['default', 'day-clear'])), 'day-clear');
     assert.equal(pickVariant(c, new Set(['default'])), 'default');
     assert.equal(pickVariant(c, new Set()), 'default');
+});
+
+test('conditions: the heat tiers', () => {
+    const at = (c) => conditionsFrom(obs({ temperature: { value: c } }), noonUTC).temp;
+    assert.equal(at(30), 'hot'); // 86°F
+    assert.equal(at(33), 'hotter'); // 91°F
+    assert.equal(at(36), 'hottest'); // 97°F
+});
+
+test('candidates: a heat tier falls back through the cooler tiers', () => {
+    assert.deepEqual(candidates({ time: 'day', sky: 'clear', temp: 'hottest', wind: 'calm' }), [
+        'day-clear-hottest',
+        'day-clear-hotter',
+        'day-clear-hot',
+        'day-clear',
+        'clear-hottest',
+        'clear-hotter',
+        'clear-hot',
+        'clear',
+        'day',
+        'default',
+    ]);
+});
+
+test('pickVariant: alternates take turns by the hour, steady within an hour', () => {
+    const c = { time: 'day', sky: 'clear', temp: 'mild', wind: 'calm' };
+    const set = new Set(['default', 'day-clear', 'day-clear.dogs']);
+    const at = (iso) => pickVariant(c, set, new Date(iso));
+    assert.equal(at('2026-07-01T17:05:00Z'), at('2026-07-01T17:55:00Z'));
+    const seen = new Set();
+    for (let h = 0; h < 48; h++) seen.add(at(new Date(Date.UTC(2026, 6, 1, h, 30)).toISOString()));
+    assert.deepEqual([...seen].sort(), ['day-clear', 'day-clear.dogs']);
+    // an alternate never answers for a different name
+    assert.equal(pickVariant({ ...c, sky: 'rain' }, set, new Date('2026-07-01T17:05:00Z')), 'default');
+    assert.equal(typeof hourSeed(new Date()), 'number');
+});
+
+test('conditions and candidates: a gale falls back to windy', () => {
+    const c = conditionsFrom(obs({ windSpeed: { value: 30 }, windGust: { value: 66 } }), noonUTC); // 19 mph, gusts 41
+    assert.equal(c.wind, 'gale');
+    assert.deepEqual(candidates({ time: 'day', sky: 'storm', temp: 'mild', wind: 'gale' }).slice(0, 5), [
+        'day-storm-gale',
+        'day-storm-windy',
+        'day-storm',
+        'storm-gale',
+        'storm-windy',
+    ]);
+});
+
+test('run: a gale sticks while it is still windy, ends when calm', async () => {
+    const variants = new Map([['default', 'e0'], ['day-clear', 'e1'], ['day-clear-windy', 'e2'], ['day-clear-gale', 'e3']]);
+    const go = (windKmh, prevWind) =>
+        run({
+            now: noonUTC,
+            fetchObservation: async () => obs({ windSpeed: { value: windKmh } }),
+            listVariants: async () => variants,
+            readState: async () => (prevWind ? { conditions: { wind: prevWind } } : null),
+            copyVariant: async () => {},
+            writeState: async () => {},
+        });
+    assert.equal((await go(40, 'gale')).variant, 'day-clear-gale'); // 25 mph: windy, still a gale
+    assert.equal((await go(40, null)).variant, 'day-clear-windy');
+    assert.equal((await go(10, 'gale')).variant, 'day-clear'); // calm: cushions back
+});
+
+test('isChristmasNight: Christmas Eve and Christmas night, Smithfield time', () => {
+    // EST is UTC-5
+    assert.equal(isChristmasNight(new Date('2026-12-24T22:59:00Z')), false); // 5:59 pm on the 24th
+    assert.equal(isChristmasNight(new Date('2026-12-24T23:00:00Z')), true); // 6 pm on the 24th
+    assert.equal(isChristmasNight(new Date('2026-12-25T10:59:00Z')), true); // 5:59 am on the 25th
+    assert.equal(isChristmasNight(new Date('2026-12-25T11:00:00Z')), false); // 6 am on the 25th
+    assert.equal(isChristmasNight(new Date('2026-12-26T01:00:00Z')), true); // 8 pm on the 25th
+    assert.equal(isChristmasNight(new Date('2026-12-26T05:00:00Z')), false); // midnight, the 26th
+    assert.equal(isChristmasNight(new Date('2026-07-04T02:00:00Z')), false);
+});
+
+test('run: Christmas night wins over the weather', async () => {
+    const state = await run({
+        now: new Date('2026-12-25T02:00:00Z'), // 9 pm Christmas Eve
+        fetchObservation: async () => obs({ timestamp: '2026-12-25T01:55:00+00:00' }),
+        listVariants: async () => new Map([['default', 'e0'], ['day-clear', 'e1'], ['christmas', 'e9']]),
+        readState: async () => null,
+        copyVariant: async () => {},
+        writeState: async () => {},
+    });
+    assert.equal(state.variant, 'christmas');
 });
 
 test('altText says what it is', () => {
