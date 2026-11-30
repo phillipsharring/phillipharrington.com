@@ -1,66 +1,164 @@
 <layout name="default" title="Learn to Love Process Nerds" />
+<page-head>
+    <meta
+        name="description"
+        content='A test for every piece of your process: imagine it gone. If your first thought is "what a load off my mind," it probably doesn&apos;t belong. Two stories of process that failed the test, and what the good process nerds get right.'
+    />
+    <meta
+        name="keywords"
+        content="process, agile, story points, branching, software development, team process, Phillip Harrington"
+    />
+    <meta
+        property="og:description"
+        content='Imagine your process without one of its steps. If your first thought is "what a load off my mind," that step probably doesn&apos;t belong.'
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://phillipharrington.com/learn-to-love-process-nerds" />
+    <meta property="og:title" content="Learn to Love Process Nerds" />
+    <!-- TODO: og:image (1200x630) and the square hero, before publishing -->
+</page-head>
 <article>
-    <p>seed, 2026-11-28. FAST LANE (2026-11-30). waits on a real conversation before it gets written.</p>
-    <p>
-        the old line: learn to love process nerds. the trick: good process makes things easier, not
-        harder. the friction people hate is bad process, or process nobody explained.
-    </p>
-    <p>
-        it confronts the shoot-from-the-hip developer: "process slows me down" from the person whose
-        70-file PR nobody can review. (link the PR series: /nobody-reviews-a-70-file-pr,
-        /the-ticket-that-ate-your-sprint, /quick-and-dirty-feature-flags.)
-    </p>
-    <p>
-        questions to answer in the conversation: who were the process nerds i learned to love, and
-        what did they get right? what's the difference between process that helps and process that's
-        theater? when did skipping process cost me? (war-stories.md: the migration that took three
-        deploys, the school-year rollover run by hand in production.)
-    </p>
-    <p>
-        but only if it's good. (2026-11-29) one of mine: a ticket goes from dev to QA as one ticket,
-        and i've always thought it should be one ticket per person. my sub-ticket to build it, their
-        sub-ticket to test it. a 2-point ticket for me might be 2 days of testing for them, and one
-        ticket hides that. (came out of the PR series; tests themselves ride along in each PR.)
-    </p>
-    <p>
-        the test (2026-11-30). my tweet: "I should started making up Story Points YEARS ago. God,
-        what a load off my mind." (not on linkedin.) the how-to: if imagining your process without a
-        thing makes you say "what a load off my mind," that thing probably doesn't belong in it.
-        caveat: don't "what a load off my mind" yourself out of going to work at all. maybe the same
-        article as "why agile is terrible": the bad half and the good half.
-    </p>
-    <p>
-        the name of the test: very gen x. "wait. this is bullshit." the flip side: imagine it gone
-        and you feel a small worry ("then what catches the bad migration?"), that one earns its
-        keep. relief marks the theater, worry marks what the process nerds get right.
-    </p>
-    <p>
-        stories to get from me (teased 2026-11-30, not told yet): (1) where story points were worse.
-        "it'll do numbers." (2) "they agreed the process was stupid, but did it anyway": the weekly
-        dev branch, cut by script. (who can really love a process nerd?)
-    </p>
-    <p>
-        (1) told, rough: the story points were used against the business itself. i knew the moment
-        they explained it to me: "wait. that's bullshit." what they did about it: fired the CFO. not
-        joking. how: they put a dollar value on a point, then capped how many points a team could take
-        each sprint. so the cap was a cap on the value the business could get. i kid you not. whose
-        idea was points as dollars? nobody knows; if it were me i'd lay low too. the CFO got fired
-        because it was costing too much (mysteriously). a bad process hurting the business itself,
-        and the person who paid for it wasn't the person who made it up.
-    </p>
-    <p>
-        (2) told, rough: process present bias. the weekly dev branches made "circular merge
-        conflicts," and the fix was two extra, brittle steps. me: "merging conflicts... IS THE JOB."
-        the people who made it up agreed the steps were completely unnecessary. in a meeting. and
-        kept doing them. why? elephino. them doing it anyway is the whole article, and my best
-        evidence that it's really the rest of you who are crazy. the shape: dev, PR, merge to main,
-        back to dev, plus a new dev branch every week (devDATENN, cut by script). your code could be
-        sitting in last week's branch when this week's got pushed, and it vanished from the dev
-        server. the two extra steps were the moving-it-to-next-week part. (exact steps: fuzzy,
-        ballpark is fine.)
-    </p>
-    <p>
-        the ending, maybe: every job has one thing everybody agrees would be a load off their mind.
-        "always one. at least. what's yours?" (his wording; the linkedin question.)
-    </p>
+    <spaced>
+        <heading h1 id="learn-to-love-process-nerds">Learn to Love Process Nerds</heading>
+        <byline date="Dec 2026">Phillip Harrington</byline>
+        <comment-count />
+        <tldr>
+            Imagine your process without one of its steps. If your first thought is "what a load off
+            my mind," that step probably doesn't belong. If it's "wait, then what catches the bad
+            migration?", keep it, and thank whoever put it there.
+        </tldr>
+        <hr />
+        <p>A while back I tweeted:</p>
+        <quote>
+            I should started making up Story Points YEARS ago. God, what a load off my mind.
+        </quote>
+        <p>
+            It was a joke. Mostly. It's also the best test I know for whether a piece of process
+            belongs. Picture your process without it. If your first reaction is relief, it probably
+            doesn't. I'm Gen X, so I call it the "wait. this is bullshit." test.
+        </p>
+
+        <heading h2 id="the-test">The Test</heading>
+        <p>
+            Pick any step in how your team works and imagine it gone. You'll feel one of two things.
+        </p>
+        <list>
+            <li>
+                <strong>Relief.</strong> "What a load off my mind." That step is theater. Nobody
+                would miss it, so cut it.
+            </li>
+            <li>
+                <strong>A small worry.</strong> "Wait, then what catches the bad migration?" That
+                step is earning its keep.
+            </li>
+        </list>
+        <p>
+            One caveat: don't "what a load off my mind" yourself out of going to work at all. The
+            test is for the process, not the job.
+        </p>
+        <p>Here are two that failed it.</p>
+
+        <heading h2 id="story-points-priced">Story Points, Priced</heading>
+        <p>
+            At one job, story points had a dollar value. Each point was worth so much money, and
+            each team could only take so many points per sprint. When they explained it to me, I had
+            the same reaction I always have: wait. That's bullshit.
+        </p>
+        <p>
+            Think about it for a second. If a point is worth money, a cap on points is a cap on how
+            much value the business can get out of its developers each sprint. They priced the work,
+            then rationed it.
+        </p>
+        <p>
+            It cost the company money, and nobody could quite say why. So they fired the CFO. I'm
+            not joking.
+        </p>
+        <p>
+            I never found out whose idea points-as-dollars was. If it were mine, I'd lay low too.
+            But the person who paid for that process wasn't the person who made it up, which is how
+            bad process usually goes: the bill lands on somebody else's desk.
+        </p>
+
+        <heading h2 id="the-weekly-branch">The Weekly Branch</heading>
+        <p>
+            At another job, a script cut a new dev branch every week, named for the date. Work went
+            from dev to a PR, merged to main, then back to dev. But with a fresh dev branch every
+            week, your code could be sitting in last week's branch when this week's got pushed, and
+            it would vanish from the dev server. Moving it to the new week took two extra, brittle
+            steps. (I've blocked out the details. I remember the brittle.)
+        </p>
+        <p>
+            The reason for all this: "circular merge conflicts." I said it out loud: merging
+            conflicts <em>is the job</em>.
+        </p>
+        <p>
+            And the people who came up with it agreed with me. In a meeting. The two extra steps
+            were completely unnecessary, everybody said so, and then everybody went back to their
+            desks and kept doing them.
+        </p>
+        <p>Why? You know what you get when you cross a rhinoceros with an elephant? Elephino.</p>
+        <p>
+            I call it process present bias: the process you're already doing always feels cheaper
+            than changing it, even after everyone agrees it's bad. It's also my best evidence that
+            it's really the rest of you who are crazy.
+        </p>
+
+        <heading h2 id="then-learn-to-love-the-process-nerds"
+            >Then Learn to Love the Process Nerds</heading
+        >
+        <p>
+            None of this means process is bad. I love process. Good process makes the work easier,
+            not harder. What people hate is bad process, or process nobody ever explained.
+        </p>
+        <p>
+            Run the test on the good stuff. At one job, a migration failed halfway through on
+            production, three times, a week apart, until the last fixes were made by hand with users
+            online. Afterward the team added two rules: every migration runs in a transaction, and
+            no deploys on Fridays. Imagine those gone. Nobody says "what a load off my mind." They
+            say "oh no."
+        </p>
+        <p>
+            Sometimes good process <em>is</em> the load off your mind. I once wrote, in a project
+            update for executives, that I couldn't write to the production database. "Thank God," I
+            added. I meant it.
+        </p>
+        <p>
+            Small PRs pass the test. So does breaking a ticket down before anyone writes code, and
+            so do feature flags. (I wrote
+            <lnk to="/nobody-reviews-a-70-file-pr">a series about those</lnk>.) Here's one I'd add:
+            when a ticket goes from dev to QA, it should be two tickets, one each. A 2-point ticket
+            for me might be two days of testing for them, and one ticket hides that.
+        </p>
+        <p>
+            That's what the good process nerds get right. They run the test on their own rules, and
+            they cut the ones that fail. The ones who never run it give you priced story points.
+        </p>
+        <p>
+            Every job has at least one thing everybody agrees would be a load off their mind, and
+            everybody keeps doing anyway. Always one. At least. What's yours?
+        </p>
+        <two-dollars title="Run the test in your next retro">
+            <p>
+                Name one step in how your team works. Ask everyone to imagine it gone. Listen for
+                the relief.
+            </p>
+        </two-dollars>
+    </spaced>
+    <inject-comments />
 </article>
+
+<!--
+Seed notes (2026-11-28 to 2026-11-30), kept until this ships:
+- the tweet verbatim: "I should started making up Story Points YEARS ago. God, what a load off my
+  mind." (not on linkedin)
+- maybe the same article as "why agile is terrible": the bad half and the good half.
+- story points: dollar value per point, capped points per sprint; costing too much (mysteriously);
+  CFO fired; whose idea, nobody knows.
+- weekly branch: devDATENN by script; dev, PR, merge to main, back to dev; code vanished from the
+  dev server; two extra brittle steps in the move to next week (exact steps fuzzy); agreed
+  unnecessary in a meeting; kept doing them; elephino.
+- war stories used: the migration that took three deploys (coworker's postmortem; only the
+  takeaways), "Thank God" from the exec project update (2025-12-07).
+- not yet answered: who were the process nerds i learned to love? a named (unnamed) person would
+  make the last section.
+-->
