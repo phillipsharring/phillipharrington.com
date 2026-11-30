@@ -303,9 +303,9 @@ echo "→ Removing keys that are no longer in dist/..."
 N_GONE=0
 while IFS=$'\t' read -r key _etag; do
     [ -n "$key" ] || continue
-    # The weather Lambda writes these two between deploys; they're never in dist/.
+    # The weather Lambda writes these between deploys; they're never in dist/.
     case "$key" in
-        img/weather.webp | img/weather.json)
+        img/weather.webp | img/weather.json | img/weather/moon/*)
             echo "  kept: $key (written by the weather Lambda)"
             continue
             ;;

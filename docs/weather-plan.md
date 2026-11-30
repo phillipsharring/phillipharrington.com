@@ -63,8 +63,13 @@ doesn't blow, so they fall back to the calm ones.
 - Alternates: `<name>.<something>.webp` is another picture for `<name>`; the
   picker takes turns between them by the hour (the dogs, the raked leaves).
   The dogs stay in under 40°F: `.dogs` alternates are skipped.
-- Later, the way Orchard's grew: dawn and dusk, the moon's phase at night,
-  something that moves every other day (his sheep).
+- The moon: on clear nights the Lambda lays this phase of the moon (cut from
+  `img/weather/moon-strip.png`) on the picture and keeps the result in
+  `img/weather/moon/`, made once each. Details in `docs/weather-variants.md`.
+  It's the one thing the Lambda draws, so it bundles sharp
+  (`deploy/weather-zip.sh`) and runs with 512 MB.
+- Later, the way Orchard's grew: dawn and dusk, something that moves every
+  other day (his sheep).
 
 ## Setting it up (once)
 

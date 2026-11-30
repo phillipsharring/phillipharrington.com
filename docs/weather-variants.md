@@ -111,6 +111,23 @@ Christmas: on Christmas Eve and Christmas night, 6 pm to 6 am Smithfield time,
 the picker shows `christmas` whatever the weather: the snowy night with lights
 along the eaves.
 
+## The moon
+
+On clear nights (partly cloudy counts: no clouds are drawn), the Lambda lays
+the moon on the picture, upper right. `moon.png` is the full moon;
+`harvest.png` is the orange one, for a full moon in October. The build
+script cuts eight phases from the full moon (the shadow edge tilted 30°, to
+1 o'clock; the dark side faint earthshine; the glow off the lit part) into
+`public/img/weather/moon-strip.png`, nine cells of 172 px: 0 new, 2 first
+quarter, 4 full, 6 last quarter, 8 harvest. Review: `art/weather/review-moon.png`.
+Change the tilt with `MOON_TILT` in the script.
+
+The Lambda makes each moon picture once and keeps it in
+`img/weather/moon/<picture>.<cell>.<etags>.webp`; the name carries a bit of
+the picture's and the strip's etags, so new art makes new moons. The site
+deploy leaves `img/weather/moon/` alone. No moon on cloudy, rain, storm, snow
+or fog nights, or on Christmas.
+
 ## Covered by fallback (no file needed)
 
 - `*-cold`: falls back to the plain picture (the dogs are skipped).
@@ -122,8 +139,6 @@ along the eaves.
 ## Later (needs new art or a picker change)
 
 - **Spring:** a `spring/` folder (blossoms?) and a date in `seasonOf()`.
-- **Moon phases** at night: the Lambda could stamp the moon onto clear nights
-  and keep each result.
 - **Dawn and dusk.**
 - **Wind wisps:** smaller and less uniform than `wisps.png`, closer to
   `whisps-reference.png`. Would go on every windy variant.

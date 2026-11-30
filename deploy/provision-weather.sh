@@ -44,11 +44,11 @@ aws iam put-role-policy --role-name "$ROLE" --policy-name weather \
 
 echo "→ Function $FUNCTION..."
 ZIP="$(mktemp -d)/weather.zip"
-(cd "$HERE/cloud/weather" && zip -q -X "$ZIP" app.mjs index.mjs)
+"$HERE/deploy/weather-zip.sh" "$ZIP"
 ENVVARS="Variables={BUCKET=$BUCKET,STATION=$STATION,USER_AGENT=$USER_AGENT}"
 if ! aws lambda get-function --function-name "$FUNCTION" --region "$REGION" >/dev/null 2>&1; then
     aws lambda create-function --function-name "$FUNCTION" --region "$REGION" \
-        --runtime nodejs22.x --handler index.handler --timeout 20 --memory-size 128 \
+        --runtime nodejs22.x --handler index.handler --timeout 30 --memory-size 512 \
         --role "arn:aws:iam::$ACCOUNT:role/$ROLE" --zip-file "fileb://$ZIP" \
         --environment "$ENVVARS" --query FunctionArn --output text
     aws lambda wait function-active-v2 --function-name "$FUNCTION" --region "$REGION"
@@ -58,7 +58,7 @@ else
         --zip-file "fileb://$ZIP" --query LastUpdateStatus --output text
     aws lambda wait function-updated-v2 --function-name "$FUNCTION" --region "$REGION"
     aws lambda update-function-configuration --function-name "$FUNCTION" --region "$REGION" \
-        --environment "$ENVVARS" --query LastUpdateStatus --output text
+        --environment "$ENVVARS" --timeout 30 --memory-size 512 --query LastUpdateStatus --output text
 fi
 FUNCTION_ARN="arn:aws:lambda:$REGION:$ACCOUNT:function:$FUNCTION"
 

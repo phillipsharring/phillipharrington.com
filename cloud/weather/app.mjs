@@ -208,15 +208,51 @@ export function pickVariant(conditions, available, now = new Date()) {
     return options[hourSeed(now) % options.length];
 }
 
-export function altText(c) {
+// The moon. Its phase comes from the date: eighths of the month since a known
+// new moon (0 new, 2 first quarter, 4 full, 6 last quarter), each eighth
+// about three and a half nights. It goes on clear nights only; clouds would be
+// in front of it. A full moon in October is the harvest moon. The pictures
+// are cells of img/weather/moon-strip.png (built by scripts/weather-images.sh,
+// which cuts cells of MOON.cell px; 8 is the harvest moon), laid on the
+// picture at MOON.x, MOON.y by the Lambda and kept in img/weather/moon/, so
+// each one is made once.
+export const MOON = { cell: 172, x: 1790, y: 30 };
+export const MOON_NAMES = [
+    'new moon', 'waxing crescent moon', 'first quarter moon', 'waxing gibbous moon', 'full moon',
+    'waning gibbous moon', 'last quarter moon', 'waning crescent moon', 'harvest moon',
+];
+const SYNODIC_DAYS = 29.530588853;
+const A_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
+export function moonPhase(now) {
+    const days = (now - A_NEW_MOON) / 86400000;
+    const age = ((days % SYNODIC_DAYS) + SYNODIC_DAYS) % SYNODIC_DAYS;
+    return Math.round((age / SYNODIC_DAYS) * 8) % 8;
+}
+export function moonCell(conditions, now) {
+    if (conditions.time !== 'night' || conditions.sky !== 'clear') return null;
+    const phase = moonPhase(now);
+    return phase === 4 && smithfield(now).month === 10 ? 8 : phase;
+}
+// The made picture's name: the picture, the cell, and a bit of the picture's
+// and the strip's etags, so new art makes new moons and old ones are never
+// reused.
+export function moonImage(variant, cell, variantEtag, stripEtag) {
+    const tag = (e) => String(e || '').replace(/[^0-9a-f]/gi, '').slice(0, 6).toLowerCase();
+    return `moon/${variant.replace(/\//g, '-')}.${cell}.${tag(variantEtag)}${tag(stripEtag)}`;
+}
+
+export function altText(c, cell = null) {
     const words = c.text ? c.text.toLowerCase() : c.sky;
     const temp = c.tempF === null ? '' : `${c.tempF}°F and `;
     const windy = c.wind === 'gale' ? ', and very windy' : c.wind === 'windy' ? ', and windy' : '';
-    return `The weather in Smithfield, NC, right now: ${temp}${words}${windy}.`;
+    const moon = cell === null ? '' : `, under a ${MOON_NAMES[cell]}`;
+    return `The weather in Smithfield, NC, right now: ${temp}${words}${windy}${moon}.`;
 }
 
 // One run. deps: now, fetchObservation(), listVariants() -> Map(name -> etag),
-// readState() -> object|null, copyVariant(name), writeState(object), log().
+// readState() -> object|null, copyVariant(name), writeState(object), log();
+// for the moon, listMoons() -> { strip: etag|null, made: Set(name) } and
+// makeMoon(variant, cell, name). Without them, no moon.
 export async function run(deps) {
     const { now, log = () => {} } = deps;
     const obs = await deps.fetchObservation();
@@ -231,20 +267,37 @@ export async function run(deps) {
     // The cushions stay in the yard until the wind settles.
     if (prev?.conditions?.wind === 'gale' && conditions.wind === 'windy') conditions.wind = 'gale';
     const variants = await deps.listVariants();
-    const variant =
-        isChristmasNight(now) && variants.has('christmas')
-            ? 'christmas'
-            : pickVariant(conditions, new Set(variants.keys()), now);
+    const christmas = isChristmasNight(now) && variants.has('christmas');
+    const variant = christmas ? 'christmas' : pickVariant(conditions, new Set(variants.keys()), now);
+
+    // The moon: copy the one made before, or make it now. If making it fails,
+    // the plain picture goes up and the next run tries again.
+    let image = variant;
+    let cell = christmas ? null : moonCell(conditions, now);
+    if (cell !== null && deps.listMoons) {
+        const moons = await deps.listMoons();
+        const name = moons.strip ? moonImage(variant, cell, variants.get(variant), moons.strip) : null;
+        try {
+            if (name && !moons.made.has(name)) await deps.makeMoon(variant, cell, name);
+            if (name) image = name;
+        } catch (err) {
+            log('weather: moon failed, plain picture', err.message);
+        }
+    }
+    if (image === variant) cell = null;
+
     const state = {
         variant,
+        image,
+        moon: cell === null ? null : MOON_NAMES[cell],
         etag: variants.get(variant) || null,
-        alt: altText(conditions),
+        alt: altText(conditions, cell),
         conditions,
         observed: obs.timestamp,
     };
 
-    const imageChanged = !prev || prev.variant !== state.variant || prev.etag !== state.etag;
-    if (imageChanged) await deps.copyVariant(variant);
+    const imageChanged = !prev || (prev.image || prev.variant) !== state.image || prev.etag !== state.etag;
+    if (imageChanged) await deps.copyVariant(image);
 
     const { updated: _ignored, ...prevState } = prev || {};
     if (imageChanged || JSON.stringify(prevState) !== JSON.stringify(state)) {

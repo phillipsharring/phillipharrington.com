@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseIcon, skyFromText, conditionsFrom, candidates, pickVariant, hourSeed, isChristmasNight, seasonOf, altText, run } from './app.mjs';
+import { parseIcon, skyFromText, conditionsFrom, candidates, pickVariant, hourSeed, isChristmasNight, seasonOf, altText, run, moonPhase, moonCell, moonImage } from './app.mjs';
 
 const noonUTC = new Date('2026-07-01T17:00:00Z'); // 1 pm in Smithfield
 const obs = (over = {}) => ({
@@ -279,4 +279,88 @@ test('run: a stale observation leaves everything alone', async () => {
     });
     assert.deepEqual(await run(deps), { skipped: 'stale' });
     assert.deepEqual(calls.copy, []);
+});
+
+test('moonPhase: eighths of the month, from the date', () => {
+    assert.equal(moonPhase(new Date('2024-04-08T18:21:00Z')), 0); // the eclipse: new moon
+    assert.equal(moonPhase(new Date('2024-09-18T02:44:00Z')), 4); // full
+    assert.equal(moonPhase(new Date('2024-10-17T11:26:00Z')), 4); // full
+});
+
+test('moonCell: clear nights only; a full moon in October is the harvest moon', () => {
+    const night = { time: 'night', sky: 'clear' };
+    const sept = new Date('2024-09-18T02:44:00Z');
+    const oct = new Date('2024-10-18T02:00:00Z'); // 10 pm Oct 17 in Smithfield
+    assert.equal(moonCell(night, sept), 4);
+    assert.equal(moonCell(night, oct), 8);
+    assert.equal(moonCell({ ...night, sky: 'cloudy' }, oct), null);
+    assert.equal(moonCell({ ...night, time: 'day' }, oct), null);
+});
+
+test('moonImage: named for the picture, the cell and both etags', () => {
+    assert.equal(moonImage('fall/night-clear', 3, '"0a1b2c3d4e"', '"ffeedd99"'), 'moon/fall-night-clear.3.0a1b2cffeedd');
+});
+
+function moonDeps(over = {}) {
+    const calls = { copy: [], make: [], write: [] };
+    return {
+        calls,
+        deps: {
+            now: new Date('2024-10-18T02:00:00Z'), // a full moon in October, 10 pm
+            fetchObservation: async () =>
+                obs({ timestamp: '2024-10-18T01:55:00+00:00', icon: 'https://api.weather.gov/icons/land/night/skc?size=medium' }),
+            listVariants: async () => new Map([['default', '"a"'], ['fall/night-clear', '"b1"'], ['fall/night-cloudy', '"c1"']]),
+            listMoons: async () => ({ strip: '"57"', made: new Set() }),
+            makeMoon: async (...args) => calls.make.push(args),
+            readState: async () => null,
+            copyVariant: async (n) => calls.copy.push(n),
+            writeState: async (s) => calls.write.push(s),
+            ...over,
+        },
+    };
+}
+
+test('run: a clear night gets the moon, made once', async () => {
+    const { calls, deps } = moonDeps();
+    const state = await run(deps);
+    assert.equal(state.variant, 'fall/night-clear');
+    assert.equal(state.image, 'moon/fall-night-clear.8.b157');
+    assert.equal(state.moon, 'harvest moon');
+    assert.match(state.alt, /under a harvest moon\.$/);
+    assert.deepEqual(calls.make, [['fall/night-clear', 8, 'moon/fall-night-clear.8.b157']]);
+    assert.deepEqual(calls.copy, ['moon/fall-night-clear.8.b157']);
+
+    // made already: just copied
+    const again = moonDeps({ listMoons: async () => ({ strip: '"57"', made: new Set([state.image]) }) });
+    await run(again.deps);
+    assert.deepEqual(again.calls.make, []);
+    assert.deepEqual(again.calls.copy, ['moon/fall-night-clear.8.b157']);
+});
+
+test('run: no moon behind clouds, on Christmas, or when making it fails', async () => {
+    const cloudy = moonDeps({
+        fetchObservation: async () =>
+            obs({ timestamp: '2024-10-18T01:55:00+00:00', icon: 'https://api.weather.gov/icons/land/night/ovc?size=medium' }),
+    });
+    const s1 = await run(cloudy.deps);
+    assert.equal(s1.image, 'fall/night-cloudy');
+    assert.equal(s1.moon, null);
+    assert.deepEqual(cloudy.calls.make, []);
+
+    const broken = moonDeps({ makeMoon: async () => { throw new Error('no sharp'); } });
+    const s2 = await run(broken.deps);
+    assert.equal(s2.image, 'fall/night-clear');
+    assert.equal(s2.moon, null);
+    assert.doesNotMatch(s2.alt, /moon/);
+    assert.deepEqual(broken.calls.copy, ['fall/night-clear']);
+
+    const xmas = moonDeps({
+        now: new Date('2026-12-25T02:00:00Z'),
+        fetchObservation: async () =>
+            obs({ timestamp: '2026-12-25T01:55:00+00:00', icon: 'https://api.weather.gov/icons/land/night/skc?size=medium' }),
+        listVariants: async () => new Map([['default', '"a"'], ['christmas', '"x"'], ['winter/night-clear', '"w"']]),
+    });
+    const s3 = await run(xmas.deps);
+    assert.equal(s3.image, 'christmas');
+    assert.deepEqual(xmas.calls.make, []);
 });

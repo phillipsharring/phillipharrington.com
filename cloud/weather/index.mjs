@@ -1,7 +1,6 @@
 // Lambda entry point for the weather image: wires app.mjs to S3 and the
 // National Weather Service. Runs on a schedule (every 10 minutes); no request
-// comes in, nothing goes out but two S3 writes when something changed. The
-// AWS SDK ships with the Lambda Node.js runtime, so there is nothing to bundle.
+// comes in, nothing goes out but two S3 writes when something changed.
 //
 // Environment:
 //   BUCKET      the site bucket (phillipharrington.com)
@@ -9,8 +8,12 @@
 //   USER_AGENT  NWS asks automated clients to identify themselves
 //
 // Writes, both with a 5-minute cache so CloudFront and browsers keep up:
-//   img/weather.webp   a copy of img/weather/<variant>.webp
+//   img/weather.webp   a copy of img/weather/<variant>.webp (or of the
+//                      picture with the moon on it, img/weather/moon/...)
 //   img/weather.json   what was picked and why, plus alt text for the image
+// and, the first time a moon is needed, img/weather/moon/<name>.webp. The moon
+// needs sharp, which is bundled (see deploy/weather-zip.sh); the rest of the
+// AWS SDK ships with the runtime.
 
 import {
     S3Client,
@@ -19,7 +22,7 @@ import {
     PutObjectCommand,
     CopyObjectCommand,
 } from '@aws-sdk/client-s3';
-import { run } from './app.mjs';
+import { run, MOON } from './app.mjs';
 
 const env = process.env;
 const BUCKET = env.BUCKET;
@@ -37,21 +40,63 @@ async function fetchObservation() {
     return (await res.json()).properties;
 }
 
-async function listVariants() {
-    const variants = new Map();
+// Everything under img/weather/, listed once per run.
+async function listAll() {
+    const all = [];
     let token;
     do {
         const page = await s3.send(
             new ListObjectsV2Command({ Bucket: BUCKET, Prefix: PREFIX, ContinuationToken: token }),
         );
-        for (const { Key, ETag } of page.Contents || []) {
-            // img/weather/<name>.webp, or img/weather/<season>/<name>.webp
-            const m = /^img\/weather\/((?:[a-z]+\/)?[a-z-]+(?:\.[a-z0-9-]+)?)\.webp$/.exec(Key);
-            if (m) variants.set(m[1], ETag);
-        }
+        all.push(...(page.Contents || []));
         token = page.IsTruncated ? page.NextContinuationToken : undefined;
     } while (token);
+    return all;
+}
+
+// The pictures: img/weather/<name>.webp, or img/weather/<season>/<name>.webp
+function variantsFrom(all) {
+    const variants = new Map();
+    for (const { Key, ETag } of all) {
+        if (Key.startsWith(`${PREFIX}moon/`)) continue;
+        const m = /^img\/weather\/((?:[a-z]+\/)?[a-z-]+(?:\.[a-z0-9-]+)?)\.webp$/.exec(Key);
+        if (m) variants.set(m[1], ETag);
+    }
     return variants;
+}
+
+// The moon strip's etag, and the moons made so far (img/weather/moon/*.webp)
+function moonsFrom(all) {
+    const made = new Set();
+    let strip = null;
+    for (const { Key, ETag } of all) {
+        if (Key === `${PREFIX}moon-strip.png`) strip = ETag;
+        const m = /^img\/weather\/(moon\/[^/]+)\.webp$/.exec(Key);
+        if (m) made.add(m[1]);
+    }
+    return { strip, made };
+}
+
+async function getBytes(key) {
+    const res = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }));
+    return Buffer.from(await res.Body.transformToByteArray());
+}
+
+async function makeMoon(variant, cell, name) {
+    const { stampMoon } = await import('./moon.mjs');
+    const [picture, strip] = await Promise.all([
+        getBytes(`${PREFIX}${variant}.webp`),
+        getBytes(`${PREFIX}moon-strip.png`),
+    ]);
+    await s3.send(
+        new PutObjectCommand({
+            Bucket: BUCKET,
+            Key: `${PREFIX}${name}.webp`,
+            Body: await stampMoon(picture, strip, cell, MOON),
+            ContentType: 'image/webp',
+            CacheControl: CACHE,
+        }),
+    );
 }
 
 async function readState() {
@@ -90,10 +135,14 @@ async function writeState(state) {
 }
 
 export async function handler() {
+    let listing;
+    const all = () => (listing ||= listAll());
     return run({
         now: new Date(),
         fetchObservation,
-        listVariants,
+        listVariants: async () => variantsFrom(await all()),
+        listMoons: async () => moonsFrom(await all()),
+        makeMoon,
         readState,
         copyVariant,
         writeState,
