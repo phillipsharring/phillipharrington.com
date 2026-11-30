@@ -95,8 +95,8 @@
             The site is served from an AWS S3 bucket with a CloudFront distribution in front of it.
             (And even that seems like an extravagance, when I could just as easily slap this mother
             onto GitHub pages and put Cloudflare in front of it.) I also use AWS for the SSL
-            certificate and domain name. No database. No server-side junk (one tiny Lambda for
-            comments doesn't count). No container.
+            certificate and domain name. No database. No server-side junk (tiny Lambdas don't count:
+            one for comments, one for the weather picture below). No container.
         </p>
         <steal-this>
             <p>
@@ -110,10 +110,10 @@
         <heading h2 id="the-weather-picture">The Weather Picture</heading>
         <p>
             The picture at the top of the <lnk to="/now">Now page</lnk> is the weather in
-            Smithfield, more or less right now. Every ten minutes another tiny Lambda (it doesn't
-            count either) reads the latest observation from the Johnston County airport, works out
-            the season, day or night, the sky, the temperature and the wind, and copies the closest
-            match of about seventy pictures to one file name. Rain, fog, snow, a gale that blows the
+            Smithfield, more or less right now. Every ten minutes a tiny Lambda reads the latest
+            observation from the Johnston County airport down the block, works out the season, day
+            or night, the sky, the temperature and the wind, and copies the closest match of about
+            seventy pictures to one file name. Rain, fog, snow, a gale that blows the
             cushions off the chairs, the dogs in the yard when it's nice, leaves in the yard in the
             fall, a bare tree all winter, the moon in its phase on clear nights (orange for the
             harvest moon), and lights on Christmas Eve.
