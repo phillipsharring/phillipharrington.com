@@ -269,7 +269,13 @@ modulate() { magick "$W" -modulate "$1" "$W"; }
 over() { magick "$W" "$1" -compose over -composite "$W"; }
 calm_tree() { magick "$W" \( "$1" -resize 65% \) -geometry -10-101 -compose over -composite "$W"; }
 wind_tree() { magick "$W" \( "$1" -resize 72.7% \) -geometry +36-55 -compose over -composite "$W"; }
-sprite() { # file x bottom-y: a soft shadow under it, then the sprite
+sprite() { # file x bottom-y: the sprite, its bottom edge at bottom-y. No
+    # shadow: a blurred one under a sprite that sits on the grass reads as
+    # floating. Only things off the ground get one (shadowed).
+    local f=$1 x=$2 by=$3 h; h=$(magick "$f" -format %h info:)
+    magick "$W" "$f" -geometry +"$x"+$((by - h)) -compose over -composite "$W"
+}
+shadowed() { # file x bottom-y: a soft shadow on the grass under it, then the sprite
     local f=$1 x=$2 by=$3 w h; w=$(magick "$f" -format %w info:); h=$(magick "$f" -format %h info:)
     magick "$W" \( -size $((w + 20))x24 xc:none -fill 'rgba(0,0,0,0.35)' \
         -draw "ellipse $(((w + 20) / 2)),12 $((w / 2 - 4)),5 0,360" -blur 0x3 \) \
@@ -291,8 +297,9 @@ sun_shadows() {
             -geometry +$((x + 6))+$((by - 30)) -compose over -composite "$W"
     done
 }
-blown() { sprite "$C/cushion-a$1.png" 1540 492; sprite "$C/cushion-b$1.png" 1705 540; }
-dogs_run() { sprite "$C/dogs-run.png" 1660 572; }
+# loose cushions: a shadow by day (they are in the air), none at night
+blown() { local p=sprite; [ -z "$1" ] && p=shadowed; $p "$C/cushion-a$1.png" 1540 492; $p "$C/cushion-b$1.png" 1705 540; }
+dogs_run() { shadowed "$C/dogs-run.png" 1660 572; }
 dogs_sit() { sprite "$C/dogs-sit.png" 1190 458; }
 dogs_lie() { sprite "$C/dogs-lie.png" 1185 456; }
 
