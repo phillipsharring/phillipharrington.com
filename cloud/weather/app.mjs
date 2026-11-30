@@ -19,12 +19,20 @@
 // gale falls back to windy. A gale blows the cushions off the chairs, and they
 // stay in the yard (the gale sticks) until the wind drops back to calm.
 //
+// Seasons: the date (not the weather) decides the tree. Each season has a
+// folder (summer/, fall/, winter/) of pictures named as above; the picker looks
+// in this season's folder first, then in img/weather/ itself, where the
+// pictures that look the same in any season live (snow, christmas, default).
+// Summer covers spring too, for now. Winter's tree is bare and doesn't blow,
+// so winter has no windy pictures; they fall back to the calm ones.
+//
 // Christmas: on Christmas Eve and Christmas night (6 pm to 6 am in
 // Smithfield), christmas.webp, whatever the weather.
 //
 // Alternates: day-clear.dogs.webp is another picture for day-clear. When a name
 // has alternates, the picker rotates through them by the hour (see pickVariant),
-// so a picture stays up for a whole hour instead of flipping every run.
+// so a picture stays up for a whole hour instead of flipping every run. The
+// dogs stay in when it's cold: .dogs alternates are skipped under 40°F.
 
 export const SKIES = ['clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'];
 export const COLD_BELOW_F = 40;
@@ -142,15 +150,34 @@ export function candidates({ time, sky, temp, wind }) {
     return [...new Set(list.filter(Boolean))];
 }
 
-// Christmas Eve from 6 pm, through the night, and Christmas night from 6 pm.
-export function isChristmasNight(now) {
-    const parts = Object.fromEntries(
+// Month, day and hour in Smithfield.
+function smithfield(now) {
+    return Object.fromEntries(
         new Intl.DateTimeFormat('en-US', {
             timeZone: 'America/New_York', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23',
         }).formatToParts(now).map((p) => [p.type, Number(p.value)]),
     );
-    if (parts.month !== 12) return false;
-    return (parts.day === 24 && parts.hour >= 18) || (parts.day === 25 && (parts.hour < 6 || parts.hour >= 18));
+}
+
+// Christmas Eve from 6 pm, through the night, and Christmas night from 6 pm.
+export function isChristmasNight(now) {
+    const { month, day, hour } = smithfield(now);
+    if (month !== 12) return false;
+    return (day === 24 && hour >= 18) || (day === 25 && (hour < 6 || hour >= 18));
+}
+
+// The season by the calendar: fall from the September equinox, winter from the
+// December solstice, and back to summer (spring, for now) at the March
+// equinox. The dates move by a day some years; these are close enough.
+export const FALL_FROM = 922; // month * 100 + day
+export const WINTER_FROM = 1221;
+export const SPRING_FROM = 320;
+export function seasonOf(now) {
+    const { month, day } = smithfield(now);
+    const md = month * 100 + day;
+    if (md >= WINTER_FROM || md < SPRING_FROM) return 'winter';
+    if (md >= FALL_FROM) return 'fall';
+    return 'summer';
 }
 
 // A number that changes once an hour (Smithfield time), the same all hour.
@@ -163,11 +190,21 @@ export function hourSeed(now) {
     return h;
 }
 
-// The most specific name that exists; if it has alternates (name.something),
-// one of them or the plain one, chosen by the hour.
+// The most specific name that exists, in this season's folder first, then the
+// shared ones; if it has alternates (name.something), one of them or the plain
+// one, chosen by the hour. No dogs in the cold.
 export function pickVariant(conditions, available, now = new Date()) {
-    const base = candidates(conditions).find((n) => available.has(n)) || 'default';
-    const options = [base, ...[...available].filter((k) => k.startsWith(`${base}.`)).sort()];
+    const names = candidates(conditions);
+    const season = seasonOf(now);
+    const base =
+        names.map((n) => `${season}/${n}`).find((n) => available.has(n)) ||
+        names.find((n) => available.has(n)) ||
+        'default';
+    const alternates = [...available]
+        .filter((k) => k.startsWith(`${base}.`))
+        .filter((k) => !(conditions.temp === 'cold' && k.endsWith('.dogs')))
+        .sort();
+    const options = [base, ...alternates];
     return options[hourSeed(now) % options.length];
 }
 

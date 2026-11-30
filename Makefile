@@ -63,7 +63,7 @@ deploy-comments: comments-test ## Ship the comments Lambda (needs a live ops MFA
 	    --zip-file "fileb://$$zip" --query LastUpdateStatus --output text
 
 # Unit tests for the weather Lambda (no AWS needed).
-weather-images: ## Build the weather variants from art/weather (ONLY="day-rain night-fog" for some).
+weather-images: ## Build the weather variants from art/weather (ONLY=fall, or ONLY="fall/day-rain day-snow").
 	ONLY="$(ONLY)" scripts/weather-images.sh
 
 weather-test: ## Unit tests for the weather Lambda.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseIcon, skyFromText, conditionsFrom, candidates, pickVariant, hourSeed, isChristmasNight, altText, run } from './app.mjs';
+import { parseIcon, skyFromText, conditionsFrom, candidates, pickVariant, hourSeed, isChristmasNight, seasonOf, altText, run } from './app.mjs';
 
 const noonUTC = new Date('2026-07-01T17:00:00Z'); // 1 pm in Smithfield
 const obs = (over = {}) => ({
@@ -127,6 +127,49 @@ test('pickVariant: alternates take turns by the hour, steady within an hour', ()
     // an alternate never answers for a different name
     assert.equal(pickVariant({ ...c, sky: 'rain' }, set, new Date('2026-07-01T17:05:00Z')), 'default');
     assert.equal(typeof hourSeed(new Date()), 'number');
+});
+
+test('seasonOf: by the calendar, Smithfield time', () => {
+    const at = (iso) => seasonOf(new Date(iso));
+    assert.equal(at('2026-07-01T12:00:00-04:00'), 'summer');
+    assert.equal(at('2026-09-21T23:59:00-04:00'), 'summer');
+    assert.equal(at('2026-09-22T00:01:00-04:00'), 'fall');
+    assert.equal(at('2026-11-30T12:00:00-05:00'), 'fall');
+    assert.equal(at('2026-12-20T23:59:00-05:00'), 'fall');
+    assert.equal(at('2026-12-21T00:01:00-05:00'), 'winter');
+    assert.equal(at('2027-03-19T12:00:00-04:00'), 'winter');
+    assert.equal(at('2027-03-20T12:00:00-04:00'), 'summer');
+    // 11 pm Dec 20 in Smithfield is already Dec 21 in UTC: still fall
+    assert.equal(at('2026-12-21T04:00:00Z'), 'fall');
+});
+
+test('pickVariant: this season\'s folder first, then the shared pictures', () => {
+    const set = new Set(['default', 'day-snow', 'summer/day-clear', 'fall/day-clear', 'winter/day-clear']);
+    const clear = { time: 'day', sky: 'clear', temp: 'mild', wind: 'calm' };
+    const nov = new Date('2026-11-30T17:00:00Z');
+    assert.equal(pickVariant(clear, set, new Date('2026-07-01T17:00:00Z')), 'summer/day-clear');
+    assert.equal(pickVariant(clear, set, nov), 'fall/day-clear');
+    assert.equal(pickVariant({ ...clear, temp: 'cold' }, set, new Date('2027-01-15T17:00:00Z')), 'winter/day-clear');
+    // cold in the fall: still the fall tree
+    assert.equal(pickVariant({ ...clear, temp: 'cold' }, set, nov), 'fall/day-clear');
+    // snow looks the same in any season
+    assert.equal(pickVariant({ ...clear, sky: 'snow', temp: 'cold' }, set, nov), 'day-snow');
+    // a winter wind has no leaves to blow: the calm picture
+    assert.equal(pickVariant({ ...clear, wind: 'windy' }, set, new Date('2027-01-15T17:00:00Z')), 'winter/day-clear');
+    // a season with nothing for this weather falls back to the shared pictures
+    assert.equal(pickVariant({ ...clear, sky: 'fog' }, set, nov), 'default');
+});
+
+test('pickVariant: the dogs stay in when it\'s cold', () => {
+    const set = new Set(['fall/day-clear', 'fall/day-clear.dogs', 'fall/day-clear.raked']);
+    const seen = (temp) => {
+        const out = new Set();
+        for (let h = 0; h < 72; h++)
+            out.add(pickVariant({ time: 'day', sky: 'clear', temp, wind: 'calm' }, set, new Date(Date.UTC(2026, 10, 1, h, 30))));
+        return [...out].sort();
+    };
+    assert.deepEqual(seen('mild'), ['fall/day-clear', 'fall/day-clear.dogs', 'fall/day-clear.raked']);
+    assert.deepEqual(seen('cold'), ['fall/day-clear', 'fall/day-clear.raked']);
 });
 
 test('conditions and candidates: a gale falls back to windy', () => {

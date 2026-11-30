@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # Builds the weather variants in public/img/weather/ from the layers in
 # art/weather/ (see docs/weather-variants.md for the list and what each word
-# means in the picture).
+# means in the picture). Each season has a folder (summer/, fall/, winter/);
+# snow and christmas look the same in any season and sit in img/weather/.
 #
-#   make weather-images                         # everything
-#   make weather-images ONLY="day-rain night-fog"   # just these
+#   make weather-images                                   # everything
+#   make weather-images ONLY=fall                         # one season
+#   make weather-images ONLY="fall/day-rain day-snow"     # just these
 #
 # Needs ImageMagick 7 (magick) and cwebp. Intermediate layers (masks, night
 # trees, fog, clouds) are cached in art/weather/.cache and rebuilt when their
-# sources change. Writes a labeled contact sheet to art/weather/review.png.
+# sources change. Writes a labeled contact sheet per season to
+# art/weather/review-<season>.png (shared pictures in review-shared.png).
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -79,9 +82,50 @@ prepare() {
     fresh "$C/mask-snow-night.png" snow-night.png ||
         mask_fill snow-night.png "$C/mask-snow-night.png" 2150,10 20,10 1086,10 300,250 1900,300 1500,280 1600,150 500,150
 
-    for t in tree tree-day-wind tree-no-leaves; do
+    for t in tree tree-day-wind tree-no-leaves tree-fall tree-fall-wind; do
         fresh "$C/$t-night.png" "$t.png" || nightify "$t.png" "$C/$t-night.png"
     done
+
+    # Fallen leaves (fall, calm and dry). Strewn over the grass: the strewn
+    # sheet, small and squashed to lie flat, tiled with mirrored copies and
+    # kept to the grass below y 400 (so they show between the slats too).
+    # Up front: fallen-leaves-cropped, full frame, along the bottom left.
+    # Raked: the pile, small, in the yard. Night ones are darkened like the
+    # grass around them; the front ones less, like the lit fence.
+    if ! fresh "$C/leaves-raked-night.png" fallen-leaves-sprite-rect.png fallen-leaves-cropped.png \
+        fallen-leaves-sprite-raked.png day-base.png night-base.png; then
+        grass() { # base color out
+            mask_color "$1" "$2" 14% "$3"
+            magick "$3" -morphology Open Disk:2 \( -size $S xc:black -fill white -draw "rectangle 0,400 2172,724" \) \
+                -compose multiply -composite "$3"
+        }
+        grass day-base.png 'srgb(119,186,51)' "$C/grass-day.png"
+        grass night-base.png 'srgb(39,84,27)' "$C/grass-night.png"
+        local t="$C/strewn-tile.png"
+        magick fallen-leaves-sprite-rect.png -resize 30%x15% "$t"
+        magick -size $S xc:none \
+            "$t" -geometry +150+405 -composite \( "$t" -flop \) -geometry +650+410 -composite \
+            "$t" -geometry +1150+405 -composite \( "$t" -flop \) -geometry +1650+410 -composite \
+            \( "$t" -flop \) -geometry +0+530 -composite "$t" -geometry +500+535 -composite \
+            \( "$t" -flop \) -geometry +1000+530 -composite "$t" -geometry +1500+535 -composite \
+            \( "$t" -flop \) -geometry +250+640 -composite "$t" -geometry +900+645 -composite \
+            \( "$t" -flop \) -geometry +1550+640 -composite "$C/strewn.png"
+        local m
+        for m in day night; do
+            magick "$C/strewn.png" \( +clone -alpha extract "$C/grass-$m.png" -compose multiply -composite \) \
+                -alpha off -compose copy_opacity -composite "$C/leaves-yard-$m.png"
+        done
+        cp fallen-leaves-cropped.png "$C/leaves-front.png"
+        magick fallen-leaves-sprite-raked.png -trim +repage -resize 14% "$C/leaves-raked.png"
+        leaf_tint() { # in out gain
+            magick "$1" \( +clone -alpha off -fill "srgb($3)" -colorize 100 \) -compose multiply -composite "$1" \
+                -compose copy_opacity -composite "$2"
+        }
+        leaf_tint "$C/leaves-yard-night.png" "$C/leaves-yard-night.png" 50%,45%,50%
+        leaf_tint "$C/leaves-front.png" "$C/leaves-front-night.png" 70%,60%,58%
+        leaf_tint "$C/leaves-raked.png" "$C/leaves-raked-night.png" 50%,45%,50%
+        rm -f "$t" "$C/strewn.png"
+    fi
 
     if ! fresh "$C/clouds.png" clouds-sun.png; then
         magick -size $S xc:none \( clouds-sun.png -resize 70% \) -geometry +0+0 -composite \
@@ -173,6 +217,46 @@ prepare() {
     fi
 }
 
+# ---------------------------------------------------------------- the moon
+# Eight phases cut from one full moon (moon.png), and the harvest moon
+# (harvest.png, full only), in one strip the Lambda cuts from:
+# public/img/weather/moon-strip.png, cells 0 to 7 by eighths of the month
+# (0 new, 4 full), 8 the harvest moon. Each cell is MOON_CELL square: a MOON_PX
+# moon in the middle with its glow. The shadow edge is tilted MOON_TILT degrees
+# clockwise, for a storybook look; the dark side is faint earthshine.
+MOON_PX=92; MOON_CELL=172; MOON_TILT=30
+moon_strip() {
+    fresh "$OUT/moon-strip.png" moon.png harvest.png "$ROOT/scripts/weather-images.sh" && return 0
+    local N=520 R=260 t e src pp glow cells=()
+    t=$(mktemp -d)
+    magick moon.png -resize ${N}x${N}! "$t/moon.png"
+    magick harvest.png -resize ${N}x${N}! "$t/harvest.png"
+    for e in 0 1 2 3 4 5 6 7 8; do
+        src="$t/moon.png"; pp=$e; glow='rgb(255,244,214)'
+        if [ "$e" = 8 ]; then src="$t/harvest.png"; pp=4; glow='rgb(255,196,110)'; fi
+        # lit past the shadow edge, x = cos(2 pi p) sqrt(1 - y^2) in the tilted
+        # frame; waxing (p <= 1/2) lit on one side, waning on the other
+        magick -size ${N}x${N} xc:black -fx "pp=$pp/8; tt=$MOON_TILT*pi/180; mx=(i-$R)/$R; my=(j-$R)/$R;
+            xx=mx*cos(tt)+my*sin(tt); yy=-mx*sin(tt)+my*cos(tt); ss=sqrt(max(0,1-yy*yy)); cc=cos(2*pi*pp);
+            (mx*mx+my*my<=1) && (pp<=0.5 ? xx>cc*ss : xx<-cc*ss) ? 1 : 0" -blur 0x2 "$t/lit.png"
+        magick "$src" \( +clone -alpha off -fill 'srgb(12%,15%,28%)' -colorize 100 \) -compose multiply -composite \
+            "$src" -compose copy_opacity -composite -channel A -evaluate multiply 0.8 +channel "$t/dark.png"
+        magick "$src" \( +clone -alpha extract "$t/lit.png" -compose multiply -composite \) -alpha off \
+            -compose copy_opacity -composite "$t/lit-part.png"
+        magick "$t/dark.png" "$t/lit-part.png" -compose over -composite -resize ${MOON_PX}x${MOON_PX} "$t/m.png"
+        # the glow comes off the lit part only
+        magick "$t/lit-part.png" -resize ${MOON_PX}x${MOON_PX} -alpha extract -bordercolor black \
+            -border $(((MOON_CELL - MOON_PX) / 2)) -blur 0x16 -level 0,70% \( +clone -fill "$glow" -colorize 100 \) \
+            +swap -alpha off -compose copy_opacity -composite -channel A -evaluate multiply 0.4 +channel "$t/glow.png"
+        magick "$t/glow.png" "$t/m.png" -gravity center -compose over -composite "$t/cell-$e.png"
+        cells+=("$t/cell-$e.png")
+    done
+    magick "${cells[@]}" +append "$OUT/moon-strip.png"
+    magick "$OUT/moon-strip.png" -background '#0d1a3a' -alpha remove "$ART/review-moon.png"
+    rm -rf "$t"
+    echo "  moon-strip"
+}
+
 # ---------------------------------------------------------------- recipe steps
 # Each step reads and writes "$W" (the picture being built).
 
@@ -212,9 +296,31 @@ dogs_run() { sprite "$C/dogs-run.png" 1660 572; }
 dogs_sit() { sprite "$C/dogs-sit.png" 1190 458; }
 dogs_lie() { sprite "$C/dogs-lie.png" 1185 456; }
 
-# trees by day or night
-T_CALM=tree.png; T_WIND=tree-day-wind.png; T_BARE=tree-no-leaves.png
-N_CALM="$C/tree-night.png"; N_WIND="$C/tree-day-wind-night.png"; N_BARE="$C/tree-no-leaves-night.png"
+# The tree comes from the season: summer leafy, fall orange, and winter (and
+# the shared snow and christmas pictures) bare. A bare tree doesn't blow.
+# SEASON and NIGHT are set by build().
+SEASON=""; NIGHT=""
+tree() { # calm|wind
+    local f how=$1
+    case "$SEASON" in
+        summer) if [ "$how" = wind ]; then f=tree-day-wind; else f=tree; fi ;;
+        fall) if [ "$how" = wind ]; then f=tree-fall-wind; else f=tree-fall; fi ;;
+        *) f=tree-no-leaves; how=calm ;;
+    esac
+    if [ -n "$NIGHT" ]; then f="$C/$f-night.png"; else f="$f.png"; fi
+    if [ "$how" = wind ]; then wind_tree "$f"; else calm_tree "$f"; fi
+}
+# fallen leaves, fall only: strewn on the grass and against the front fence
+leaves() {
+    [ "$SEASON" = fall ] || return 0
+    if [ -n "$NIGHT" ]; then over "$C/leaves-yard-night.png"; over "$C/leaves-front-night.png"
+    else over "$C/leaves-yard-day.png"; over "$C/leaves-front.png"; fi
+}
+# raked into a pile; the ones out front are past the fence
+raked() {
+    local n=""; [ -z "$NIGHT" ] || n=-night
+    over "$C/leaves-front$n.png"; sprite "$C/leaves-raked$n.png" 760 508
+}
 
 # skies
 day_rain_sky() { sky '#7b8690' '#aab2b8' "$C/mask-day.png" 92,72; }
@@ -226,78 +332,106 @@ night_storm_sky() { sky '#06080c' '#121821' "$C/mask-night.png" 90,80; over "$C/
 
 # ---------------------------------------------------------------- the variants
 
-build() {
-    case "$1" in
-        day-clear) start day-base.png; cushions ""; calm_tree $T_CALM ;;
-        day-clear.dogs) start day-base.png; cushions ""; dogs_run; calm_tree $T_CALM ;;
-        day-clear-windy) start day-base.png; cushions ""; wind_tree $T_WIND ;;
-        day-clear-windy.dogs) start day-base.png; cushions ""; dogs_run; wind_tree $T_WIND ;;
-        day-clear-cold) start day-base.png; cushions ""; calm_tree $T_BARE ;;
-        day-clear-hot) start day-hot.png; sun_shadows; cushions ""; dogs_sit; calm_tree $T_CALM ;;
-        day-clear-hotter) start day-hot.png; sun_shadows; cushions ""; dogs_lie; calm_tree $T_CALM ;;
-        day-clear-hottest) start day-hot.png; sun_shadows; cushions ""; calm_tree $T_CALM ;;
-        night-clear) start night-base.png; cushions -night; calm_tree "$N_CALM" ;;
-        night-clear-windy) start night-base.png; cushions -night; wind_tree "$N_WIND" ;;
-        night-clear-cold) start night-base.png; cushions -night; calm_tree "$N_BARE" ;;
+build() { # [season/]name
+    local v=$1
+    if [[ $v == */* ]]; then SEASON=${v%%/*}; v=${v#*/}; else SEASON=""; fi
+    NIGHT=""; if [[ $v == night-* || $v == christmas ]]; then NIGHT=1; fi
+    case "$v" in
+        day-clear) start day-base.png; leaves; cushions ""; tree calm ;;
+        day-clear.dogs) start day-base.png; leaves; cushions ""; dogs_run; tree calm ;;
+        day-clear.raked) start day-base.png; raked; cushions ""; tree calm ;;
+        day-clear-windy) start day-base.png; cushions ""; tree wind ;;
+        day-clear-windy.dogs) start day-base.png; cushions ""; dogs_run; tree wind ;;
+        day-clear-hot) start day-hot.png; sun_shadows; cushions ""; dogs_sit; tree calm ;;
+        day-clear-hotter) start day-hot.png; sun_shadows; cushions ""; dogs_lie; tree calm ;;
+        day-clear-hottest) start day-hot.png; sun_shadows; cushions ""; tree calm ;;
+        night-clear) start night-base.png; leaves; cushions -night; tree calm ;;
+        night-clear-windy) start night-base.png; cushions -night; tree wind ;;
 
-        day-cloudy) start day-base.png; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; calm_tree $T_CALM ;;
-        day-cloudy.dogs) start day-base.png; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; dogs_run; calm_tree $T_CALM ;;
-        day-cloudy-windy) start day-base.png; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; wind_tree $T_WIND ;;
-        day-cloudy-windy.dogs) start day-base.png; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; dogs_run; wind_tree $T_WIND ;;
-        day-cloudy-cold) start day-base.png; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; calm_tree $T_BARE ;;
-        night-cloudy) start night-base.png; cushions -night; over "$C/clouds-night-sky.png"; calm_tree "$N_CALM" ;;
-        night-cloudy-windy) start night-base.png; cushions -night; over "$C/clouds-night-sky.png"; wind_tree "$N_WIND" ;;
-        night-cloudy-cold) start night-base.png; cushions -night; over "$C/clouds-night-sky.png"; calm_tree "$N_BARE" ;;
+        day-cloudy) start day-base.png; leaves; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; tree calm ;;
+        day-cloudy.dogs) start day-base.png; leaves; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; dogs_run; tree calm ;;
+        day-cloudy.raked) start day-base.png; raked; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; tree calm ;;
+        day-cloudy-windy) start day-base.png; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; tree wind ;;
+        day-cloudy-windy.dogs) start day-base.png; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; dogs_run; tree wind ;;
+        night-cloudy) start night-base.png; leaves; cushions -night; over "$C/clouds-night-sky.png"; tree calm ;;
+        night-cloudy-windy) start night-base.png; cushions -night; over "$C/clouds-night-sky.png"; tree wind ;;
 
-        day-rain) start day-base.png; cushions ""; day_rain_sky; calm_tree $T_CALM; over rain-day.png ;;
-        day-rain-windy) start day-base.png; cushions ""; day_rain_sky; wind_tree $T_WIND; over rain-day.png ;;
-        day-rain-cold) start day-base.png; cushions ""; day_rain_sky; calm_tree $T_BARE; over rain-day.png ;;
-        night-rain) start night-base.png; cushions -night; night_rain_sky; calm_tree "$N_CALM"; over "$C/rain-night.png" ;;
-        night-rain-windy) start night-base.png; cushions -night; night_rain_sky; wind_tree "$N_WIND"; over "$C/rain-night.png" ;;
-        night-rain-cold) start night-base.png; cushions -night; night_rain_sky; calm_tree "$N_BARE"; over "$C/rain-night.png" ;;
+        day-rain) start day-base.png; cushions ""; day_rain_sky; tree calm; over rain-day.png ;;
+        day-rain-windy) start day-base.png; cushions ""; day_rain_sky; tree wind; over rain-day.png ;;
+        night-rain) start night-base.png; cushions -night; night_rain_sky; tree calm; over "$C/rain-night.png" ;;
+        night-rain-windy) start night-base.png; cushions -night; night_rain_sky; tree wind; over "$C/rain-night.png" ;;
 
-        day-clear-gale) start day-base.png; bare ""; blown ""; wind_tree $T_WIND ;;
-        night-clear-gale) start night-base.png; bare -night; blown -night; wind_tree "$N_WIND" ;;
-        day-storm-gale) start day-base.png; bare ""; blown ""; day_storm_sky; wind_tree $T_WIND; over "$C/rain-heavy-day.png" ;;
-        night-storm-gale) start night-base.png; bare -night; blown -night; night_storm_sky; wind_tree "$N_WIND"; over "$C/rain-heavy-night.png" ;;
-        day-storm) start day-base.png; cushions ""; day_storm_sky; wind_tree $T_WIND; over "$C/rain-heavy-day.png" ;;
-        night-storm) start night-base.png; cushions -night; night_storm_sky; wind_tree "$N_WIND"; over "$C/rain-heavy-night.png" ;;
+        day-clear-gale) start day-base.png; bare ""; blown ""; tree wind ;;
+        night-clear-gale) start night-base.png; bare -night; blown -night; tree wind ;;
+        day-storm-gale) start day-base.png; bare ""; blown ""; day_storm_sky; tree wind; over "$C/rain-heavy-day.png" ;;
+        night-storm-gale) start night-base.png; bare -night; blown -night; night_storm_sky; tree wind; over "$C/rain-heavy-night.png" ;;
+        day-storm) start day-base.png; cushions ""; day_storm_sky; tree wind; over "$C/rain-heavy-day.png" ;;
+        night-storm) start night-base.png; cushions -night; night_storm_sky; tree wind; over "$C/rain-heavy-night.png" ;;
 
-        day-snow) start snow-day.png; cushions ""; sky '#c4cad0' '#dde1e4' "$C/mask-snow-day.png" 98,85; calm_tree $T_BARE; over snow.png ;;
-        night-snow) start snow-night.png; cushions -snownight; sky '#121822' '#222a36' "$C/mask-snow-night.png" 100,90; calm_tree "$N_BARE"
+        day-fog) start day-base.png; leaves; cushions ""; day_fog_sky; tree calm; over "$C/fog-day-b.png" ;;
+        night-fog) start night-base.png; leaves; cushions -night; night_fog_sky; tree calm; over "$C/fog-night-b.png" ;;
+
+        day-snow) start snow-day.png; cushions ""; sky '#c4cad0' '#dde1e4' "$C/mask-snow-day.png" 98,85; tree calm; over snow.png ;;
+        night-snow) start snow-night.png; cushions -snownight; sky '#121822' '#222a36' "$C/mask-snow-night.png" 100,90; tree calm
             fade snow.png 0.9 "$C/snow-night.png"; over "$C/snow-night.png" ;;
-
         christmas) start snow-night.png; cushions -snownight; sky '#121822' '#222a36' "$C/mask-snow-night.png" 100,90
-            over "$C/lights.png"; calm_tree "$N_BARE"; fade snow.png 0.9 "$C/snow-night.png"; over "$C/snow-night.png" ;;
-
-        day-fog) start day-base.png; cushions ""; day_fog_sky; calm_tree $T_CALM; over "$C/fog-day-b.png" ;;
-        day-fog-cold) start day-base.png; cushions ""; day_fog_sky; calm_tree $T_BARE; over "$C/fog-day-b.png" ;;
-        night-fog) start night-base.png; cushions -night; night_fog_sky; calm_tree "$N_CALM"; over "$C/fog-night-b.png" ;;
-        night-fog-cold) start night-base.png; cushions -night; night_fog_sky; calm_tree "$N_BARE"; over "$C/fog-night-b.png" ;;
+            over "$C/lights.png"; tree calm; fade snow.png 0.9 "$C/snow-night.png"; over "$C/snow-night.png" ;;
 
         *) echo "unknown variant: $1" >&2; return 1 ;;
     esac
+    mkdir -p "$(dirname "$OUT/$1")"
     cwebp -quiet -q 82 -m 6 "$W" -o "$OUT/$1.webp"
     magick "$W" -resize 25% -gravity northwest -font "$FONT" -pointsize 14 -fill white -undercolor '#000a' \
-        -annotate +4+4 " $1 " "$C/thumb-$1.png"
+        -annotate +4+4 " $1 " "$C/thumb-${1//\//-}.png"
 }
 
-ALL="day-clear day-clear.dogs day-clear-windy day-clear-windy.dogs day-clear-cold
-day-clear-hot day-clear-hotter day-clear-hottest day-clear-gale
-night-clear night-clear-windy night-clear-cold night-clear-gale
-day-cloudy day-cloudy.dogs day-cloudy-windy day-cloudy-windy.dogs day-cloudy-cold
-night-cloudy night-cloudy-windy night-cloudy-cold
-day-rain day-rain-windy day-rain-cold night-rain night-rain-windy night-rain-cold
-day-storm night-storm day-storm-gale night-storm-gale day-snow night-snow christmas day-fog day-fog-cold night-fog night-fog-cold"
+# Which pictures each season has. Winter has no windy ones (a bare tree
+# doesn't blow; they fall back to the calm ones) and no dogs; only summer has
+# the heat tiers; fall has the raked-leaves alternates.
+SUMMER="day-clear day-clear.dogs day-clear-windy day-clear-windy.dogs day-clear-hot day-clear-hotter
+day-clear-hottest day-clear-gale night-clear night-clear-windy night-clear-gale
+day-cloudy day-cloudy.dogs day-cloudy-windy day-cloudy-windy.dogs night-cloudy night-cloudy-windy
+day-rain day-rain-windy night-rain night-rain-windy day-storm night-storm day-storm-gale night-storm-gale
+day-fog night-fog"
+FALL="day-clear day-clear.dogs day-clear.raked day-clear-windy day-clear-windy.dogs day-clear-gale
+night-clear night-clear-windy night-clear-gale
+day-cloudy day-cloudy.dogs day-cloudy.raked day-cloudy-windy day-cloudy-windy.dogs night-cloudy night-cloudy-windy
+day-rain day-rain-windy night-rain night-rain-windy day-storm night-storm day-storm-gale night-storm-gale
+day-fog night-fog"
+WINTER="day-clear night-clear day-cloudy night-cloudy day-rain night-rain day-storm night-storm
+day-clear-gale night-clear-gale day-storm-gale night-storm-gale day-fog night-fog"
+SHARED="day-snow night-snow christmas"
+in_season() { local v; for v in $2; do echo "$1/$v"; done; }
+ALL="$(in_season summer "$SUMMER") $(in_season fall "$FALL") $(in_season winter "$WINTER") $SHARED"
 
 prepare
-LIST=${ONLY:-$ALL}
+moon_strip
+# ONLY: names, or a whole season (summer, fall, winter, shared)
+LIST=""
+for w in ${ONLY:-$ALL}; do
+    case "$w" in
+        summer) LIST+=" $(in_season summer "$SUMMER")" ;;
+        fall) LIST+=" $(in_season fall "$FALL")" ;;
+        winter) LIST+=" $(in_season winter "$WINTER")" ;;
+        shared) LIST+=" $SHARED" ;;
+        *) LIST+=" $w" ;;
+    esac
+done
 n=0
 for v in $LIST; do build "$v"; n=$((n + 1)); echo "  $v"; done
-# the picker's last resort is the plain clear day
-[ -f "$OUT/day-clear.webp" ] && cp "$OUT/day-clear.webp" "$OUT/default.webp"
+# the picker's last resort is the plain clear summer day
+[ -f "$OUT/summer/day-clear.webp" ] && cp "$OUT/summer/day-clear.webp" "$OUT/default.webp"
 
-thumbs=(); for v in $ALL; do [ -f "$C/thumb-$v.png" ] && thumbs+=("$C/thumb-$v.png"); done
-magick montage "${thumbs[@]}" -tile 4x -geometry +4+4 -background white "$ART/review.png"
+# a contact sheet per season, from every thumb there is (not just this run's)
+sheet() { # name list
+    local thumbs=() v
+    for v in $2; do [ -f "$C/thumb-${v//\//-}.png" ] && thumbs+=("$C/thumb-${v//\//-}.png"); done
+    [ ${#thumbs[@]} -gt 0 ] && magick montage "${thumbs[@]}" -tile 4x -geometry +4+4 -background white "$ART/review-$1.png"
+    return 0
+}
+sheet summer "$(in_season summer "$SUMMER")"
+sheet fall "$(in_season fall "$FALL")"
+sheet winter "$(in_season winter "$WINTER")"
+sheet shared "$SHARED"
 rm -f "$C/work.png"
-echo "Built $n into public/img/weather/. Review sheet: art/weather/review.png"
+echo "Built $n into public/img/weather/. Review sheets: art/weather/review-*.png"

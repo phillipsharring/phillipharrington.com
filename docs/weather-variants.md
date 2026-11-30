@@ -2,15 +2,30 @@
 
 The picker looks for the most specific name first and falls back step by step
 (`day-rain-cold-windy`, then `day-rain-cold`, then `day-rain-windy`, then
-`day-rain`, ...; see `candidates()` in `cloud/weather/app.mjs`). So we don't
-need every intersection, only the ones that look different. This is that list:
-27 images, all buildable from the layers in `art/weather/`.
+`day-rain`, ...; see `candidates()` in `cloud/weather/app.mjs`), first in this
+season's folder and then in `img/weather/` itself. So we don't need every
+intersection, only the ones that look different. This is that list.
 
 Checked means built from the current layers and in `public/img/weather/`.
-Art is 2172×724. Build them all with `make weather-images` (or
-`make weather-images ONLY="day-rain night-fog"`); the source layers live in
-`art/weather/`, which is never deployed. `default.webp` is a copy of
-`day-clear`.
+Art is 2172×724. Build them with `make weather-images` (or
+`make weather-images ONLY=fall`, or `ONLY="fall/day-rain day-snow"`); the
+source layers live in `art/weather/`, which is never deployed. Each run writes
+a contact sheet per season to `art/weather/review-<season>.png`.
+`default.webp` is a copy of `summer/day-clear`.
+
+## Seasons
+
+The date decides the tree, not the weather (trees don't drop their leaves and
+grow them back day to day):
+
+| Season | From | Tree | Folder |
+|---|---|---|---|
+| summer (spring too, for now) | Mar 20 | `tree`, `tree-day-wind` | `summer/` |
+| fall | Sep 22 | `tree-fall`, `tree-fall-wind`, leaves on the ground | `fall/` |
+| winter | Dec 21 | `tree-no-leaves`, and it doesn't blow | `winter/` |
+
+Snow and Christmas look the same in any season (the snow bases have the bare
+tree), so they sit in `img/weather/` itself, with `default`.
 
 ## What each word means in a picture
 
@@ -23,9 +38,9 @@ Art is 2172×724. Build them all with `make weather-images` (or
 | storm | darker sky, windy tree, heavy rain (rain doubled) |
 | snow | `snow-day` / `snow-night` base, pale sky, bare tree, falling snow |
 | fog | pale sky (dark by night), fog layer, a thin veil over the tree |
-| cold (below 40°F) | bare tree |
-| hot (above 85°F) | `day-hot` base (day only) |
-| windy | windy tree |
+| cold (below 40°F) | nothing new to see yet; the dogs stay in |
+| hot (above 85°F) | `day-hot` base (summer days only) |
+| windy | windy tree (not in winter) |
 | gale | windy tree, cushions blown down the hill (clear and storm only) |
 | calm, mild | calm tree |
 
@@ -33,98 +48,84 @@ Night trees are made from the day trees: leaves and trunk darkened by the
 amounts measured from Chaz's lit night tree, with porch light on the right
 edge.
 
+Fall leaves on the ground, on calm dry days only (clear, cloudy, fog): strewn
+over the grass (`fallen-leaves-sprite-rect`, kept to the grass, so they show
+between the slats too) and along the bottom in front of the fence
+(`fallen-leaves-cropped`, full frame). Wind and rain take them away. The raked
+alternate keeps the ones out front and rakes the yard into a pile
+(`fallen-leaves-sprite-raked`). The horizontal strip and the two small piles
+aren't used.
+
 ## The set
 
-### clear
-- [x] `day-clear`
-- [x] `day-clear-windy`
-- [x] `day-clear-hot`
-- [x] `day-clear-cold`
-- [x] `night-clear`
-- [x] `night-clear-windy`
-- [x] `night-clear-cold`
+### summer (27)
+- [x] `day-clear`, `day-clear.dogs`, `day-clear-windy`, `day-clear-windy.dogs`
+- [x] `day-clear-hot`, `day-clear-hotter`, `day-clear-hottest`, `day-clear-gale`
+- [x] `night-clear`, `night-clear-windy`, `night-clear-gale`
+- [x] `day-cloudy`, `day-cloudy.dogs`, `day-cloudy-windy`, `day-cloudy-windy.dogs`
+- [x] `night-cloudy`, `night-cloudy-windy`
+- [x] `day-rain`, `day-rain-windy`, `night-rain`, `night-rain-windy`
+- [x] `day-storm`, `night-storm`, `day-storm-gale`, `night-storm-gale`
+- [x] `day-fog`, `night-fog`
 
-### cloudy
-- [x] `day-cloudy`
-- [x] `day-cloudy-windy`
-- [x] `day-cloudy-cold`
-- [x] `night-cloudy`
-- [x] `night-cloudy-windy`
-- [x] `night-cloudy-cold`
+### fall (26)
+- [x] `day-clear`, `day-clear.dogs`, `day-clear.raked`, `day-clear-windy`, `day-clear-windy.dogs`, `day-clear-gale`
+- [x] `night-clear`, `night-clear-windy`, `night-clear-gale`
+- [x] `day-cloudy`, `day-cloudy.dogs`, `day-cloudy.raked`, `day-cloudy-windy`, `day-cloudy-windy.dogs`
+- [x] `night-cloudy`, `night-cloudy-windy`
+- [x] `day-rain`, `day-rain-windy`, `night-rain`, `night-rain-windy`
+- [x] `day-storm`, `night-storm`, `day-storm-gale`, `night-storm-gale`
+- [x] `day-fog`, `night-fog`
 
-### rain
-- [x] `day-rain`
-- [x] `day-rain-windy`
-- [x] `day-rain-cold`
-- [x] `night-rain`
-- [x] `night-rain-windy`
-- [x] `night-rain-cold`
+### winter (14)
+- [x] `day-clear`, `night-clear`, `day-cloudy`, `night-cloudy`
+- [x] `day-rain`, `night-rain`, `day-storm`, `night-storm`
+- [x] `day-clear-gale`, `night-clear-gale`, `day-storm-gale`, `night-storm-gale`
+- [x] `day-fog`, `night-fog`
 
-### storm
-- [x] `day-storm`
-- [x] `night-storm`
-
-### snow
-- [x] `day-snow`
-- [x] `night-snow`
-
-### fog
-- [x] `day-fog`
-- [x] `night-fog`
-- [x] `day-fog-cold`
-- [x] `night-fog-cold`
+### any season (3, plus `default`)
+- [x] `day-snow`, `night-snow`
+- [x] `christmas`
 
 ## Extras
 
-Hot days get cushions on the chairs; the dogs go inside as it gets hotter.
-The heat tiers fall back to each other (hottest, then hotter, then hot).
+Hot summer days: the dogs go inside as it gets hotter. The heat tiers fall
+back to each other (hottest, then hotter, then hot).
 
-- [x] `day-clear-hotter`: above 90°F, cushions, dogs lying down
-- [x] `day-clear-hottest`: above 95°F, cushions, no dogs (they're inside)
-- (`day-clear-hot`, above 85°F: cushions, dogs sitting near the house)
+- `day-clear-hot`, above 85°F: dogs sitting near the house, long shadows
+- `day-clear-hotter`, above 90°F: dogs lying down
+- `day-clear-hottest`, above 95°F: no dogs (they're inside)
 
 Alternates: a file named `<variant>.<something>.webp` is another picture for
 that variant. The picker takes turns between them by the hour, so one stays up
-for a whole hour. Dogs run in the yard on clear and cloudy days, never at night
-or in cold, rain, snow or fog:
-
-- [x] `day-clear.dogs`
-- [x] `day-clear-windy.dogs`
-- [x] `day-cloudy.dogs`
-- [x] `day-cloudy-windy.dogs`
+for a whole hour. The dogs run in the yard on clear and cloudy days, summer
+and fall, never at night, in rain, snow or fog, or in winter; and the picker
+skips them under 40°F. Fall has the raked leaves too.
 
 A gale (30 mph, or gusts of 40) blows the cushions off the chairs and down the
-hill. It falls back to windy, and it sticks: once the cushions are in the yard
-they stay there until the wind drops back to calm, so a storm never flips
-between cushions and no cushions.
-
-- [x] `day-clear-gale`
-- [x] `night-clear-gale`
-- [x] `day-storm-gale`
-- [x] `night-storm-gale`
+hill, in any season. It falls back to windy, and it sticks: once the cushions
+are in the yard they stay there until the wind drops back to calm, so a storm
+never flips between cushions and no cushions.
 
 Christmas: on Christmas Eve and Christmas night, 6 pm to 6 am Smithfield time,
 the picker shows `christmas` whatever the weather: the snowy night with lights
 along the eaves.
 
-- [x] `christmas`
-
 ## Covered by fallback (no file needed)
 
-- `*-hot` at night, and `*-hot-windy`: fall back to the plain or hot version.
-- `*-cold-windy`: falls back to `*-cold` (the bare tree doesn't blow).
-- `*-snow-cold`, `*-snow-windy`: fall back to `*-snow`.
+- `*-cold`: falls back to the plain picture (the dogs are skipped).
+- `*-hot` at night or outside summer, and `*-hot-windy`: the plain or hot one.
+- Winter `*-windy`: the calm picture (a bare tree doesn't blow).
+- `*-snow-*`: `day-snow` / `night-snow`, any season.
 - `*-storm-*`: storms already have the windy tree.
 
 ## Later (needs new art or a picker change)
 
-- **Moon phases** at night.
-
+- **Spring:** a `spring/` folder (blossoms?) and a date in `seasonOf()`.
+- **Moon phases** at night: the Lambda could stamp the moon onto clear nights
+  and keep each result.
+- **Dawn and dusk.**
 - **Wind wisps:** smaller and less uniform than `wisps.png`, closer to
   `whisps-reference.png`. Would go on every windy variant.
-- **Cushions:** on the chairs for hot, blown into the yard for windy.
 - **Lightning:** a bolt or flash for storm.
 - **Chimney smoke:** for cold.
-- **Fall tree:** `tree-fall` and `tree-fall-wind` are ready, but nothing in the
-  picker means "fall" yet. It would need a season check (October and November)
-  in `app.mjs`.
