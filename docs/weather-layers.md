@@ -71,5 +71,5 @@ Numbers the code works out, which several layers read:
 4. Move drawing into the Lambda (it already has sharp): render the first
    time a state shows up, keep it, reuse it. The 70 prebuilt files go away.
 
-Prompting Chaz: the format that works is repeated context, then
+Prompting Chaz (all of them written out in `weather-chaz-prompts.md`): the format that works is repeated context, then
 `*** current instruction ***`, then the repeated list of variations.
