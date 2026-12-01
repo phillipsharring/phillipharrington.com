@@ -65,8 +65,8 @@ nightify() { # in out
 
 # A crop can catch a stray speck of the next sprite on the sheet: drop any
 # bit smaller than 40 px that isn't part of the thing.
-despeck() { # file
-    magick "$1" \( +clone -alpha extract -threshold 5% -define connected-components:area-threshold=40 \
+despeck() { # file [smallest area to keep, 40]
+    magick "$1" \( +clone -alpha extract -threshold 5% -define connected-components:area-threshold="${2:-40}" \
         -define connected-components:mean-color=true -connected-components 8 \) \
         \( -clone 0 -alpha extract \) -delete 0 -compose multiply -composite "$1.mask.png"
     magick "$1" "$1.mask.png" -alpha off -compose copy_opacity -composite "$1"; rm -f "$1.mask.png"
@@ -359,11 +359,25 @@ prepare() {
             -colorspace gray "$C/fence-front-mask.png"
         magick day-base.png -alpha off "$C/fence-front-mask.png" -compose copy_opacity -composite PNG32:"$C/fence-front-day.png"
         magick night-base.png -alpha off "$C/fence-front-mask.png" -compose copy_opacity -composite PNG32:"$C/fence-front-night.png"
-        local k
+        # Chaz's snow for the fence tops is a little wider than the fence, and
+        # unevenly: each stretch between posts is fitted to the fence (the snow
+        # caps' x, measured, to the posts' x), and the pieces put back together.
+        local caps=(0 311 609 951 1237 1514 2138 2172) posts=(0 342 633 964 1244 1507 2140 2172) i
+        magick -size $S xc:none PNG32:"$C/front-fence-snow-fit.png"
+        for i in 0 1 2 3 4 5 6; do
+            magick "$C/front-fence-snow-fit.png" \( front-fence-snow.png -crop "$((caps[i + 1] - caps[i]))x724+${caps[i]}+0" +repage \
+                -resize "$((posts[i + 1] - posts[i]))x724!" \) -geometry "+${posts[i]}+0" -compose over -composite \
+                PNG32:"$C/front-fence-snow-fit.png"
+        done
+        # and the little caps on the pickets go: Chaz spaced the pickets
+        # differently, so they'd sit between them
+        despeck "$C/front-fence-snow-fit.png" 1000
+        local k src
         for k in far-scene-snow yard-snow roof-snow front-bushes-snow front-fence-snow front-snow; do
-            cp "$k.png" "$C/$k-day.png"
-            magick "$k.png" \( +clone -alpha off -fill 'srgb(56%,62%,74%)' -colorize 100 \) -compose multiply -composite \
-                "$k.png" -compose copy_opacity -composite PNG32:"$C/$k-night.png"
+            src="$k.png"; [ "$k" = front-fence-snow ] && src="$C/front-fence-snow-fit.png"
+            cp "$src" "$C/$k-day.png"
+            magick "$src" \( +clone -alpha off -fill 'srgb(56%,62%,74%)' -colorize 100 \) -compose multiply -composite \
+                "$src" -compose copy_opacity -composite PNG32:"$C/$k-night.png"
         done
         magick glow-map.png -evaluate multiply 0.7 "$C/glow-night.png"
     fi
