@@ -270,6 +270,29 @@ prepare() {
             i=$((i + 1))
         done
     fi
+    # Lightning (four bolts, half size) and the leaves that blow around in a
+    # fall wind (twenty, cut from their grid, night ones darker).
+    if ! fresh "$OUT/things/bolt-3.png" lightning-sprites.png "$ROOT/scripts/weather-images.sh"; then
+        local i=0 box
+        for box in 391x710+70+14 733x320+588+33 399x484+1350+51 206x218+1865+170; do
+            magick lightning-sprites.png -crop "$box" +repage -resize 50% "$OUT/things/bolt-$i.png"
+            i=$((i + 1))
+        done
+    fi
+    if ! fresh "$OUT/things/leaf-19-night.png" flying-leaves-sprites.png "$ROOT/scripts/weather-images.sh"; then
+        local i=0 col row
+        for row in 0 185 375 555; do
+            for col in 110 530 950 1390 1810; do
+                magick flying-leaves-sprites.png -crop "400x180+$col+$row" +repage -trim +repage -resize 22% \
+                    "$OUT/things/leaf-$i-day.png"
+                despeck "$OUT/things/leaf-$i-day.png"
+                magick "$OUT/things/leaf-$i-day.png" \( +clone -alpha off -fill 'srgb(40%,40%,50%)' -colorize 100 \) \
+                    -compose multiply -composite "$OUT/things/leaf-$i-day.png" -compose copy_opacity -composite \
+                    "$OUT/things/leaf-$i-night.png"
+                i=$((i + 1))
+            done
+        done
+    fi
     if ! fresh "$OUT/things/santa-flying.png" santa-sprite.png "$ROOT/scripts/weather-images.sh"; then
         magick santa-sprite.png -crop 207x260+446+90 +repage -resize 36% "$OUT/things/santa-chimney.png"
         magick santa-sprite.png -crop 380x260+718+93 +repage -resize 22% "$OUT/things/santa-sleigh.png"
@@ -320,6 +343,14 @@ prepare() {
                 "$k.png" -compose copy_opacity -composite PNG32:"$C/$k-night.png"
         done
         magick glow-map.png -evaluate multiply 0.7 "$C/glow-night.png"
+    fi
+
+    # Wind wisps for the windy pictures: as drawn by day, dimmer and cooler
+    # at night.
+    if ! fresh "$C/wisps-night.png" wisps-2.png; then
+        magick wisps-2.png -channel A -evaluate multiply 0.85 +channel PNG32:"$C/wisps-day.png"
+        magick wisps-2.png \( +clone -alpha off -fill 'srgb(55%,62%,78%)' -colorize 100 \) -compose multiply -composite \
+            wisps-2.png -compose copy_opacity -composite -channel A -evaluate multiply 0.55 +channel PNG32:"$C/wisps-night.png"
     fi
 
     # The house's lights (Chaz's glow map: windows, porch lights and their
@@ -495,6 +526,9 @@ snow_layers() {
 # a layer added as light (black adds nothing), on the under
 screen() { magick "$W" "$1" -compose screen -composite "$W"; step "[\"screen\",\"$(part "$1")\"]"; }
 
+# wind you can see
+wisps() { if [ -n "$NIGHT" ]; then over "$C/wisps-night.png"; else over "$C/wisps-day.png"; fi; }
+
 # skies
 # a night sky with no stars painted in: the Lambda puts the real ones up (on
 # clear nights, and dimmer behind the clouds on cloudy ones; the other night
@@ -518,29 +552,29 @@ build() { # [season/]name
         day-clear) start day-base.png; leaves; cushions ""; tree calm ;;
         day-clear.dogs) start day-base.png; leaves; cushions ""; dogs_run; tree calm ;;
         day-clear.raked) start day-base.png; raked; cushions ""; tree calm ;;
-        day-clear-windy) start day-base.png; cushions ""; tree wind ;;
-        day-clear-windy.dogs) start day-base.png; cushions ""; dogs_run; tree wind ;;
+        day-clear-windy) start day-base.png; cushions ""; tree wind; wisps ;;
+        day-clear-windy.dogs) start day-base.png; cushions ""; dogs_run; tree wind; wisps ;;
         day-clear-hot) start "$C/day-hot.png"; cushions ""; dogs_sit; tree calm ;;
         day-clear-hotter) start "$C/day-hot.png"; cushions ""; dogs_lie; tree calm ;;
         day-clear-hottest) start "$C/day-hot.png"; cushions ""; tree calm ;;
         night-clear) start night-base.png; night_clear_sky; leaves; cushions -night; tree calm ;;
-        night-clear-windy) start night-base.png; night_clear_sky; cushions -night; tree wind ;;
+        night-clear-windy) start night-base.png; night_clear_sky; cushions -night; tree wind; wisps ;;
 
         day-cloudy) start day-base.png; leaves; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; tree calm ;;
         day-cloudy.dogs) start day-base.png; leaves; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; dogs_run; tree calm ;;
         day-cloudy.raked) start day-base.png; raked; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; tree calm ;;
-        day-cloudy-windy) start day-base.png; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; tree wind ;;
-        day-cloudy-windy.dogs) start day-base.png; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; dogs_run; tree wind ;;
+        day-cloudy-windy) start day-base.png; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; tree wind; wisps ;;
+        day-cloudy-windy.dogs) start day-base.png; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; dogs_run; tree wind; wisps ;;
         night-cloudy) start night-base.png; night_clear_sky; leaves; cushions -night; over "$C/clouds-night-sky.png"; tree calm ;;
-        night-cloudy-windy) start night-base.png; night_clear_sky; cushions -night; over "$C/clouds-night-sky.png"; tree wind ;;
+        night-cloudy-windy) start night-base.png; night_clear_sky; cushions -night; over "$C/clouds-night-sky.png"; tree wind; wisps ;;
 
         day-rain) start day-base.png; cushions ""; day_rain_sky; tree calm; over rain-day.png ;;
         day-rain-windy) start day-base.png; cushions ""; day_rain_sky; tree wind; over rain-day.png ;;
         night-rain) start night-base.png; cushions -night; night_rain_sky; tree calm; over "$C/rain-night.png" ;;
         night-rain-windy) start night-base.png; cushions -night; night_rain_sky; tree wind; over "$C/rain-night.png" ;;
 
-        day-clear-gale) start day-base.png; bare ""; blown ""; tree wind ;;
-        night-clear-gale) start night-base.png; night_clear_sky; bare -night; blown -night; tree wind ;;
+        day-clear-gale) start day-base.png; bare ""; blown ""; tree wind; wisps ;;
+        night-clear-gale) start night-base.png; night_clear_sky; bare -night; blown -night; tree wind; wisps ;;
         day-storm-gale) start day-base.png; bare ""; blown ""; day_storm_sky; tree wind; over "$C/rain-heavy-day.png" ;;
         night-storm-gale) start night-base.png; bare -night; blown -night; night_storm_sky; tree wind; over "$C/rain-heavy-night.png" ;;
         day-storm) start day-base.png; cushions ""; day_storm_sky; tree wind; over "$C/rain-heavy-day.png" ;;

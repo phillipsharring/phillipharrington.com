@@ -9,7 +9,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { lampsFor, layout, lightFor, santaFor, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
+import { flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
 import { MOON, moonPhase, christmasPhase } from './app.mjs';
 import { render } from './render.mjs';
 import { starsFor } from './stars.mjs';
@@ -38,8 +38,16 @@ const smoke = smokeFor({
     windDir: process.env.WIND_DIR ? Number(process.env.WIND_DIR) : null, time: day ? 'day' : 'night',
 });
 const xmas = variant === 'christmas' ? christmasPhase(now) : null;
+const season = variant.includes('/') ? variant.split('/')[0] : null;
+const conditions = {
+    sky: /storm/.test(name) ? 'storm' : sky, time: day ? 'day' : 'night',
+    wind: /gale/.test(name) ? 'gale' : /windy/.test(name) ? 'windy' : 'calm',
+    windDir: process.env.WIND_DIR ? Number(process.env.WIND_DIR) : null,
+};
 const things = [
     ...layout(entry, { now, galeSince }),
+    ...[lightningFor(conditions, now)].filter(Boolean),
+    ...flyingLeavesFor(conditions, season, now),
     ...(smoke && xmas?.phase !== 'parked' ? [smoke] : []),
     ...(xmas ? santaFor(xmas.phase, xmas.progress) : []),
 ];

@@ -40,8 +40,12 @@ export async function render({
     }
     const brightness = grade.reduce((m, [b]) => (m * b) / 100, 1);
     const saturation = grade.reduce((m, [, s]) => (m * s) / 100, 1);
+    // things marked front go after the over (lightning, blowing leaves); sky
+    // ones are kept to the sky
+    const front = [];
     for (const t of things) {
-        let img = sharp(await sprite(t.file)).resize(t.w, t.h);
+        const into = t.front ? front : layers;
+        let img = sharp(await sprite(t.file)).resize(t.w, t.h, { fit: t.fit ? 'inside' : 'cover' });
         if (t.flop) img = img.flop();
         if (t.rotate) img = sharp(await img.png().toBuffer()).rotate(t.rotate, { background: { r: 0, g: 0, b: 0, alpha: 0 } });
         if (brightness !== 1 || saturation !== 1) img = img.modulate({ brightness, saturation });
@@ -49,6 +53,11 @@ export async function render({
         const png = await sharp(data, { raw: info }).png().toBuffer();
         const left = Math.round(t.x - (info.width - t.w) / 2);
         const top = Math.round(t.y - info.height + (info.height - t.h) / 2);
+        if (t.flash && skyMask) into.push(await flash(skyMask));
+        if (t.sky && skyMask) {
+            into.push(await toSky(data, info, left, top, skyMask));
+            continue;
+        }
         if (t.airborne && daylight) {
             layers.push(await blob(info.width, left, t.y));
         } else if (shadow && !t.airborne && !t.still) {
@@ -61,9 +70,10 @@ export async function render({
                 .toBuffer();
             layers.push({ input, left: left + s.left, top: top + s.top });
         }
-        layers.push({ input: png, left, top });
+        into.push({ input: png, left, top });
     }
     if (over) layers.push({ input: over, left: 0, top: 0 });
+    layers.push(...front);
     const drawn = sharp(under).composite(layers);
     if (!light?.warm) return drawn.webp({ quality: 82, effort: 4 }).toBuffer();
     // golden hour: the ground, the house and the yard a little warmer (more
@@ -99,6 +109,42 @@ async function starfield(stars, skyMask) {
     const sky = await sharp(skyMask).resize(width, height).extractChannel(0).raw().toBuffer();
     for (let i = 0; i < sky.length; i++) data[i * 4 + 3] = Math.round((data[i * 4 + 3] * sky[i]) / 255);
     return { input: await sharp(data, { raw: { width, height, channels: 4 } }).png().toBuffer(), left: 0, top: 0 };
+}
+
+// A sprite kept to the sky (behind the trees and the house).
+async function toSky(data, info, left, top, skyMask) {
+    const { width, height } = await sharp(skyMask).metadata();
+    const x0 = Math.max(0, left);
+    const y0 = Math.max(0, top);
+    const w = Math.min(width, left + info.width) - x0;
+    const h = Math.min(height, top + info.height) - y0;
+    const sky = await sharp(skyMask).extract({ left: x0, top: y0, width: w, height: h }).extractChannel(0).raw().toBuffer();
+    const out = Buffer.alloc(w * h * 4);
+    for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+            const s = ((y + y0 - top) * info.width + (x + x0 - left)) * 4;
+            const d = (y * w + x) * 4;
+            out[d] = data[s];
+            out[d + 1] = data[s + 1];
+            out[d + 2] = data[s + 2];
+            out[d + 3] = Math.round((data[s + 3] * sky[y * w + x]) / 255);
+        }
+    }
+    return { input: await sharp(out, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer(), left: x0, top: y0 };
+}
+
+// A lightning flash: the sky a little brighter for the moment.
+async function flash(skyMask) {
+    const { width, height } = await sharp(skyMask).metadata();
+    const sky = await sharp(skyMask).extractChannel(0).raw().toBuffer();
+    const out = Buffer.alloc(width * height * 4);
+    for (let i = 0; i < sky.length; i++) {
+        out[i * 4] = 235;
+        out[i * 4 + 1] = 235;
+        out[i * 4 + 2] = 255;
+        out[i * 4 + 3] = Math.round(sky[i] * 0.16);
+    }
+    return { input: await sharp(out, { raw: { width, height, channels: 4 } }).png().toBuffer(), left: 0, top: 0, blend: 'screen' };
 }
 
 // Venus: a bright point with a soft halo, the brightest thing in the sky

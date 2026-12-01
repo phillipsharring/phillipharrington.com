@@ -319,3 +319,66 @@ export function santaFor(phase, progress = 0) {
     }
     return [];
 }
+
+// ---------------------------------------------------------------- storms and wind
+
+// "2026-12-01 14:3": changes every ten minutes, like the Lambda's runs.
+export function tenMinuteKey(now) {
+    const m = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', minute: 'numeric' }).format(now);
+    return `${hourKey(now)}:${Math.floor(Number(m) / 10)}`;
+}
+
+// The bolts (half size), and where one may strike: over the house and to its
+// right, clear of the tree, coming down out of the clouds.
+const BOLTS = [
+    { w: 196, h: 355 },
+    { w: 367, h: 160 },
+    { w: 200, h: 242 },
+    { w: 103, h: 109 },
+];
+
+// Lightning in a storm: a bolt in about half the pictures, a new one every
+// run, somewhere in the sky; it's drawn in front of the clouds and kept to
+// the sky (behind the trees and the house), with a faint flash. null: none.
+export function lightningFor(conditions, now) {
+    if (conditions.sky !== 'storm') return null;
+    const r = rng(seedOf(`bolt ${tenMinuteKey(now)}`));
+    if (r() < 0.45) return null;
+    const i = Math.floor(r() * BOLTS.length);
+    const { w, h } = BOLTS[i];
+    const x = Math.round(between(r, [620, 2120 - w]));
+    const top = Math.round(between(r, [0, 40]));
+    return { file: `bolt-${i}`, x, y: top + h, w, h, scale: 1, still: true, front: true, sky: true, flash: true };
+}
+
+// Leaves blowing past in a fall wind: six when it's windy, eleven in a gale,
+// somewhere new each hour, tumbling, carried downwind (the sprites trail
+// their motion lines to the right, so they fly left; a west wind flips them).
+// They're in front of everything.
+export function flyingLeavesFor(conditions, season, now) {
+    if (season !== 'fall' || (conditions.wind !== 'windy' && conditions.wind !== 'gale')) return [];
+    if (conditions.sky === 'snow') return [];
+    const r = rng(seedOf(`leaves ${hourKey(now)}`));
+    const n = conditions.wind === 'gale' ? 11 : 6;
+    const toRight = conditions.windDir !== null && conditions.windDir !== undefined && conditions.windDir >= 180;
+    const tint = conditions.time === 'night' ? 'night' : 'day';
+    const leaves = [];
+    for (let k = 0; k < n; k++) {
+        const i = Math.floor(r() * 20);
+        const s = between(r, [0.75, 1.2]);
+        leaves.push({
+            file: `leaf-${i}-${tint}`,
+            x: Math.round(between(r, [380, 2080])),
+            y: Math.round(between(r, [60, 560])),
+            w: Math.round(40 * s),
+            h: Math.round(22 * s),
+            scale: 1,
+            still: true,
+            front: true,
+            flop: toRight,
+            rotate: Math.round(between(r, [-35, 35])),
+            fit: true,
+        });
+    }
+    return leaves;
+}

@@ -120,7 +120,7 @@ async function draw(drawing) {
     const [{ under, over }, strip, skyMask, lights] = await Promise.all([
         background(drawing),
         drawing.moon === null ? null : getBytes(`${PREFIX}moon-strip.png`),
-        (drawing.light || drawing.venus || drawing.stars?.length) && drawing.sky ? mask(drawing.sky).catch(() => null) : null,
+        (drawing.light || drawing.venus || drawing.stars?.length || drawing.things.some((t) => t.sky)) && drawing.sky ? mask(drawing.sky).catch(() => null) : null,
         drawing.lamps ? getMaybe(`${PREFIX}lights.webp`) : null,
     ]);
     const body = await render({

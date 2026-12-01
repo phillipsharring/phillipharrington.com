@@ -22,6 +22,8 @@ SET=(
     "summer/night-clear|2026-06-10T01:20:00Z"           # evening star, west
     "fall/day-rain|2026-12-01T22:05:00Z"                # rain at dusk: the lights
     "summer/day-storm-gale|2026-07-08T18:00:00Z|2026-07-08T16:00:00Z"
+    "summer/night-storm|2026-07-09T03:10:00Z"          # a bolt and a flash
+    "fall/day-clear-gale|2026-10-21T17:00:00Z"          # wisps, leaves flying, cushions blown
     "winter/day-fog|2027-01-05T17:00:00Z"
     "christmas|2026-12-25T00:15:00Z"                   # Christmas Eve, 7:15 pm: the sleigh flying
     "christmas|2026-12-25T07:00:00Z"                   # 2 am: Santa in the chimney

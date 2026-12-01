@@ -35,7 +35,7 @@
 // dogs stay in when it's cold: .dogs alternates are skipped under 40°F.
 
 import { starsFor } from './stars.mjs';
-import { lampsFor, layout, lightFor, santaFor, seedOf, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
+import { flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, seedOf, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
 
 export const SKIES = ['clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'];
 export const COLD_BELOW_F = 40;
@@ -301,6 +301,8 @@ export async function run(deps) {
         moon: christmas ? null : moonCell(conditions, now),
         things: [
             ...layout(entry, { now, galeSince }),
+            ...[lightningFor(conditions, now)].filter(Boolean),
+            ...flyingLeavesFor(conditions, seasonOf(now), now),
             // the smoke, then Santa in front of it
             ...(christmas && christmasPhase(now)?.phase === 'parked' ? [] : [smokeFor(conditions)].filter(Boolean)),
             ...(christmas ? santaFor(christmasPhase(now)?.phase, christmasPhase(now)?.progress) : []),

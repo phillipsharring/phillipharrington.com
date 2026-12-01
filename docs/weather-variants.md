@@ -39,6 +39,13 @@ Chaz's `snow-day` and `snow-night` bases aren't used any more.
 
 The Lambda adds:
 
+- **Wind you can see:** wisps (`wisps-2`) on the windy and gale pictures,
+  clear or cloudy, dimmer at night (built in). In a fall wind, six leaves
+  blow past (eleven in a gale), somewhere new each hour, downwind
+  (`flyingLeavesFor()`).
+- **Lightning** in storms: a bolt in about half the runs, a new one each
+  time, somewhere over the house or to its right, kept to the sky, with a
+  faint flash (`lightningFor()`).
 - **Chimney smoke** when it's cold (under 40°F) or snowing: straight up when
   it's calm, leaning in a breeze, more when windy, flat in a gale, blown
   downwind (the NWS wind direction; a west wind blows it right).
@@ -225,10 +232,10 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
 `weather-chaz-prompts.md`, plan in `weather-layers.md`):
 
 - Sky: `high-clouds`, `flybys-sprites` (blimp, plane, birds),
-  `fireworks-sprites`, `lightning-sprites` (the thinner one).
+  `fireworks-sprites`.
 - Yard: `yard`, `yard-wet`, `yard-frost`, `front-puddles`,
   `yard-things-sprites` (snowman, rake).
-- Trees and wind: `tree-spring`, `wisps-2`, `flying-leaves-sprites`.
+- Trees: `tree-spring`.
 - Masks: all six line up with `day-base.png` and are good (`mask-far`'s
   retry got the side fences; `mask-house`'s chimney filled in by hand).
   Chaz's other changes outside the magenta don't matter.
@@ -238,8 +245,7 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
 - **Stars, more:** a bigger catalog (fainter stars), a little color (Capella
   and Arcturus are yellow-orange), the planets that rise into view.
 - **Spring:** a `spring/` folder (`tree-spring`) and a date in `seasonOf()`.
-- **Lightning, chimney smoke (cold), wisps (windy), flying leaves (fall
-  wind), fireworks (July 4th, New Year's), fly-bys.**
+- **Fireworks (July 4th, New Year's), fly-bys.**
 - **The whole thing drawn by the Lambda** (`weather-layers.md`): the Lambda
   draws the backgrounds from the recorded steps now (the 70 prebuilt stay,
   as the fallback). Next: write the scene by hand instead of recording it,
