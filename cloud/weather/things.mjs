@@ -458,3 +458,45 @@ export function fireworksFor(conditions, when, now) {
     }
     return out;
 }
+
+// ---------------------------------------------------------------- fly-bys
+
+// Things in the sky now and then, on clear and cloudy days (not in a gale):
+// the blimp (about once a day, drifting across over its hour), a plane, a
+// V of birds, a bird or two; at night, now and then, a plane with its
+// lights. New ones every run. In the sky, behind the clouds.
+const FLY = {
+    blimp: { w: 179, h: 90 },
+    'plane-day': { w: 103, h: 55 },
+    'plane-night': { w: 104, h: 54 },
+    flock: { w: 308, h: 84 },
+    bird: { w: 40, h: 30 },
+};
+export function flybysFor(conditions, now) {
+    if (conditions.sky !== 'clear' && conditions.sky !== 'cloudy') return [];
+    if (conditions.wind === 'gale') return [];
+    const out = [];
+    const put = (file, kind, x, y, flop = false) =>
+        out.push({ file, x: Math.round(x), y: Math.round(y), w: FLY[kind].w, h: FLY[kind].h, scale: 1, still: true, sky: true, fit: true, flop });
+    const r = rng(seedOf(`fly ${tenMinuteKey(now)}`));
+    if (conditions.time === 'night') {
+        if (r() < 0.12) put('plane-night', 'plane-night', between(r, [450, 2000]), between(r, [55, 130]), r() < 0.5);
+        return out;
+    }
+    // the blimp: chosen by the hour, drifting left to right across it
+    const h = rng(seedOf(`blimp ${hourKey(now)}`));
+    if (h() < 0.06) {
+        const minute = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', minute: 'numeric' }).format(now));
+        put('blimp', 'blimp', -180 + (minute / 60) * (2172 + 180), between(h, [95, 135]));
+    }
+    if (r() < 0.12) put('plane-day', 'plane-day', between(r, [450, 2000]), between(r, [50, 125]), r() < 0.5);
+    if (r() < 0.15) put('flock', 'flock', between(r, [450, 1750]), between(r, [85, 170]), r() < 0.5);
+    if (r() < 0.25) {
+        const n = 1 + Math.floor(r() * 3);
+        const x = between(r, [450, 1950]);
+        const y = between(r, [60, 200]);
+        const flop = r() < 0.5;
+        for (let k = 0; k < n; k++) put(`bird-${Math.floor(r() * 5)}`, 'bird', x + k * between(r, [35, 70]), y + between(r, [-20, 20]), flop);
+    }
+    return out;
+}

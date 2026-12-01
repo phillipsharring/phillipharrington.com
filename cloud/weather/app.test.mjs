@@ -326,7 +326,7 @@ test('run: a clear night is drawn with the moon and the chairs', async () => {
     assert.equal(calls.draw.length, 1);
     assert.equal(calls.draw[0].moon, 8);
     assert.deepEqual(calls.draw[0].things.map((t) => t.file), state.things);
-    assert.deepEqual(state.things.sort(), ['chair-l-night', 'chair-r-night']);
+    assert.deepEqual(state.things.filter((f) => f.startsWith('chair')).sort(), ['chair-l-night', 'chair-r-night']);
     assert.equal(calls.draw[0].shadow, null); // no shadows at night
     assert.deepEqual(calls.copy, []);
 
@@ -383,8 +383,9 @@ test('run: clear days get the sun\'s shadows; the chairs move once a day', async
     await run(tomorrow.deps);
     const [m, a, t] = [morning, afternoon, tomorrow].map((x) => x.calls.draw[0]);
     assert.ok(m.shadow.dx < 0 && a.shadow.dx > 0, 'morning shadows lean left, afternoon right');
-    assert.deepEqual(m.things, a.things); // same day, same spots
-    assert.notDeepEqual(a.things, t.things);
+    const chairs = (d) => d.things.filter((x) => x.file.startsWith('chair'));
+    assert.deepEqual(chairs(m), chairs(a)); // same day, same spots
+    assert.notDeepEqual(chairs(a), chairs(t));
 });
 
 test('galeSinceOf: a gale keeps the time it started', () => {

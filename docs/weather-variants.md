@@ -61,6 +61,10 @@ The Lambda adds:
   (11 pm to 1 am), clear or cloudy nights: three to five bursts, new ones
   every run, high in the sky (behind the clouds and the house, off the
   moon). `fireworksFor()`, `fireworksNight()`.
+- **Fly-bys** on clear and cloudy days (not in a gale): the blimp about one
+  hour in a dozen, drifting left to right across its hour; a plane, a V of
+  birds, a bird or two, now and then; at night, sometimes a plane with its
+  lights. New ones every run, in the sky behind the clouds. `flybysFor()`.
 - **Chimney smoke** when it's cold (under 40°F) or snowing: straight up when
   it's calm, leaning in a breeze, more when windy, flat in a gale, blown
   downwind (the NWS wind direction; a west wind blows it right).
@@ -246,7 +250,6 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
 **New art, in `art/weather/`, not wired up yet** (prompts in
 `weather-chaz-prompts.md`, plan in `weather-layers.md`):
 
-- Sky: `flybys-sprites` (blimp, plane, birds).
 - Yard: `yard`,
   `yard-things-sprites` (snowman, rake).
 - Trees: `tree-spring`.
@@ -259,7 +262,6 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
 - **Stars, more:** a bigger catalog (fainter stars), a little color (Capella
   and Arcturus are yellow-orange), the planets that rise into view.
 - **Spring:** a `spring/` folder (`tree-spring`) and a date in `seasonOf()`.
-- **Fly-bys:** the blimp, a plane, birds.
 - **The whole thing drawn by the Lambda** (`weather-layers.md`): the Lambda
   draws the backgrounds from the recorded steps now (the 70 prebuilt stay,
   as the fallback). Next: write the scene by hand instead of recording it,
