@@ -138,7 +138,9 @@ test('seasonOf: by the calendar, Smithfield time', () => {
     assert.equal(at('2026-12-20T23:59:00-05:00'), 'fall');
     assert.equal(at('2026-12-21T00:01:00-05:00'), 'winter');
     assert.equal(at('2027-03-19T12:00:00-04:00'), 'winter');
-    assert.equal(at('2027-03-20T12:00:00-04:00'), 'summer');
+    assert.equal(at('2027-03-20T12:00:00-04:00'), 'spring');
+    assert.equal(at('2027-06-20T12:00:00-04:00'), 'spring');
+    assert.equal(at('2027-06-21T12:00:00-04:00'), 'summer');
     // 11 pm Dec 20 in Smithfield is already Dec 21 in UTC: still fall
     assert.equal(at('2026-12-21T04:00:00Z'), 'fall');
 });

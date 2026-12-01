@@ -20,7 +20,8 @@ grow them back day to day):
 
 | Season | From | Tree | Folder |
 |---|---|---|---|
-| summer (spring too, for now) | Mar 20 | `tree`, `tree-day-wind` | `summer/` |
+| spring | Mar 20 | `tree-spring` (blossoms), and it doesn't blow (yet) | `spring/` |
+| summer | Jun 21 | `tree`, `tree-day-wind` | `summer/` |
 | fall | Sep 22 | `tree-fall`, `tree-fall-wind`, leaves on the ground | `fall/` |
 | winter | Dec 21 | `tree-no-leaves`, and it doesn't blow | `winter/` |
 
@@ -126,6 +127,12 @@ aren't used.
 - [x] `night-cloudy`, `night-cloudy-windy`
 - [x] `day-rain`, `day-rain-windy`, `night-rain`, `night-rain-windy`
 - [x] `day-storm`, `night-storm`, `day-storm-gale`, `night-storm-gale`
+- [x] `day-fog`, `night-fog`
+
+### spring (16)
+- [x] `day-clear`, `day-clear.dogs`, `day-clear-gale`, `night-clear`, `night-clear-gale`
+- [x] `day-cloudy`, `day-cloudy.dogs`, `night-cloudy`
+- [x] `day-rain`, `night-rain`, `day-storm`, `night-storm`, `day-storm-gale`, `night-storm-gale`
 - [x] `day-fog`, `night-fog`
 
 ### fall (26)
@@ -256,7 +263,6 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
 
 - Yard: `yard`,
   `yard-things-sprites` (snowman, rake).
-- Trees: `tree-spring`.
 - Masks: all six line up with `day-base.png` and are good (`mask-far`'s
   retry got the side fences; `mask-house`'s chimney filled in by hand).
   Chaz's other changes outside the magenta don't matter.
@@ -265,7 +271,6 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
 
 - **Stars, more:** a bigger catalog (fainter stars), a little color (Capella
   and Arcturus are yellow-orange), the planets that rise into view.
-- **Spring:** a `spring/` folder (`tree-spring`) and a date in `seasonOf()`.
 - **The whole thing drawn by the Lambda** (`weather-layers.md`): the Lambda
   draws the backgrounds from the recorded steps now (the 70 prebuilt stay,
   as the fallback). Next: write the scene by hand instead of recording it,

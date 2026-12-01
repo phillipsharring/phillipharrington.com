@@ -97,7 +97,7 @@ prepare() {
     fresh "$C/mask-snow-night.png" snow-night.png ||
         mask_fill snow-night.png "$C/mask-snow-night.png" 2150,10 20,10 1086,10 300,250 1900,300 1500,280 1600,150 500,150
 
-    for t in tree tree-day-wind tree-no-leaves tree-no-leaves-snow tree-fall tree-fall-wind; do
+    for t in tree tree-day-wind tree-spring tree-no-leaves tree-no-leaves-snow tree-fall tree-fall-wind; do
         fresh "$C/$t-night.png" "$t.png" || nightify "$t.png" "$C/$t-night.png"
     done
 
@@ -544,6 +544,7 @@ tree() { # calm|wind
     local f how=$1
     case "$SEASON" in
         summer) if [ "$how" = wind ]; then f=tree-day-wind; else f=tree; fi ;;
+        spring) f=tree-spring; how=calm ;; # blossoms; no windy one (yet)
         fall) if [ "$how" = wind ]; then f=tree-fall-wind; else f=tree-fall; fi ;;
         *) f=tree-no-leaves; how=calm; [ -z "$SNOWY" ] || f=tree-no-leaves-snow ;;
     esac
@@ -666,18 +667,22 @@ night-clear night-clear-windy night-clear-gale
 day-cloudy day-cloudy.dogs day-cloudy.raked day-cloudy-windy day-cloudy-windy.dogs night-cloudy night-cloudy-windy
 day-rain day-rain-windy night-rain night-rain-windy day-storm night-storm day-storm-gale night-storm-gale
 day-fog night-fog"
+SPRING="day-clear day-clear.dogs day-clear-gale night-clear night-clear-gale
+day-cloudy day-cloudy.dogs night-cloudy day-rain night-rain day-storm night-storm day-storm-gale night-storm-gale
+day-fog night-fog"
 WINTER="day-clear night-clear day-cloudy night-cloudy day-rain night-rain day-storm night-storm
 day-clear-gale night-clear-gale day-storm-gale night-storm-gale day-fog night-fog"
 SHARED="day-snow night-snow christmas"
 in_season() { local v; for v in $2; do echo "$1/$v"; done; }
-ALL="$(in_season summer "$SUMMER") $(in_season fall "$FALL") $(in_season winter "$WINTER") $SHARED"
+ALL="$(in_season spring "$SPRING") $(in_season summer "$SUMMER") $(in_season fall "$FALL") $(in_season winter "$WINTER") $SHARED"
 
 prepare
 moon_strip
-# ONLY: names, or a whole season (summer, fall, winter, shared)
+# ONLY: names, or a whole season (spring, summer, fall, winter, shared)
 LIST=""
 for w in ${ONLY:-$ALL}; do
     case "$w" in
+        spring) LIST+=" $(in_season spring "$SPRING")" ;;
         summer) LIST+=" $(in_season summer "$SUMMER")" ;;
         fall) LIST+=" $(in_season fall "$FALL")" ;;
         winter) LIST+=" $(in_season winter "$WINTER")" ;;
@@ -717,6 +722,7 @@ sheet() { # name list
     [ ${#thumbs[@]} -gt 0 ] && magick montage "${thumbs[@]}" -tile 4x -geometry +4+4 -background white "$ART/review-$1.png"
     return 0
 }
+sheet spring "$(in_season spring "$SPRING")"
 sheet summer "$(in_season summer "$SUMMER")"
 sheet fall "$(in_season fall "$FALL")"
 sheet winter "$(in_season winter "$WINTER")"

@@ -197,18 +197,20 @@ export function isChristmasNight(now) {
     return (day === 24 && hour >= 18) || (day === 25 && (hour < 6 || hour >= 18));
 }
 
-// The season by the calendar: fall from the September equinox, winter from the
-// December solstice, and back to summer (spring, for now) at the March
-// equinox. The dates move by a day some years; these are close enough.
-export const FALL_FROM = 922; // month * 100 + day
+// The season by the calendar: spring from the March equinox, summer from the
+// June solstice, fall from the September equinox, winter from the December
+// solstice. The dates move by a day some years; these are close enough.
+export const SPRING_FROM = 320; // month * 100 + day
+export const SUMMER_FROM = 621;
+export const FALL_FROM = 922;
 export const WINTER_FROM = 1221;
-export const SPRING_FROM = 320;
 export function seasonOf(now) {
     const { month, day } = smithfield(now);
     const md = month * 100 + day;
     if (md >= WINTER_FROM || md < SPRING_FROM) return 'winter';
     if (md >= FALL_FROM) return 'fall';
-    return 'summer';
+    if (md >= SUMMER_FROM) return 'summer';
+    return 'spring';
 }
 
 // A number that changes once an hour (Smithfield time), the same all hour.
