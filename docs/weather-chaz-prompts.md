@@ -134,12 +134,16 @@ Transparent background, each burst separate. Save as fireworks-sprites.png.
 Attach: day-base.png.
 
 ```
-Mask request. Copy day-base.png exactly. Paint solid magenta (#FF00FF)
-everything in the far background: the hills, the trees and bushes behind
-the house, and the far fence running along the back and sides of the yard.
+Mask request. Copy day-base.png exactly: same canvas, framing and
+position. Paint solid magenta (#FF00FF) everything in the far background:
+1. the trees and bushes behind the house, on both sides
+2. the far fences: the white fence running along the left side of the
+   yard, up the hill to the house, and the white fence running along the
+   right side, from the house down to the right edge. Every post, rail and
+   picket of both, and the gaps between the pickets too.
 Do NOT paint the sky, the house, the bushes against the house, the patio,
-the grill, the yard grass, the front fence, or the tree. Save as
-mask-far.png.
+the grill, the yard grass, the big front fence along the bottom, or the
+tree. Save as mask-far.png.
 ```
 
 ### 5. far-scene-snow.png
