@@ -23,7 +23,8 @@ SET=(
     "fall/day-rain|2026-12-01T22:05:00Z"                # rain at dusk: the lights
     "summer/day-storm-gale|2026-07-08T18:00:00Z|2026-07-08T16:00:00Z"
     "winter/day-fog|2027-01-05T17:00:00Z"
-    "christmas|2026-12-25T03:00:00Z"
+    "christmas|2026-12-25T00:15:00Z"                   # Christmas Eve, 7:15 pm: the sleigh flying
+    "christmas|2026-12-25T07:00:00Z"                   # 2 am: Santa in the chimney
 )
 [ -n "${ONLY:-}" ] && read -r -a SET <<<"$ONLY"
 rm -rf "$OUT"; mkdir -p "$OUT"

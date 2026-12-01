@@ -169,6 +169,13 @@ the two layers (`cloud/weather/things.mjs`, `render.mjs`), in spots it picks:
 - **The house's lights** come on at dusk on the day pictures (Chaz's
   `glow-map`, `img/weather/lights.webp`): from nothing with the sun 4° up to
   full at 2° down, whatever the weather (`lampsFor()`).
+- **The real stars** on clear nights (`stars.mjs`): about a hundred of the
+  brighter stars around the northern sky, placed for the date and time
+  (J2000; precession is going a bit too far), laid out by a stereographic
+  projection looking north, a third of the way up over Polaris. Polaris
+  stays put; the Big Dipper and Cassiopeia wheel around it through the night
+  and the year. Fewer in twilight. Clear-night backgrounds have no painted
+  stars any more (`night_clear_sky`).
 - **Venus** on clear evenings and mornings while it's up and the sun is down:
   the evening star on the left, between the tree and the house; the morning
   star on the right, over the trees; as high as it really is
@@ -226,13 +233,8 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
 
 **Ideas:**
 
-- **Real stars:** the stars are painted, the same every night. The actual sky
-  over Smithfield for the date and time (bright star catalog, RA/Dec to
-  alt/az by sidereal time, J2000; precession is going a bit too far). The
-  picture looks about N+10°, so it's the northern sky: Polaris about 35° up,
-  the Dipper and Cassiopeia wheeling around it. Planets ride the ecliptic, in
-  the south, so they'll rarely be in frame. The moon stays where it is: it's
-  a storybook.
+- **Stars, more:** a bigger catalog (fainter stars), a little color (Capella
+  and Arcturus are yellow-orange), the planets that rise into view.
 - **Spring:** a `spring/` folder (`tree-spring`) and a date in `seasonOf()`.
 - **Lightning, chimney smoke (cold), wisps (windy), flying leaves (fall
   wind), fireworks (July 4th, New Year's), fly-bys.**

@@ -496,6 +496,8 @@ snow_layers() {
 screen() { magick "$W" "$1" -compose screen -composite "$W"; step "[\"screen\",\"$(part "$1")\"]"; }
 
 # skies
+# a clear night sky with no stars painted in: the Lambda puts the real ones up
+night_clear_sky() { sky '#00285d' '#00409c' "$C/mask-night.png" 100,100; }
 day_rain_sky() { sky '#7b8690' '#aab2b8' "$C/mask-day.png" 92,72; }
 night_rain_sky() { sky '#0e141e' '#212a38' "$C/mask-night.png" 95,85; }
 day_fog_sky() { sky '#c3c9ce' '#d9dde0' "$C/mask-day.png" 98,60; over "$C/fog-day-a.png"; }
@@ -519,8 +521,8 @@ build() { # [season/]name
         day-clear-hot) start "$C/day-hot.png"; cushions ""; dogs_sit; tree calm ;;
         day-clear-hotter) start "$C/day-hot.png"; cushions ""; dogs_lie; tree calm ;;
         day-clear-hottest) start "$C/day-hot.png"; cushions ""; tree calm ;;
-        night-clear) start night-base.png; leaves; cushions -night; tree calm ;;
-        night-clear-windy) start night-base.png; cushions -night; tree wind ;;
+        night-clear) start night-base.png; night_clear_sky; leaves; cushions -night; tree calm ;;
+        night-clear-windy) start night-base.png; night_clear_sky; cushions -night; tree wind ;;
 
         day-cloudy) start day-base.png; leaves; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; tree calm ;;
         day-cloudy.dogs) start day-base.png; leaves; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; dogs_run; tree calm ;;
@@ -536,7 +538,7 @@ build() { # [season/]name
         night-rain-windy) start night-base.png; cushions -night; night_rain_sky; tree wind; over "$C/rain-night.png" ;;
 
         day-clear-gale) start day-base.png; bare ""; blown ""; tree wind ;;
-        night-clear-gale) start night-base.png; bare -night; blown -night; tree wind ;;
+        night-clear-gale) start night-base.png; night_clear_sky; bare -night; blown -night; tree wind ;;
         day-storm-gale) start day-base.png; bare ""; blown ""; day_storm_sky; tree wind; over "$C/rain-heavy-day.png" ;;
         night-storm-gale) start night-base.png; bare -night; blown -night; night_storm_sky; tree wind; over "$C/rain-heavy-night.png" ;;
         day-storm) start day-base.png; cushions ""; day_storm_sky; tree wind; over "$C/rain-heavy-day.png" ;;

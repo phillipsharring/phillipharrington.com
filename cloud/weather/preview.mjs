@@ -12,6 +12,7 @@ import path from 'node:path';
 import { lampsFor, layout, lightFor, santaFor, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
 import { MOON, moonPhase, christmasPhase } from './app.mjs';
 import { render } from './render.mjs';
+import { starsFor } from './stars.mjs';
 import { drawBackground } from './scene.mjs';
 
 const [variant, iso, out, galeSince = null] = process.argv.slice(2);
@@ -39,8 +40,8 @@ const smoke = smokeFor({
 const xmas = variant === 'christmas' ? christmasPhase(now) : null;
 const things = [
     ...layout(entry, { now, galeSince }),
-    ...(xmas ? santaFor(xmas.phase, xmas.progress) : []),
     ...(smoke && xmas?.phase !== 'parked' ? [smoke] : []),
+    ...(xmas ? santaFor(xmas.phase, xmas.progress) : []),
 ];
 const cell = !day && clear ? moonPhase(now) : null;
 
@@ -65,6 +66,7 @@ const body = await render({
     skyMask: entry?.sky ? await readFile(`${dir}/masks/${entry.sky}.png`) : null,
     lamps: day && /day/.test(entry?.sky || '') ? { image: await readFile(`${dir}/lights.webp`), level: lampsFor('day', sun) } : null,
     venus: variant === 'christmas' ? null : venusFor(day ? 'day' : 'night', sky, sun, venusPosition(now)),
+    stars: !day && clear ? starsFor(now, sun) : [],
 });
 await writeFile(out, body);
 console.log(variant, iso, JSON.stringify(light), things.map((t) => `${t.file}@${t.x},${t.y}`).join(' '));

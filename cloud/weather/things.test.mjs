@@ -124,3 +124,19 @@ test('santaFor: flying across the sky Christmas Eve, parked after midnight', () 
     assert.deepEqual(santaFor('parked').map((t) => t.file), ['santa-sleigh', 'santa-reindeer', 'santa-chimney']);
     assert.deepEqual(santaFor(undefined), []);
 });
+
+test('stars: Polaris stays put; the Dipper wheels around it', async () => {
+    const { starsFor, starPosition, project, STARS } = await import('./stars.mjs');
+    const at = (name, iso) => {
+        const [, ra, dec] = STARS.find((s) => s[0] === name);
+        return project(starPosition(ra, dec, new Date(iso)));
+    };
+    const p1 = at('Polaris', '2026-12-02T01:00:00Z');
+    const p2 = at('Polaris', '2026-12-02T09:00:00Z');
+    assert.ok(Math.abs(p1.x - p2.x) < 15 && Math.abs(p1.y - p2.y) < 15);
+    const d1 = at('Dubhe', '2026-12-02T01:00:00Z');
+    const d2 = at('Dubhe', '2026-12-02T09:00:00Z');
+    assert.ok(d1.y > p1.y && d2.y < p1.y, 'the Dipper below the pole in the evening, above it before dawn');
+    assert.ok(starsFor(new Date('2026-12-02T03:00:00Z'), { alt: -40 }).length > 20);
+    assert.deepEqual(starsFor(new Date('2026-12-02T03:00:00Z'), { alt: -3 }), []);
+});

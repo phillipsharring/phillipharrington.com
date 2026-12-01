@@ -120,7 +120,7 @@ async function draw(drawing) {
     const [{ under, over }, strip, skyMask, lights] = await Promise.all([
         background(drawing),
         drawing.moon === null ? null : getBytes(`${PREFIX}moon-strip.png`),
-        (drawing.light || drawing.venus) && drawing.sky ? mask(drawing.sky).catch(() => null) : null,
+        (drawing.light || drawing.venus || drawing.stars?.length) && drawing.sky ? mask(drawing.sky).catch(() => null) : null,
         drawing.lamps ? getMaybe(`${PREFIX}lights.webp`) : null,
     ]);
     const body = await render({
@@ -136,6 +136,7 @@ async function draw(drawing) {
         skyMask,
         lamps: lights && { image: lights, level: drawing.lamps },
         venus: drawing.venus,
+        stars: drawing.stars,
     });
     await s3.send(
         new PutObjectCommand({

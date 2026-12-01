@@ -34,6 +34,7 @@
 // so a picture stays up for a whole hour instead of flipping every run. The
 // dogs stay in when it's cold: .dogs alternates are skipped under 40°F.
 
+import { starsFor } from './stars.mjs';
 import { lampsFor, layout, lightFor, santaFor, seedOf, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
 
 export const SKIES = ['clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'];
@@ -300,8 +301,9 @@ export async function run(deps) {
         moon: christmas ? null : moonCell(conditions, now),
         things: [
             ...layout(entry, { now, galeSince }),
-            ...(christmas ? santaFor(christmasPhase(now)?.phase, christmasPhase(now)?.progress) : []),
+            // the smoke, then Santa in front of it
             ...(christmas && christmasPhase(now)?.phase === 'parked' ? [] : [smokeFor(conditions)].filter(Boolean)),
+            ...(christmas ? santaFor(christmasPhase(now)?.phase, christmasPhase(now)?.progress) : []),
         ],
         grade: entry.grade || [],
         steps: entry.steps || null,
@@ -310,6 +312,7 @@ export async function run(deps) {
         light: christmas ? null : lightFor(conditions.time, conditions.sky, sun),
         lamps: entry.sky === 'day' || entry.sky === 'snow-day' ? lampsFor(conditions.time, sun) : 0,
         venus: christmas ? null : venusFor(conditions.time, conditions.sky, sun, venusPosition(now)),
+        stars: !christmas && conditions.time === 'night' && conditions.sky === 'clear' ? starsFor(now, sun) : [],
         sky: entry.sky || null,
     };
     const key = drawing ? seedOf(JSON.stringify(drawing)).toString(36) : null;

@@ -307,7 +307,8 @@ export function santaFor(phase, progress = 0) {
     if (phase === 'flying') {
         const x = Math.round(2172 - progress * (2172 + 220));
         const y = Math.round(78 + 18 * Math.sin(progress * Math.PI * 3));
-        return [{ file: 'santa-flying', x, y, w: 220, h: 42, scale: 1, still: true }];
+        // nose up a little, climbing (they fly right to left)
+        return [{ file: 'santa-flying', x, y, w: 220, h: 42, scale: 1, still: true, rotate: 4 }];
     }
     if (phase === 'parked') {
         return [

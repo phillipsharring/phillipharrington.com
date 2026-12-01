@@ -16,12 +16,14 @@ import { shadowMask } from './shadow.mjs';
 //   skyMask: the picture's sky mask (PNG, white is sky), for the glow
 //   lamps: { image, level }: the house's lights (on black) and how far on
 //   venus: { x, y } or null
+//   stars: [{ x, y, r, a }] from starsFor() in stars.mjs
 // }
 export async function render({
     under, over = null, moon = null, things = [], sprite, grade = [], shadow = null, daylight = false,
-    light = null, skyMask = null, lamps = null, venus = null,
+    light = null, skyMask = null, lamps = null, venus = null, stars = [],
 }) {
     const layers = [];
+    if (stars?.length) layers.push(await starfield(stars, skyMask));
     if (light?.glow && skyMask) layers.push(await glow(light, skyMask));
     if (venus) layers.push(await star(venus, skyMask));
     if (lamps?.level) {
@@ -83,6 +85,20 @@ export async function render({
     }
     const warmed = await sharp(data, { raw: info }).png().toBuffer();
     return sharp(flat).composite([{ input: warmed }]).webp({ quality: 82, effort: 4 }).toBuffer();
+}
+
+// The stars: soft-edged dots, the brightest a touch bigger, kept to the sky.
+async function starfield(stars, skyMask) {
+    const { width, height } = await sharp(skyMask).metadata();
+    const dots = stars
+        .map(({ x, y, r, a }) => `<circle cx="${x}" cy="${y}" r="${r}" fill="rgb(255,252,236)" fill-opacity="${a}"/>`)
+        .join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+        <filter id="s"><feGaussianBlur stdDeviation="0.6"/></filter><g filter="url(#s)">${dots}</g></svg>`;
+    const { data } = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const sky = await sharp(skyMask).resize(width, height).extractChannel(0).raw().toBuffer();
+    for (let i = 0; i < sky.length; i++) data[i * 4 + 3] = Math.round((data[i * 4 + 3] * sky[i]) / 255);
+    return { input: await sharp(data, { raw: { width, height, channels: 4 } }).png().toBuffer(), left: 0, top: 0 };
 }
 
 // Venus: a bright point with a soft halo, the brightest thing in the sky
