@@ -541,12 +541,14 @@ export function flybysFor(conditions, now) {
 // at the curb on Friday mornings, 7 to 10 (things/cans-*.png, once they're
 // drawn; until then the renderer skips them). More can go here: a package,
 // a snowman.
-export const FRONT_CORNER = { x: 1880, y: 722 };
+// (the carts stand close, so big, with their bottoms off the picture: about
+// the top two-thirds show)
+export const FRONT_CORNER = { x: 1840, y: 800 };
 export function frontCornerFor(conditions, local) {
     const out = [];
     if (local.weekday === 5 && local.hour >= 7 && local.hour < 10) {
         const tint = conditions.time === 'night' ? 'night' : 'day';
-        out.push({ file: `cans-${tint}`, x: FRONT_CORNER.x, y: FRONT_CORNER.y, w: 170, h: 150, scale: 1, fit: true });
+        out.push({ file: `cans-${tint}`, x: FRONT_CORNER.x, y: FRONT_CORNER.y, w: 300, h: 230, scale: 1, fit: true });
     }
     return out;
 }

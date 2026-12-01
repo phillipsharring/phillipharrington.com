@@ -38,6 +38,19 @@ export async function render({
             .toBuffer();
         layers.push({ input: cell, left: moon.x, top: moon.y });
     }
+    const { width: W, height: H } = await sharp(under).metadata();
+    // a sprite hanging off the picture's edge is cut to fit (the trash carts
+    // stand with their bottoms off the bottom)
+    const clip = async (input, left, top) => {
+        const m = await sharp(input).metadata();
+        const x0 = Math.max(0, left);
+        const y0 = Math.max(0, top);
+        const w = Math.min(W, left + m.width) - x0;
+        const h = Math.min(H, top + m.height) - y0;
+        if (w <= 0 || h <= 0) return null;
+        if (x0 === left && y0 === top && w === m.width && h === m.height) return { input, left, top };
+        return { input: await sharp(input).extract({ left: x0 - left, top: y0 - top, width: w, height: h }).png().toBuffer(), left: x0, top: y0 };
+    };
     const brightness = grade.reduce((m, [b]) => (m * b) / 100, 1);
     const saturation = grade.reduce((m, [, s]) => (m * s) / 100, 1);
     // things marked front go after the over (lightning, blowing leaves); sky
@@ -73,7 +86,8 @@ export async function render({
                 .toBuffer();
             layers.push({ input, left: left + s.left, top: top + s.top });
         }
-        into.push({ input: png, left, top });
+        const placed = await clip(png, left, top);
+        if (placed) into.push(placed);
     }
     if (over) layers.push({ input: over, left: 0, top: 0 });
     layers.push(...front);

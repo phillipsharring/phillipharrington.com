@@ -311,7 +311,7 @@ prepare() {
     # Trash day: the carts at the curb, in front of the fence, bottom right,
     # once Chaz's are in (prompt 28).
     if [ -f trash-cans.png ] && ! fresh "$OUT/things/cans-night.png" trash-cans.png; then
-        magick trash-cans.png -trim +repage -resize x150 "$OUT/things/cans-day.png"
+        magick trash-cans.png -trim +repage -resize x240 "$OUT/things/cans-day.png"
         despeck "$OUT/things/cans-day.png"
         magick "$OUT/things/cans-day.png" \( +clone -alpha off -fill 'srgb(40%,44%,56%)' -colorize 100 \) -compose multiply \
             -composite "$OUT/things/cans-day.png" -compose copy_opacity -composite "$OUT/things/cans-night.png"

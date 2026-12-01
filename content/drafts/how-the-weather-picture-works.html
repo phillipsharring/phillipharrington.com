@@ -70,10 +70,11 @@
         <heading h2 id="the-art-layers-not-pictures">The Art: Layers, Not Pictures</heading>
         <p>
             The art is a storybook illustration: bold ink lines, flat colors, a house on a hill with
-            a white fence and a big tree. I made it with Chaz (TK: say what Chaz is), one piece at a
-            time, from a long, very specific prompt: the same paragraph of context every time, then
-            the one thing I wanted, then the whole list of pieces so it knew where we were. (The
-            prompts are
+            a white fence and a big tree. I made it with ChatGPT: it took my prompts and gave me
+            art. It took a while to get the first images going and eke out the style and the basic
+            details I wanted. After that it was one piece at a time, from a long, very specific
+            prompt: the same paragraph of context every time, then the one thing I wanted, then the
+            whole list of pieces so it knew where we were. (The prompts are
             <lnk
                 to="https://github.com/phillipsharring/phillipharrington.com/blob/main/docs/weather-chaz-prompts.md"
                 blank
@@ -93,7 +94,7 @@
                 <strong>The night trees.</strong> There's one daytime drawing of each tree. The
                 night one is the day one with the leaves darkened, the trunk's shadow side darkened
                 more, and a warm rim of porch light along the right edge, all by amounts I measured
-                off a lit night tree Chaz drew once.
+                off a lit night tree ChatGPT drew once.
             </li>
             <li>
                 <strong>The sky.</strong> A rainy or foggy sky is a color gradient painted through a
@@ -103,8 +104,8 @@
             <li><strong>Fog</strong> is noise, stretched sideways, thickest at the horizon.</li>
             <li>
                 <strong>Hot days</strong> are the day picture with the grass sun-bleached, yellower
-                and brighter, by gains measured off a hot picture Chaz drew (whose shadows fell the
-                wrong way, which comes up later).
+                and brighter, by gains measured off a hot picture ChatGPT drew (whose shadows fell
+                the wrong way, which comes up later).
             </li>
         </list>
 
@@ -193,17 +194,17 @@
         <heading h2 id="masks">Masks</heading>
         <p>
             A lot of this is masks: a black-and-white picture that says "this part." Some the script
-            finds by color, like the sky. For the rest I asked Chaz for a copy of the base with one
-            thing painted solid magenta: the house, the far trees, the front fence, the window
+            finds by color, like the sky. For the rest I asked ChatGPT for a copy of the base with
+            one thing painted solid magenta: the house, the far trees, the front fence, the window
             glass. Nothing in the scene is magenta, so the script can pick it out with some slack. I
-            checked each one against the base, and they line up to the pixel; Chaz's other little
+            checked each one against the base, and they line up to the pixel; ChatGPT's other little
             changes outside the magenta don't matter, because the script only takes the magenta. A
-            few needed cleanup: Chaz left its own ink lines inside the magenta, and missed the
+            few needed cleanup: ChatGPT left its own ink lines inside the magenta, and missed the
             chimney once.
         </p>
         <p>
             The masks are what let the scene come apart. The snow pictures, for example, used to be
-            their own drawings, and Chaz drew their windows a few pixels off. Now snow is layers
+            their own drawings, and ChatGPT drew their windows a few pixels off. Now snow is layers
             laid over the regular base (snow on the far trees, the yard, the roof, the bushes) with
             the front fence cut out by its mask and laid back on top. The snow for the fence tops
             was drawn a little wider than the fence, unevenly, so the script cuts it at each post
@@ -213,10 +214,11 @@
         <heading h2 id="the-rooms">The Rooms</heading>
         <p>
             Through the windows you can see inside: a living room with a lamp on the left, the
-            kitchen through the glass doors, a study with a desk and a plant on the right. Chaz drew
-            them as three framed windows about three times too big. The script cuts each room inside
-            its frame, fits it to its window's glass, and shows it only through the glass mask, so
-            the house's own frames stay in front. At night the rooms are lit, warmer and brighter.
+            kitchen through the glass doors, a study with a desk and a plant on the right. ChatGPT
+            drew them as three framed windows about three times too big. The script cuts each room
+            inside its frame, fits it to its window's glass, and shows it only through the glass
+            mask, so the house's own frames stay in front. At night the rooms are lit, warmer and
+            brighter.
         </p>
         <p>
             That broke something: the day sky mask had been catching the window glass, because the
@@ -274,10 +276,10 @@
                 time it draws.
             </li>
             <li>
-                <strong>The lights come on.</strong> Chaz drew a glow map: just the lights, on black
-                (the windows, the porch lights, the warm spill on the grass). On the day picture, as
-                the sun goes down, the Lambda adds it as light, from nothing with the sun 4° up to
-                full at 2° down, rain or shine.
+                <strong>The lights come on.</strong> ChatGPT drew a glow map: just the lights, on
+                black (the windows, the porch lights, the warm spill on the grass). On the day
+                picture, as the sun goes down, the Lambda adds it as light, from nothing with the
+                sun 4° up to full at 2° down, rain or shine.
             </li>
             <li>
                 <strong>Lightning</strong> in about half the storm pictures, a new bolt each time,
@@ -318,11 +320,11 @@
         <heading h2 id="storybook-and-reality">The Storybook and the Real Thing</heading>
         <p>
             It's supposed to look like a storybook, and it does. It's also not a picture of my
-            house, exactly. I never gave Chaz a reference photo, and here's how it came out:
+            house, exactly. I never gave ChatGPT a reference photo, and here's how it came out:
         </p>
         <!-- prettier-ignore -->
-        <diagram caption="From above, roughly (not to scale). The picture looks from the back corner of the yard toward the house. The real tree is a sapling out front, by the driveway, where the trash carts live.">
-            <svg viewBox="0 0 520 380" role="img" aria-label="A rough overhead sketch: the house in the middle, the fenced back yard below it, the street curving around the front. From the back corner of the yard, two lines open toward the house: the real view, centered about 40 degrees east of north. A dashed line shows the picture's assumed view, 10 degrees east of north. Out front by the driveway, a small circle marks the real tree, a sapling, and the trash carts." class="block h-auto w-full"><g font-size="13" style="fill:var(--th-text)"><path d="M 30 70 Q 260 -10 500 90" fill="none" stroke-width="26" style="stroke:var(--th-border);opacity:0.6"/><text x="380" y="40" style="fill:var(--th-muted)">the street</text><rect x="230" y="110" width="140" height="90" rx="4" style="fill:var(--th-accent);opacity:0.25"/><text x="260" y="160">the house</text><rect x="120" y="190" width="250" height="150" fill="none" stroke-dasharray="6 4" stroke-width="2" style="stroke:var(--th-muted)"/><text x="190" y="285" style="fill:var(--th-muted)">the back yard (a wood privacy fence, really)</text><circle cx="400" cy="100" r="12" fill="none" stroke-width="2.5" style="stroke:var(--th-accent)"/><text x="418" y="104" font-size="12">the real tree (a sapling)</text><text x="418" y="120" font-size="12">and the trash carts</text><circle cx="128" cy="332" r="6" style="fill:var(--th-accent)"/><text x="40" y="365" font-size="12">we're about here</text><line x1="128" y1="332" x2="178" y2="140" stroke-width="2" style="stroke:var(--th-accent)"/><line x1="128" y1="332" x2="420" y2="215" stroke-width="2" style="stroke:var(--th-accent)"/><text x="300" y="245" font-size="12">what we see: about 40° east of north</text><line x1="128" y1="332" x2="160" y2="150" stroke-width="2" stroke-dasharray="5 4" style="stroke:var(--th-muted)"/><text x="40" y="190" font-size="12" style="fill:var(--th-muted)">the sky's math: 10°</text><g transform="translate(480 330)"><line x1="0" y1="18" x2="0" y2="-14" stroke-width="2" style="stroke:var(--th-text)"/><path d="M -6 -6 L 0 -18 L 6 -6 Z" style="fill:var(--th-text)"/><text x="-5" y="34" font-size="12">N</text></g></g></svg>
+        <diagram caption="From above, roughly (not to scale), turned so we're looking straight up the page at the back of the house. North is off to the left. The real tree is a sapling out front, and the trash carts live out front too.">
+            <svg viewBox="0 0 520 410" role="img" aria-label="A rough overhead sketch, turned so the view runs straight up the page: we stand at the bottom center of the fenced back yard, looking straight at the back of the house, with its covered porch in the middle. The street curves around the front, beyond the house. Out front, small circles mark the real tree, a sapling, on the left, and the trash carts. A north arrow points up and to the left, about 40 degrees off our view. A dashed line, 30 degrees left of our view, is the direction the sky's math assumes: 10 degrees east of north." class="block h-auto w-full"><g font-size="13" style="fill:var(--th-text)"><path d="M 20 40 Q 260 -20 500 40" fill="none" stroke-width="26" style="stroke:var(--th-border);opacity:0.6"/><text x="370" y="22" style="fill:var(--th-muted)">the street</text><rect x="175" y="90" width="170" height="80" rx="4" style="fill:var(--th-accent);opacity:0.25"/><rect x="235" y="170" width="50" height="22" rx="2" style="fill:var(--th-accent);opacity:0.25"/><text x="228" y="136">the house</text><text x="292" y="186" font-size="11" style="fill:var(--th-muted)">the porch</text><rect x="95" y="150" width="330" height="225" fill="none" stroke-dasharray="6 4" stroke-width="2" style="stroke:var(--th-muted)"/><text x="95" y="398" font-size="12" style="fill:var(--th-muted)">the back yard (a wood privacy fence, really)</text><circle cx="175" cy="72" r="9" fill="none" stroke-width="2.5" style="stroke:var(--th-accent)"/><text x="190" y="76" font-size="12">the real tree</text><circle cx="330" cy="66" r="12" fill="none" stroke-width="2.5" style="stroke:var(--th-accent)"/><text x="348" y="70" font-size="12">the trash carts</text><circle cx="260" cy="340" r="6" style="fill:var(--th-accent)"/><text x="272" y="344" font-size="12">we're here</text><line x1="260" y1="340" x2="167" y2="150" stroke-width="2" style="stroke:var(--th-accent)"/><line x1="260" y1="340" x2="353" y2="150" stroke-width="2" style="stroke:var(--th-accent)"/><text x="318" y="232" font-size="12">what we see: about 40°</text><line x1="260" y1="340" x2="80" y2="28" stroke-width="2" stroke-dasharray="5 4" style="stroke:var(--th-muted)"/><text x="10" y="20" font-size="12" style="fill:var(--th-muted)">the sky's math: 10°</text><g transform="translate(470 300) rotate(-40)"><line x1="0" y1="22" x2="0" y2="-16" stroke-width="2" style="stroke:var(--th-text)"/><path d="M -6 -8 L 0 -20 L 6 -8 Z" style="fill:var(--th-text)"/></g><text x="452" y="270" font-size="12">N</text></g></svg>
         </diagram>
         <list>
             <li>
@@ -344,7 +346,8 @@
             <li>
                 <strong>The direction.</strong> The sky (the stars, the sun's shadows, which side
                 the sunset glows on) is worked out looking 10° east of north. Looking at it from
-                above, the view's really more like 40°. I haven't changed it. It's a storybook.
+                above, the view's really more like 40°, northeast. I haven't changed it. It's a
+                storybook.
             </li>
         </list>
 
