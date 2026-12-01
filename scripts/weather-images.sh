@@ -444,7 +444,12 @@ prepare() {
 # clockwise, for a storybook look; the dark side is faint earthshine.
 MOON_PX=92; MOON_CELL=172; MOON_TILT=30
 moon_strip() {
-    fresh "$OUT/moon-strip.png" moon.png harvest.png "$ROOT/scripts/weather-images.sh" && return 0
+    # rebuilt only when the moon art or these settings change (not whenever
+    # this script does: a rebuild changes its bytes, and the Lambda redraws)
+    local params="$MOON_PX $MOON_CELL $MOON_TILT"
+    if fresh "$OUT/moon-strip.png" moon.png harvest.png && [ "$(cat "$C/moon-strip.params" 2>/dev/null)" = "$params" ]; then
+        return 0
+    fi
     local N=520 R=260 t e src pp glow cells=()
     t=$(mktemp -d)
     magick moon.png -resize ${N}x${N}! "$t/moon.png"
@@ -470,6 +475,7 @@ moon_strip() {
         cells+=("$t/cell-$e.png")
     done
     magick "${cells[@]}" +append "$OUT/moon-strip.png"
+    echo "$params" >"$C/moon-strip.params"
     magick "$OUT/moon-strip.png" -background '#0d1a3a' -alpha remove "$ART/review-moon.png"
     rm -rf "$t"
     echo "  moon-strip"
