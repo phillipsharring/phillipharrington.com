@@ -317,7 +317,9 @@ prepare() {
         done
     fi
     if ! fresh "$OUT/things/santa-flying.png" santa-sprite.png "$ROOT/scripts/weather-images.sh"; then
-        magick santa-sprite.png -crop 207x260+446+90 +repage -resize 36% "$OUT/things/santa-chimney.png"
+        # Santa down the chimney: just Santa, cut off above his own (bigger)
+        # chimney's rim at his gloves, sized for ours; he goes on top of it
+        magick santa-sprite.png -crop 207x137+446+90 +repage -trim +repage -resize 44% "$OUT/things/santa-chimney.png"
         magick santa-sprite.png -crop 380x260+718+93 +repage -resize 22% "$OUT/things/santa-sleigh.png"
         magick santa-sprite.png -crop 898x257+1196+92 +repage -resize 22% "$OUT/things/santa-reindeer.png"
         magick santa-sprite.png -crop 918x173+577+455 +repage -resize 24% "$OUT/things/santa-flying.png"

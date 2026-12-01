@@ -314,7 +314,8 @@ export function santaFor(phase, progress = 0) {
         return [
             { file: 'santa-sleigh', x: 875, y: 146, w: 84, h: 57, scale: 1, still: true },
             { file: 'santa-reindeer', x: 962, y: 146, w: 198, h: 57, scale: 1, still: true },
-            { file: 'santa-chimney', x: 1328, y: 168, w: 75, h: 94, scale: 1, still: true },
+            // just Santa, his gloves on our chimney's snowy top
+            { file: 'santa-chimney', x: 1325, y: 114, w: 91, h: 60, scale: 1, still: true },
         ];
     }
     return [];
