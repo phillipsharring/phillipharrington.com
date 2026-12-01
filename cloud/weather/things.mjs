@@ -542,13 +542,13 @@ export function flybysFor(conditions, now) {
 // drawn; until then the renderer skips them). More can go here: a package,
 // a snowman.
 // (the carts stand close, so big, with their bottoms off the picture: about
-// the top two-thirds show)
-export const FRONT_CORNER = { x: 1840, y: 800 };
+// the top two-thirds show), leaning a little, comic-book style
+export const FRONT_CORNER = { x: 1790, y: 800 };
 export function frontCornerFor(conditions, local) {
     const out = [];
     if (local.weekday === 5 && local.hour >= 7 && local.hour < 10) {
         const tint = conditions.time === 'night' ? 'night' : 'day';
-        out.push({ file: `cans-${tint}`, x: FRONT_CORNER.x, y: FRONT_CORNER.y, w: 300, h: 230, scale: 1, fit: true });
+        out.push({ file: `cans-${tint}`, x: FRONT_CORNER.x, y: FRONT_CORNER.y, w: 320, h: 248, scale: 1, fit: true, rotate: 6, front: true });
     }
     return out;
 }
