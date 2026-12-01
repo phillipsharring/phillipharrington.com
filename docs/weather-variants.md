@@ -27,6 +27,16 @@ grow them back day to day):
 Snow and Christmas look the same in any season (the snow bases have the bare
 tree), so they sit in `img/weather/` itself, with `default`.
 
+## The rooms
+
+Behind the windows (Chaz's `interiors`): the living room with its lamp on the
+left, the kitchen through the glass doors, the study with the desk and the
+plant on the right. Each room is cut inside its frame and fitted to its
+window's glass (`mask-windows`); the house's frames stay in front. Lit and
+warmer at night. Not on the snow pictures (Chaz drew their windows a little
+elsewhere). The day sky mask leaves the glass out, so rain and fog skies
+don't paint over the rooms.
+
 ## What each word means in a picture
 
 | Condition | Picture |
@@ -192,8 +202,7 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
   `tree-no-leaves-snow`, `yard-snow`.
 - Yard: `yard`, `yard-wet`, `yard-frost`, `front-puddles`,
   `yard-things-sprites` (snowman, rake).
-- House: `interiors` (three rooms, about 3x too big: crop each, fit it to
-  its window, show it through `mask-windows`), `santa-sprite`,
+- House: `santa-sprite`,
   `chimney-smoke-sprites`, `glow-map`.
 - Trees and wind: `tree-spring`, `wisps-2`, `flying-leaves-sprites`.
 - Masks: all six line up with `day-base.png` and are good (`mask-far`'s

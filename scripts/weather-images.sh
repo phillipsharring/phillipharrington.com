@@ -76,6 +76,12 @@ in_sky() {
 
 prepare() {
     fresh "$C/mask-day.png" day-base.png || mask_color day-base.png '#40B6FC' 13% "$C/mask-day.png"
+    # The window glass (from mask-windows), and the day sky without it: the
+    # glass reflects the sky's blue, but the rooms are behind it now, and a
+    # rainy sky shouldn't paint over them. (Multiplying again is harmless.)
+    fresh "$C/glass.png" mask-windows.png || magick mask-windows.png -alpha off -fuzz 30% -fill white \
+        -opaque '#FF00FF' -fuzz 0 -fill black +opaque white -colorspace gray "$C/glass.png"
+    magick "$C/mask-day.png" \( "$C/glass.png" -morphology Dilate Disk:1 -negate \) -compose multiply -composite "$C/mask-day.png"
     fresh "$C/mask-snow-day.png" snow-day.png || mask_color snow-day.png '#4AB5FD' 13% "$C/mask-snow-day.png"
     fresh "$C/mask-night.png" night-base.png ||
         mask_fill night-base.png "$C/mask-night.png" 2150,10 20,10 1086,10 1600,200 500,200 30,380 2160,430 1500,300 700,300 300,330 1900,360 575,307 520,290
@@ -249,6 +255,29 @@ prepare() {
     done
     for k in run sit lie; do cp "$C/dogs-$k.png" "$OUT/things/dogs-$k.png"; done
 
+    # The rooms behind the windows (Chaz's interiors sheet: three framed
+    # windows, about three times too big). Each room is cut inside its frame,
+    # fitted to cover its window's glass (boxes from mask-windows), and kept to
+    # the glass, so the house's own frames and mullions stay in front. At
+    # night the rooms are lit: warmer and brighter.
+    if ! fresh "$C/interiors-night.png" interiors.png mask-windows.png; then
+        room() { # crop box(w h x y)
+            magick interiors.png -crop "$1" +repage -shave 16x16 -resize "${2}x${3}^" -gravity center \
+                -extent "${2}x${3}" +gravity "$C/room.png"
+            magick "$C/rooms.png" "$C/room.png" -geometry "+$4+$5" -compose over -composite PNG32:"$C/rooms.png"
+        }
+        magick -size $S xc:none PNG32:"$C/rooms.png"
+        room 364x260+215+202 101 70 803 285   # living room, the left window
+        room 366x374+894+202 103 94 1027 292  # kitchen, the glass doors
+        room 422x262+1542+203 139 70 1235 285 # study, the right window
+        magick "$C/rooms.png" \( +clone -alpha extract "$C/glass.png" -compose multiply -composite \
+            -evaluate multiply 0.92 \) -alpha off -compose copy_opacity -composite PNG32:"$C/interiors-day.png"
+        magick "$C/interiors-day.png" \( +clone -alpha off -fill 'rgb(255,210,140)' -colorize 100 \) \
+            -compose multiply -composite -modulate 128,112 "$C/interiors-day.png" -compose copy_opacity \
+            -composite PNG32:"$C/interiors-night.png"
+        rm -f "$C/room.png" "$C/rooms.png"
+    fi
+
     # The house's lights (Chaz's glow map: windows, porch lights and their
     # spill on the grass, on black), for the Lambda to turn on at dusk.
     fresh "$OUT/lights.webp" glow-map.png || cwebp -quiet -q 85 glow-map.png -o "$OUT/lights.webp"
@@ -341,6 +370,9 @@ start() {
         *) sky=day ;;
     esac
     THINGS+=("\"sky\":\"$sky\"")
+    # the rooms behind the windows
+    # (not on the snow bases: Chaz drew their windows a little elsewhere)
+    case "$sky" in night) over "$C/interiors-night.png" ;; day) over "$C/interiors-day.png" ;; esac
 }
 target() { if [ -n "$SPLIT" ]; then echo "$O"; else echo "$W"; fi; }
 graded() { [ -z "$SPLIT" ] || GRADE+=("$1"); }
