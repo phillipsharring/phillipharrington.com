@@ -11,6 +11,7 @@
 //   ["modulate", [b, s]]                 the under modulated (HSL, percent)
 //   ["over", part, "under"|"front"]      a full-frame layer over one of the two
 //   ["sprite", part, x, y]               a sprite on the under, top-left at x, y
+//   ["screen", part]                     a layer added as light, on the under
 import sharp from 'sharp';
 
 export const WIDTH = 2172;
@@ -78,6 +79,8 @@ export async function drawBackground(steps, { part, mask }) {
             const [name, where] = args;
             if (where === 'front') over = await lay(over, await part(name));
             else under = await lay(under, await part(name));
+        } else if (op === 'screen') {
+            under = await raw(sharp(under, { raw: RAW }).composite([{ input: await part(args[0]), blend: 'screen' }]));
         } else if (op === 'sprite') {
             const [name, x, y] = args;
             under = await lay(under, await part(name), x, y);

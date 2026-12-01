@@ -27,14 +27,34 @@ grow them back day to day):
 Snow and Christmas look the same in any season (the snow bases have the bare
 tree), so they sit in `img/weather/` itself, with `default`.
 
+## Snow, smoke and Santa
+
+Snow pictures are built in layers over the plain day and night bases (so the
+windows, the rooms and the chimney line up): `far-scene-snow`, `yard-snow`,
+`roof-snow`, `front-bushes-snow`, the front fence cut from its base
+(`mask-front-fence`) and laid back on top, `front-fence-snow`, `front-snow`,
+and `tree-no-leaves-snow`. Night ones are tinted blue-grey (measured off
+Chaz's old snow-night), with the porch light's spill screened back on top.
+Chaz's `snow-day` and `snow-night` bases aren't used any more.
+
+The Lambda adds:
+
+- **Chimney smoke** when it's cold (under 40°F) or snowing: straight up when
+  it's calm, leaning in a breeze, more when windy, flat in a gale, blown
+  downwind (the NWS wind direction; a west wind blows it right).
+  `smokeFor()`.
+- **Santa**, on Christmas Eve: the sleigh and the team fly across the sky,
+  right to left, from 6 pm to midnight; from midnight to 6 am Santa's in the
+  chimney (no smoke), the sleigh and the reindeer parked on the roof.
+  Christmas night he's gone home. `santaFor()`, `christmasPhase()`.
+
 ## The rooms
 
 Behind the windows (Chaz's `interiors`): the living room with its lamp on the
 left, the kitchen through the glass doors, the study with the desk and the
 plant on the right. Each room is cut inside its frame and fitted to its
 window's glass (`mask-windows`); the house's frames stay in front. Lit and
-warmer at night. Not on the snow pictures (Chaz drew their windows a little
-elsewhere). The day sky mask leaves the glass out, so rain and fog skies
+warmer at night. The day sky mask leaves the glass out, so rain and fog skies
 don't paint over the rooms.
 
 ## What each word means in a picture
@@ -197,13 +217,9 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
 
 - Sky: `high-clouds`, `flybys-sprites` (blimp, plane, birds),
   `fireworks-sprites`, `lightning-sprites` (the thinner one).
-- Snow: `far-scene-snow`, `roof-snow`, `front-bushes-snow`,
-  `front-fence-snow`, `front-snow` (thin; stretch it if it looks skimpy),
-  `tree-no-leaves-snow`, `yard-snow`.
 - Yard: `yard`, `yard-wet`, `yard-frost`, `front-puddles`,
   `yard-things-sprites` (snowman, rake).
-- House: `santa-sprite`,
-  `chimney-smoke-sprites`, `glow-map`.
+- House: (all in)
 - Trees and wind: `tree-spring`, `wisps-2`, `flying-leaves-sprites`.
 - Masks: all six line up with `day-base.png` and are good (`mask-far`'s
   retry got the side fences; `mask-house`'s chimney filled in by hand).
@@ -218,7 +234,6 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
   the Dipper and Cassiopeia wheeling around it. Planets ride the ecliptic, in
   the south, so they'll rarely be in frame. The moon stays where it is: it's
   a storybook.
-- **Santa on the roof:** Christmas Eve. SANTA! I KNOW HIM! (Yes, I know.)
 - **Spring:** a `spring/` folder (`tree-spring`) and a date in `seasonOf()`.
 - **Lightning, chimney smoke (cold), wisps (windy), flying leaves (fall
   wind), fireworks (July 4th, New Year's), fly-bys.**

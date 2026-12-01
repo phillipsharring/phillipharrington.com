@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layout, sunPosition, shadowVector, fenceTop, CHAIR_ZONES, rng, lightFor, lampsFor, venusFor, venusPosition } from './things.mjs';
+import { layout, sunPosition, shadowVector, fenceTop, CHAIR_ZONES, rng, lightFor, lampsFor, venusFor, venusPosition, smokeFor, santaFor } from './things.mjs';
 import { shadowMask } from './shadow.mjs';
 
 test('sunPosition: about right for Smithfield', () => {
@@ -102,4 +102,25 @@ test('venus: the morning star in December 2026, the evening star in June', () =>
     assert.equal(venusFor('night', 'clear', sunPosition(jun), venusPosition(jun)).x, 560);
     assert.equal(venusFor('night', 'cloudy', sunPosition(jun), venusPosition(jun)), null);
     assert.equal(venusFor('day', 'clear', { alt: 20 }, v), null);
+});
+
+test('smokeFor: cold or snow; leans downwind; flat in a gale', () => {
+    const c = { temp: 'cold', sky: 'clear', wind: 'calm', windMph: 2, windDir: 270, time: 'day' };
+    assert.equal(smokeFor({ ...c, temp: 'mild' }), null);
+    assert.equal(smokeFor(c).file, 'smoke-0-day');
+    const west = smokeFor({ ...c, windMph: 12, windDir: 270 });
+    const east = smokeFor({ ...c, windMph: 12, windDir: 90 });
+    assert.equal(west.flop, false);
+    assert.equal(east.flop, true);
+    assert.ok(east.x < west.x);
+    assert.equal(smokeFor({ ...c, wind: 'gale', windMph: 35, time: 'night' }).file, 'smoke-3-night');
+    assert.equal(smokeFor({ ...c, temp: 'mild', sky: 'snow' }).file, 'smoke-0-day');
+});
+
+test('santaFor: flying across the sky Christmas Eve, parked after midnight', () => {
+    const [start] = santaFor('flying', 0);
+    const [late] = santaFor('flying', 1);
+    assert.ok(start.x > late.x && start.y < 130);
+    assert.deepEqual(santaFor('parked').map((t) => t.file), ['santa-sleigh', 'santa-reindeer', 'santa-chimney']);
+    assert.deepEqual(santaFor(undefined), []);
 });

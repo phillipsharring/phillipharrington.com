@@ -34,7 +34,7 @@
 // so a picture stays up for a whole hour instead of flipping every run. The
 // dogs stay in when it's cold: .dogs alternates are skipped under 40°F.
 
-import { lampsFor, layout, lightFor, seedOf, shadowVector, sunPosition, venusFor, venusPosition } from './things.mjs';
+import { lampsFor, layout, lightFor, santaFor, seedOf, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
 
 export const SKIES = ['clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'];
 export const COLD_BELOW_F = 40;
@@ -115,6 +115,7 @@ export function conditionsFrom(obs, now) {
         (code || '').startsWith('wind_') || (windMph ?? 0) >= WINDY_MPH || (gustMph ?? 0) >= GUSTY_MPH;
 
     const gale = (windMph ?? 0) >= GALE_MPH || (gustMph ?? 0) >= GALE_GUST_MPH;
+    const windDir = value(obs.windDirection);
 
     return {
         time,
@@ -124,6 +125,7 @@ export function conditionsFrom(obs, now) {
         tempF,
         windMph,
         gustMph,
+        windDir,
         text: obs.textDescription || '',
     };
 }
@@ -159,6 +161,19 @@ function smithfield(now) {
             timeZone: 'America/New_York', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23',
         }).formatToParts(now).map((p) => [p.type, Number(p.value)]),
     );
+}
+
+// Santa: flying across the sky Christmas Eve from 6 pm to midnight (progress
+// 0 to 1), on the roof from midnight to 6 am, gone home after.
+export function christmasPhase(now) {
+    const { month, day, hour } = smithfield(now);
+    if (month !== 12) return null;
+    if (day === 24 && hour >= 18) {
+        const minute = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', minute: 'numeric' }).format(now));
+        return { phase: 'flying', progress: Math.round((((hour - 18) * 60 + minute) / 360) * 36) / 36 };
+    }
+    if (day === 25 && hour < 6) return { phase: 'parked' };
+    return null;
 }
 
 // Christmas Eve from 6 pm, through the night, and Christmas night from 6 pm.
@@ -283,7 +298,11 @@ export async function run(deps) {
         variant,
         etag,
         moon: christmas ? null : moonCell(conditions, now),
-        things: layout(entry, { now, galeSince }),
+        things: [
+            ...layout(entry, { now, galeSince }),
+            ...(christmas ? santaFor(christmasPhase(now)?.phase, christmasPhase(now)?.progress) : []),
+            ...(christmas && christmasPhase(now)?.phase === 'parked' ? [] : [smokeFor(conditions)].filter(Boolean)),
+        ],
         grade: entry.grade || [],
         steps: entry.steps || null,
         shadow: day && conditions.sky === 'clear' ? shadowVector(sun) : null,

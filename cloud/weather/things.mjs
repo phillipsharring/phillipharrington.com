@@ -268,3 +268,53 @@ export function venusFor(time, sky, sun, venus) {
     const y = Math.round((330 - Math.min(venus.alt, 40) * 4) / 5) * 5;
     return { x: venus.east ? 560 : 1985, y };
 }
+
+// ---------------------------------------------------------------- smoke and Santa
+
+// The chimney's top: smoke comes out at its middle.
+export const CHIMNEY = { x: 1366, y: 99 };
+// Each plume's size and where its base is (px from its left edge): straight
+// up, leaning (a breeze), more (windy), flat (a gale).
+const SMOKE = [
+    { w: 62, h: 141, base: 30 },
+    { w: 92, h: 126, base: 7 },
+    { w: 120, h: 102, base: 4 },
+    { w: 158, h: 52, base: 4 },
+];
+
+// Smoke from the chimney when it's cold or snowing. The wind leans it:
+// straight up under 5 mph, then more with the wind, flat in a gale; it blows
+// downwind (the wind's direction is where it comes from; the picture looks
+// north, so a west wind blows it right, an east wind left).
+export function smokeFor(conditions) {
+    const { temp, sky, wind, windMph, windDir, time } = conditions;
+    if (temp !== 'cold' && sky !== 'snow') return null;
+    const lean = wind === 'gale' ? 3 : wind === 'windy' ? 2 : (windMph ?? 0) >= 5 ? 1 : 0;
+    const s = SMOKE[lean];
+    const flop = lean > 0 && windDir !== null && windDir !== undefined && windDir > 0 && windDir < 180;
+    const x = flop ? CHIMNEY.x - (s.w - s.base) : CHIMNEY.x - s.base;
+    return {
+        file: `smoke-${lean}-${time === 'night' ? 'night' : 'day'}`,
+        x, y: CHIMNEY.y + 4, w: s.w, h: s.h, scale: 1, flop, still: true,
+    };
+}
+
+// Christmas: on Christmas Eve evening the sleigh flies across the sky, right
+// to left, from 6 pm to midnight; from midnight to 6 am Santa's in the
+// chimney with the sleigh and the reindeer parked on the roof. phase:
+// 'flying' (with progress, 0 to 1) or 'parked'.
+export function santaFor(phase, progress = 0) {
+    if (phase === 'flying') {
+        const x = Math.round(2172 - progress * (2172 + 220));
+        const y = Math.round(78 + 18 * Math.sin(progress * Math.PI * 3));
+        return [{ file: 'santa-flying', x, y, w: 220, h: 42, scale: 1, still: true }];
+    }
+    if (phase === 'parked') {
+        return [
+            { file: 'santa-sleigh', x: 875, y: 146, w: 84, h: 57, scale: 1, still: true },
+            { file: 'santa-reindeer', x: 962, y: 146, w: 198, h: 57, scale: 1, still: true },
+            { file: 'santa-chimney', x: 1328, y: 168, w: 75, h: 94, scale: 1, still: true },
+        ];
+    }
+    return [];
+}

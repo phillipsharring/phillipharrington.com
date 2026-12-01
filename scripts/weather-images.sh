@@ -63,6 +63,15 @@ nightify() { # in out
     rm -rf "$t"
 }
 
+# A crop can catch a stray speck of the next sprite on the sheet: drop any
+# bit smaller than 40 px that isn't part of the thing.
+despeck() { # file
+    magick "$1" \( +clone -alpha extract -threshold 5% -define connected-components:area-threshold=40 \
+        -define connected-components:mean-color=true -connected-components 8 \) \
+        \( -clone 0 -alpha extract \) -delete 0 -compose multiply -composite "$1.mask.png"
+    magick "$1" "$1.mask.png" -alpha off -compose copy_opacity -composite "$1"; rm -f "$1.mask.png"
+}
+
 # a layer's alpha times a factor
 fade() { magick "$1" -channel A -evaluate multiply "$2" +channel "$3"; }
 
@@ -88,7 +97,7 @@ prepare() {
     fresh "$C/mask-snow-night.png" snow-night.png ||
         mask_fill snow-night.png "$C/mask-snow-night.png" 2150,10 20,10 1086,10 300,250 1900,300 1500,280 1600,150 500,150
 
-    for t in tree tree-day-wind tree-no-leaves tree-fall tree-fall-wind; do
+    for t in tree tree-day-wind tree-no-leaves tree-no-leaves-snow tree-fall tree-fall-wind; do
         fresh "$C/$t-night.png" "$t.png" || nightify "$t.png" "$C/$t-night.png"
     done
 
@@ -175,14 +184,6 @@ prepare() {
         fade "$C/fog-night.png" 0.80 "$C/fog-night-a.png"; fade "$C/fog-night.png" 0.30 "$C/fog-night-b.png"
     fi
 
-    # A crop can catch a stray speck of the next sprite on the sheet: drop
-    # any bit smaller than 40 px that isn't part of the thing.
-    despeck() { # file
-        magick "$1" \( +clone -alpha extract -threshold 5% -define connected-components:area-threshold=40 \
-            -define connected-components:mean-color=true -connected-components 8 \) \
-            \( -clone 0 -alpha extract \) -delete 0 -compose multiply -composite "$1.mask.png"
-        magick "$1" "$1.mask.png" -alpha off -compose copy_opacity -composite "$1"; rm -f "$1.mask.png"
-    }
     # dogs and cushioned chairs, cut from the sprite sheets (the dogs about
     # 10% up from where they started)
     if ! fresh "$C/dogs-run.png" dog-sprites.png seat-cushion-sprites.png "$ROOT/scripts/weather-images.sh"; then
@@ -255,6 +256,28 @@ prepare() {
     done
     for k in run sit lie; do cp "$C/dogs-$k.png" "$OUT/things/dogs-$k.png"; done
 
+    # Chimney smoke: straight up (calm), leaning (a breeze), more (windy), flat
+    # (a gale), a quarter size; night ones in the dark. And Christmas: Santa in
+    # the chimney, the sleigh and the reindeer parked, and the whole team
+    # flying, sized for the roof.
+    if ! fresh "$OUT/things/smoke-3-night.png" chimney-smoke-sprites.png "$ROOT/scripts/weather-images.sh"; then
+        local i=0 box
+        for box in 246x562+163+68 366x503+563+107 481x409+999+201 633x208+1421+390; do
+            magick chimney-smoke-sprites.png -crop "$box" +repage -resize 25% "$C/smoke-$i.png"; despeck "$C/smoke-$i.png"
+            cp "$C/smoke-$i.png" "$OUT/things/smoke-$i-day.png"
+            magick "$C/smoke-$i.png" \( +clone -alpha off -fill 'srgb(40%,44%,56%)' -colorize 100 \) -compose multiply \
+                -composite "$C/smoke-$i.png" -compose copy_opacity -composite "$OUT/things/smoke-$i-night.png"
+            i=$((i + 1))
+        done
+    fi
+    if ! fresh "$OUT/things/santa-flying.png" santa-sprite.png "$ROOT/scripts/weather-images.sh"; then
+        magick santa-sprite.png -crop 207x260+446+90 +repage -resize 36% "$OUT/things/santa-chimney.png"
+        magick santa-sprite.png -crop 380x260+718+93 +repage -resize 22% "$OUT/things/santa-sleigh.png"
+        magick santa-sprite.png -crop 898x257+1196+92 +repage -resize 22% "$OUT/things/santa-reindeer.png"
+        magick santa-sprite.png -crop 918x173+577+455 +repage -resize 24% "$OUT/things/santa-flying.png"
+        for k in chimney sleigh reindeer flying; do despeck "$OUT/things/santa-$k.png"; done
+    fi
+
     # The rooms behind the windows (Chaz's interiors sheet: three framed
     # windows, about three times too big). Each room is cut inside its frame,
     # fitted to cover its window's glass (boxes from mask-windows), and kept to
@@ -276,6 +299,27 @@ prepare() {
             -compose multiply -composite -modulate 128,112 "$C/interiors-day.png" -compose copy_opacity \
             -composite PNG32:"$C/interiors-night.png"
         rm -f "$C/room.png" "$C/rooms.png"
+    fi
+
+    # Snow, in layers over the plain bases (so the windows, the rooms and the
+    # chimney stay where they are): the far scene, the yard, the roof, the
+    # bushes by the house, the front fence cut from its base and laid back on
+    # top, snow on its rails, the bank in front. Night ones are the day ones
+    # tinted blue-grey, measured off Chaz's snow-night; the porch light's
+    # spill comes back on top of the snow (glow-night).
+    if ! fresh "$C/front-snow-night.png" far-scene-snow.png yard-snow.png roof-snow.png front-bushes-snow.png \
+        front-fence-snow.png front-snow.png mask-front-fence.png glow-map.png; then
+        magick mask-front-fence.png -alpha off -fuzz 30% -fill white -opaque '#FF00FF' -fuzz 0 -fill black +opaque white \
+            -colorspace gray "$C/fence-front-mask.png"
+        magick day-base.png -alpha off "$C/fence-front-mask.png" -compose copy_opacity -composite PNG32:"$C/fence-front-day.png"
+        magick night-base.png -alpha off "$C/fence-front-mask.png" -compose copy_opacity -composite PNG32:"$C/fence-front-night.png"
+        local k
+        for k in far-scene-snow yard-snow roof-snow front-bushes-snow front-fence-snow front-snow; do
+            cp "$k.png" "$C/$k-day.png"
+            magick "$k.png" \( +clone -alpha off -fill 'srgb(56%,62%,74%)' -colorize 100 \) -compose multiply -composite \
+                "$k.png" -compose copy_opacity -composite PNG32:"$C/$k-night.png"
+        done
+        magick glow-map.png -evaluate multiply 0.7 "$C/glow-night.png"
     fi
 
     # The house's lights (Chaz's glow map: windows, porch lights and their
@@ -348,6 +392,7 @@ moon_strip() {
 #   ["modulate", [b, s]]                 the under modulated (HSL, percent)
 #   ["over", part, "under"|"front"]      a full-frame layer over one of the two
 #   ["sprite", part, x, y]               a sprite on the under, top-left at x, y
+#   ["screen", part]                     a layer added as light, on the under
 STEPS=()
 step() { STEPS+=("$1"); }
 part() { # file: export it as a part (once), echo its name
@@ -415,13 +460,13 @@ dogs_lie() { thing '"dogs":"lie"'; }
 # The tree comes from the season: summer leafy, fall orange, and winter (and
 # the shared snow and christmas pictures) bare. A bare tree doesn't blow.
 # SEASON and NIGHT are set by build().
-SEASON=""; NIGHT=""
+SEASON=""; NIGHT=""; SNOWY=""
 tree() { # calm|wind
     local f how=$1
     case "$SEASON" in
         summer) if [ "$how" = wind ]; then f=tree-day-wind; else f=tree; fi ;;
         fall) if [ "$how" = wind ]; then f=tree-fall-wind; else f=tree-fall; fi ;;
-        *) f=tree-no-leaves; how=calm ;;
+        *) f=tree-no-leaves; how=calm; [ -z "$SNOWY" ] || f=tree-no-leaves-snow ;;
     esac
     if [ -n "$NIGHT" ]; then f="$C/$f-night.png"; else f="$f.png"; fi
     if [ "$how" = wind ]; then wind_tree "$f"; else calm_tree "$f"; fi
@@ -439,6 +484,17 @@ raked() {
     THINGS+=('"pile":true') # so the Lambda keeps the chairs off it
 }
 
+# snow on everything: day or night
+snow_layers() {
+    local n=$1
+    over "$C/far-scene-snow-$n.png"; over "$C/yard-snow-$n.png"; over "$C/roof-snow-$n.png"
+    over "$C/front-bushes-snow-$n.png"; over "$C/fence-front-$n.png"; over "$C/front-fence-snow-$n.png"
+    over "$C/front-snow-$n.png"
+    [ "$n" = day ] || screen "$C/glow-night.png"
+}
+# a layer added as light (black adds nothing), on the under
+screen() { magick "$W" "$1" -compose screen -composite "$W"; step "[\"screen\",\"$(part "$1")\"]"; }
+
 # skies
 day_rain_sky() { sky '#7b8690' '#aab2b8' "$C/mask-day.png" 92,72; }
 night_rain_sky() { sky '#0e141e' '#212a38' "$C/mask-night.png" 95,85; }
@@ -453,6 +509,7 @@ build() { # [season/]name
     local v=$1
     if [[ $v == */* ]]; then SEASON=${v%%/*}; v=${v#*/}; else SEASON=""; fi
     NIGHT=""; if [[ $v == night-* || $v == christmas ]]; then NIGHT=1; fi
+    SNOWY=""; if [[ $v == *snow* || $v == christmas ]]; then SNOWY=1; fi
     case "$v" in
         day-clear) start day-base.png; leaves; cushions ""; tree calm ;;
         day-clear.dogs) start day-base.png; leaves; cushions ""; dogs_run; tree calm ;;
@@ -488,11 +545,13 @@ build() { # [season/]name
         day-fog) start day-base.png; leaves; cushions ""; day_fog_sky; tree calm; over "$C/fog-day-b.png" ;;
         night-fog) start night-base.png; leaves; cushions -night; night_fog_sky; tree calm; over "$C/fog-night-b.png" ;;
 
-        day-snow) start snow-day.png; cushions ""; sky '#c4cad0' '#dde1e4' "$C/mask-snow-day.png" 98,85; tree calm; over snow.png ;;
-        night-snow) start snow-night.png; cushions -snownight; sky '#121822' '#222a36' "$C/mask-snow-night.png" 100,90; tree calm
+        day-snow) start day-base.png; sky '#c4cad0' '#dde1e4' "$C/mask-day.png" 100,100; snow_layers day
+            cushions ""; modulate 98,85; tree calm; over snow.png ;;
+        night-snow) start night-base.png; sky '#121822' '#222a36' "$C/mask-night.png" 100,100; snow_layers night
+            cushions -snownight; modulate 100,90; tree calm; fade snow.png 0.9 "$C/snow-night.png"; over "$C/snow-night.png" ;;
+        christmas) start night-base.png; sky '#121822' '#222a36' "$C/mask-night.png" 100,100; snow_layers night
+            cushions -snownight; modulate 100,90; over "$C/lights.png"; tree calm
             fade snow.png 0.9 "$C/snow-night.png"; over "$C/snow-night.png" ;;
-        christmas) start snow-night.png; cushions -snownight; sky '#121822' '#222a36' "$C/mask-snow-night.png" 100,90
-            over "$C/lights.png"; tree calm; fade snow.png 0.9 "$C/snow-night.png"; over "$C/snow-night.png" ;;
 
         *) echo "unknown variant: $1" >&2; return 1 ;;
     esac

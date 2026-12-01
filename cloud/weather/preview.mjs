@@ -9,8 +9,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { lampsFor, layout, lightFor, shadowVector, sunPosition, venusFor, venusPosition } from './things.mjs';
-import { MOON, moonPhase } from './app.mjs';
+import { lampsFor, layout, lightFor, santaFor, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
+import { MOON, moonPhase, christmasPhase } from './app.mjs';
 import { render } from './render.mjs';
 import { drawBackground } from './scene.mjs';
 
@@ -29,7 +29,19 @@ const clear = /-clear(\b|-|\.|$)/.test(name);
 const sky = clear ? 'clear' : /-cloudy/.test(name) ? 'cloudy' : 'other';
 const sun = sunPosition(now);
 const light = variant === 'christmas' ? null : lightFor(day ? 'day' : 'night', sky, sun);
-const things = layout(entry, { now, galeSince });
+// smoke when it's snowing, or COLD=1; WIND=mph and WIND_DIR=degrees lean it
+const wind = Number(process.env.WIND || 0);
+const smoke = smokeFor({
+    temp: process.env.COLD ? 'cold' : 'mild', sky: /snow|christmas/.test(name) ? 'snow' : sky,
+    wind: wind >= 30 ? 'gale' : wind >= 20 ? 'windy' : 'calm', windMph: wind,
+    windDir: process.env.WIND_DIR ? Number(process.env.WIND_DIR) : null, time: day ? 'day' : 'night',
+});
+const xmas = variant === 'christmas' ? christmasPhase(now) : null;
+const things = [
+    ...layout(entry, { now, galeSince }),
+    ...(xmas ? santaFor(xmas.phase, xmas.progress) : []),
+    ...(smoke && xmas?.phase !== 'parked' ? [smoke] : []),
+];
 const cell = !day && clear ? moonPhase(now) : null;
 
 // the background from the scene's steps (PREBUILT=1: the build's layers instead)

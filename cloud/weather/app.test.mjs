@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseIcon, skyFromText, conditionsFrom, candidates, pickVariant, hourSeed, isChristmasNight, seasonOf, altText, run, moonPhase, moonCell, galeSinceOf } from './app.mjs';
+import { parseIcon, skyFromText, conditionsFrom, candidates, pickVariant, hourSeed, isChristmasNight, seasonOf, altText, run, moonPhase, moonCell, galeSinceOf, christmasPhase } from './app.mjs';
 
 const noonUTC = new Date('2026-07-01T17:00:00Z'); // 1 pm in Smithfield
 const obs = (over = {}) => ({
@@ -393,4 +393,13 @@ test('galeSinceOf: a gale keeps the time it started', () => {
     assert.equal(galeSinceOf({ wind: 'gale' }, null, now), now.toISOString());
     const prev = { conditions: { wind: 'gale' }, galeSince: '2026-03-01T09:00:00.000Z' };
     assert.equal(galeSinceOf({ wind: 'gale' }, prev, now), '2026-03-01T09:00:00.000Z');
+});
+
+test('christmasPhase: flying Christmas Eve evening, parked till 6 am', () => {
+    assert.equal(christmasPhase(new Date('2026-12-24T22:00:00Z')), null); // 5 pm
+    const eve = christmasPhase(new Date('2026-12-25T02:00:00Z')); // 9 pm
+    assert.equal(eve.phase, 'flying');
+    assert.ok(eve.progress > 0.4 && eve.progress < 0.6);
+    assert.equal(christmasPhase(new Date('2026-12-25T07:00:00Z')).phase, 'parked'); // 2 am
+    assert.equal(christmasPhase(new Date('2026-12-25T12:00:00Z')), null); // 7 am
 });

@@ -40,6 +40,7 @@ export async function render({
     const saturation = grade.reduce((m, [, s]) => (m * s) / 100, 1);
     for (const t of things) {
         let img = sharp(await sprite(t.file)).resize(t.w, t.h);
+        if (t.flop) img = img.flop();
         if (t.rotate) img = sharp(await img.png().toBuffer()).rotate(t.rotate, { background: { r: 0, g: 0, b: 0, alpha: 0 } });
         if (brightness !== 1 || saturation !== 1) img = img.modulate({ brightness, saturation });
         const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -48,7 +49,7 @@ export async function render({
         const top = Math.round(t.y - info.height + (info.height - t.h) / 2);
         if (t.airborne && daylight) {
             layers.push(await blob(info.width, left, t.y));
-        } else if (shadow && !t.airborne) {
+        } else if (shadow && !t.airborne && !t.still) {
             const alpha = new Uint8Array(info.width * info.height);
             for (let i = 0; i < alpha.length; i++) alpha[i] = data[i * 4 + 3];
             const s = shadowMask(alpha, info.width, info.height, shadow.dx, shadow.dy);
