@@ -18,13 +18,12 @@
             ]
         },
         {
-            "Sid": "WriteTheCurrentImageStateAndMoons",
+            "Sid": "WriteTheCurrentImageAndState",
             "Effect": "Allow",
             "Action": "s3:PutObject",
             "Resource": [
                 "arn:aws:s3:::phillipharrington.com/img/weather.webp",
-                "arn:aws:s3:::phillipharrington.com/img/weather.json",
-                "arn:aws:s3:::phillipharrington.com/img/weather/moon/*"
+                "arn:aws:s3:::phillipharrington.com/img/weather.json"
             ]
         }
     ]

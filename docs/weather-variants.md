@@ -253,8 +253,7 @@ quarter, 4 full, 6 last quarter, 8 harvest. Review: `art/weather/review-moon.png
 Change the tilt with `MOON_TILT` in the script.
 
 The Lambda lays the moon in when it draws the picture. No moon on cloudy,
-rain, storm, snow or fog nights, or on Christmas. (`img/weather/moon/` holds
-moon pictures from before the Lambda drew the whole picture; unused now.)
+rain, storm, snow or fog nights, or on Christmas. 
 
 ## Covered by fallback (no file needed)
 
@@ -296,7 +295,5 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
   bleach more.
 - The moon phase uses an average month (up to about 15 hours late between
   drawings); the true lit fraction is about ten lines.
-- `moon_strip` rebuilds whenever the build script changes, which changes its
-  bytes; make it depend on the moon art only.
-- Old pictures: `img/weather/moon/` (unused since the Lambda draws the moon;
-  kept for now, along with the deploy rule and the IAM permission for it).
+
+

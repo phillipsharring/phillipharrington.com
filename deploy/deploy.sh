@@ -305,7 +305,7 @@ while IFS=$'\t' read -r key _etag; do
     [ -n "$key" ] || continue
     # The weather Lambda writes these between deploys; they're never in dist/.
     case "$key" in
-        img/weather.webp | img/weather.json | img/weather/moon/*)
+        img/weather.webp | img/weather.json)
             echo "  kept: $key (written by the weather Lambda)"
             continue
             ;;

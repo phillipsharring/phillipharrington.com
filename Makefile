@@ -80,7 +80,7 @@ deploy-weather: weather-test ## Ship the weather Lambda (needs a live ops MFA se
 	@set -e; zip=$$(mktemp -d)/weather.zip; deploy/weather-zip.sh "$$zip"; \
 	  AWS_PROFILE=ops aws iam put-role-policy --role-name phillipharrington-weather-lambda --policy-name weather \
 	    --policy-document file://deploy/iam/weather-lambda-policy.json \
-	    || echo "  couldn't update the role policy from this session (the moon needs PutObject on img/weather/moon/*)"; \
+	    || echo "  couldn't update the role policy from this session (it needs PutObject on img/weather.webp and img/weather.json)"; \
 	  AWS_PROFILE=ops aws lambda update-function-code --function-name phillipharrington-weather \
 	    --zip-file "fileb://$$zip" --query LastUpdateStatus --output text; \
 	  AWS_PROFILE=ops aws lambda wait function-updated-v2 --function-name phillipharrington-weather; \
