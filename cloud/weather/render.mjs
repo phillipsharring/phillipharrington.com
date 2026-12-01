@@ -55,7 +55,7 @@ export async function render({
         const top = Math.round(t.y - info.height + (info.height - t.h) / 2);
         if (t.flash && skyMask) into.push(await flash(skyMask));
         if (t.sky && skyMask) {
-            into.push(await toSky(data, info, left, top, skyMask));
+            into.push({ ...(await toSky(data, info, left, top, skyMask)), ...(t.blend ? { blend: t.blend } : {}) });
             continue;
         }
         if (t.airborne && daylight) {

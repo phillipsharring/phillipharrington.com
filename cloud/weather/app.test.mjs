@@ -403,3 +403,12 @@ test('christmasPhase: flying Christmas Eve evening, parked till 6 am', () => {
     assert.equal(christmasPhase(new Date('2026-12-25T07:00:00Z')).phase, 'parked'); // 2 am
     assert.equal(christmasPhase(new Date('2026-12-25T12:00:00Z')), null); // 7 am
 });
+
+test('fireworksNight: the Fourth from 9 pm, New Year\'s Eve 11 pm to 1 am', async () => {
+    const { fireworksNight } = await import('./app.mjs');
+    assert.equal(fireworksNight(new Date('2026-07-05T01:30:00Z')), 'july4'); // 9:30 pm EDT
+    assert.equal(fireworksNight(new Date('2026-07-05T00:30:00Z')), null); // 8:30 pm
+    assert.equal(fireworksNight(new Date('2027-01-01T04:30:00Z')), 'newyear'); // 11:30 pm EST
+    assert.equal(fireworksNight(new Date('2027-01-01T05:30:00Z')), 'newyear'); // 12:30 am
+    assert.equal(fireworksNight(new Date('2027-01-01T06:30:00Z')), null);
+});

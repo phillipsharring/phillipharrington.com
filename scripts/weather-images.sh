@@ -293,6 +293,14 @@ prepare() {
             done
         done
     fi
+    # Fireworks: six bursts, at full size (the Lambda scales them).
+    if ! fresh "$OUT/things/firework-5.png" fireworks-sprites.png "$ROOT/scripts/weather-images.sh"; then
+        local i=0 box
+        for box in 335x318+22+197 335x335+380+189 326x323+735+198 350x327+1084+190 337x326+1453+192 334x324+1813+194; do
+            magick fireworks-sprites.png -crop "$box" +repage -resize 60% "$OUT/things/firework-$i.png"
+            i=$((i + 1))
+        done
+    fi
     if ! fresh "$OUT/things/santa-flying.png" santa-sprite.png "$ROOT/scripts/weather-images.sh"; then
         magick santa-sprite.png -crop 207x260+446+90 +repage -resize 36% "$OUT/things/santa-chimney.png"
         magick santa-sprite.png -crop 380x260+718+93 +repage -resize 22% "$OUT/things/santa-sleigh.png"

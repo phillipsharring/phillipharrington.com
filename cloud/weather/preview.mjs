@@ -9,8 +9,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { extraSteps, flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
-import { MOON, moonPhase, christmasPhase } from './app.mjs';
+import { extraSteps, fireworksFor, flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
+import { MOON, moonPhase, christmasPhase, fireworksNight } from './app.mjs';
 import { render } from './render.mjs';
 import { starsFor } from './stars.mjs';
 import { drawBackground } from './scene.mjs';
@@ -47,6 +47,7 @@ const conditions = {
 const things = [
     ...layout(entry, { now, galeSince }),
     ...[lightningFor(conditions, now)].filter(Boolean),
+    ...fireworksFor(conditions, fireworksNight(now), now),
     ...flyingLeavesFor(conditions, season, now),
     ...(smoke && xmas?.phase !== 'parked' ? [smoke] : []),
     ...(xmas ? santaFor(xmas.phase, xmas.progress) : []),

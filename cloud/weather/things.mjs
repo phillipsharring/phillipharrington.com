@@ -428,3 +428,33 @@ export function isFrost(conditions, hour, wet) {
     if (wet || (conditions.sky !== 'clear' && conditions.sky !== 'cloudy')) return false;
     return conditions.tempF !== null && conditions.tempF !== undefined && conditions.tempF <= FROST_AT_F && hour < 10;
 }
+
+// ---------------------------------------------------------------- fireworks
+
+// Fireworks on the Fourth of July (9 pm to midnight) and New Year's Eve
+// (11 pm to 1 am), on clear or cloudy nights: three to five bursts, new ones
+// every run, over the trees and the house, some near, some far. In the sky,
+// behind the clouds, added as light. when: from fireworksNight().
+export function fireworksFor(conditions, when, now) {
+    if (!when || conditions.time !== 'night') return [];
+    if (conditions.sky !== 'clear' && conditions.sky !== 'cloudy') return [];
+    const r = rng(seedOf(`fireworks ${tenMinuteKey(now)}`));
+    const n = 3 + Math.floor(r() * 3);
+    const out = [];
+    for (let k = 0; k < n; k++) {
+        const size = Math.round(between(r, [100, 210]));
+        let cx;
+        let cy;
+        // high in the open sky, and off the moon (upper right)
+        do {
+            cx = between(r, [480, 2090]);
+            cy = between(r, [35, 185]);
+        } while (cx > 1700 && cx < 2050 && cy < 230 && r() < 0.95);
+        out.push({
+            file: `firework-${Math.floor(r() * 6)}`,
+            x: Math.round(cx - size / 2), y: Math.round(cy + size / 2), w: size, h: size,
+            scale: 1, still: true, sky: true, fit: true, blend: 'screen',
+        });
+    }
+    return out;
+}

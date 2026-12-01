@@ -35,7 +35,7 @@
 // dogs stay in when it's cold: .dogs alternates are skipped under 40°F.
 
 import { starsFor } from './stars.mjs';
-import { extraSteps, isFrost, isWet, flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, seedOf, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
+import { extraSteps, fireworksFor, isFrost, isWet, flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, seedOf, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
 
 export const SKIES = ['clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'];
 export const COLD_BELOW_F = 40;
@@ -181,6 +181,15 @@ export function christmasPhase(now) {
     return null;
 }
 
+// Fireworks nights: the Fourth of July from 9 pm, and New Year's Eve from 11
+// pm to 1 am. 'july4' or 'newyear', or null.
+export function fireworksNight(now) {
+    const { month, day, hour } = smithfield(now);
+    if (month === 7 && day === 4 && hour >= 21) return 'july4';
+    if ((month === 12 && day === 31 && hour >= 23) || (month === 1 && day === 1 && hour < 1)) return 'newyear';
+    return null;
+}
+
 // Christmas Eve from 6 pm, through the night, and Christmas night from 6 pm.
 export function isChristmasNight(now) {
     const { month, day, hour } = smithfield(now);
@@ -308,6 +317,7 @@ export async function run(deps) {
         things: [
             ...layout(entry, { now, galeSince }),
             ...[lightningFor(conditions, now)].filter(Boolean),
+            ...fireworksFor(conditions, fireworksNight(now), now),
             ...flyingLeavesFor(conditions, seasonOf(now), now),
             // the smoke, then Santa in front of it
             ...(christmas && christmasPhase(now)?.phase === 'parked' ? [] : [smokeFor(conditions)].filter(Boolean)),
