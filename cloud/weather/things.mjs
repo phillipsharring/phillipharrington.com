@@ -399,11 +399,15 @@ export function isWet(conditions, lastRain, now) {
 // (and its plain night sky, and the rooms): high clouds (partly cloudy), and
 // when it's wet, the wet yard, the front fence back on top of it, the puddles,
 // and at night the porch light's spill. Parts from scripts/weather-images.sh.
-export function extraSteps(steps, { wet = false, highClouds = false, night = false }) {
-    if (!steps || (!wet && !highClouds)) return steps;
+export function extraSteps(steps, { wet = false, highClouds = false, frost = false, night = false }) {
+    if (!steps || (!wet && !highClouds && !frost)) return steps;
     const n = night ? 'night' : 'day';
     const extra = [];
     if (highClouds) extra.push(['over', `c-high-clouds-${n}`, 'under']);
+    if (frost && !wet) {
+        extra.push(['over', `c-yard-frost-${n}`, 'under'], ['over', `c-fence-front-${n}`, 'under']);
+        if (night) extra.push(['screen', 'c-glow-night']);
+    }
     if (wet) {
         extra.push(['over', `c-yard-wet-${n}`, 'under'], ['over', `c-fence-front-${n}`, 'under']);
         extra.push(['over', `c-front-puddles-${n}`, 'under']);
@@ -415,4 +419,12 @@ export function extraSteps(steps, { wet = false, highClouds = false, night = fal
         (steps[i][0] === 'base' || steps[i][0] === 'sky' || (steps[i][0] === 'over' && steps[i][1].startsWith('c-interiors')))
     ) i++;
     return [...steps.slice(0, i), ...extra, ...steps.slice(i)];
+}
+
+// Frost on the grass: 34°F or colder, from midnight to 10 am, on a clear or
+// cloudy morning (not wet, not snowing). hour: Smithfield's.
+export const FROST_AT_F = 34;
+export function isFrost(conditions, hour, wet) {
+    if (wet || (conditions.sky !== 'clear' && conditions.sky !== 'cloudy')) return false;
+    return conditions.tempF !== null && conditions.tempF !== undefined && conditions.tempF <= FROST_AT_F && hour < 10;
 }

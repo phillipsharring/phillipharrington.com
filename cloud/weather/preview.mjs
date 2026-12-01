@@ -60,6 +60,7 @@ const bg =
               // wet when it's raining, or WET=1 (just rained); SOME_CLOUDS=1: partly cloudy
               wet: /rain|storm/.test(name) || Boolean(process.env.WET),
               highClouds: clear && Boolean(process.env.SOME_CLOUDS),
+              frost: Boolean(process.env.FROST), // FROST=1: a frosty morning
               night: !day,
           }), {
               part: (n) => readFile(`${dir}/parts/${n}.webp`),

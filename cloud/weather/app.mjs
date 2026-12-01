@@ -35,7 +35,7 @@
 // dogs stay in when it's cold: .dogs alternates are skipped under 40°F.
 
 import { starsFor } from './stars.mjs';
-import { extraSteps, isWet, flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, seedOf, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
+import { extraSteps, isFrost, isWet, flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, seedOf, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
 
 export const SKIES = ['clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'];
 export const COLD_BELOW_F = 40;
@@ -317,6 +317,7 @@ export async function run(deps) {
         steps: extraSteps(entry.steps || null, {
             wet,
             highClouds: conditions.sky === 'clear' && conditions.someClouds,
+            frost: isFrost(conditions, localHour(now), wet),
             night: conditions.time === 'night',
         }),
         shadow: day && conditions.sky === 'clear' ? shadowVector(sun) : null,

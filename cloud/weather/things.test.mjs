@@ -154,3 +154,13 @@ test('wet: while it rains and three hours after; extras go in after the base', a
     assert.deepEqual(out.at(-1), ['over', 'c-leaves', 'under']);
     assert.equal(extraSteps(steps, {}), steps);
 });
+
+test('frost: 34°F or colder before 10 am, clear or cloudy, not wet', async () => {
+    const { isFrost, extraSteps } = await import('./things.mjs');
+    assert.equal(isFrost({ sky: 'clear', tempF: 30 }, 7, false), true);
+    assert.equal(isFrost({ sky: 'clear', tempF: 30 }, 11, false), false);
+    assert.equal(isFrost({ sky: 'clear', tempF: 38 }, 7, false), false);
+    assert.equal(isFrost({ sky: 'rain', tempF: 30 }, 7, true), false);
+    const out = extraSteps([['base', 'day-base']], { frost: true });
+    assert.deepEqual(out.map((s) => s[1]), ['day-base', 'c-yard-frost-day', 'c-fence-front-day']);
+});

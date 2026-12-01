@@ -350,9 +350,10 @@ prepare() {
     # calls for them, so they're exported as parts here. Night ones tinted
     # like the night grass (measured: day grass x 0.33, 0.45, 0.53); the high
     # clouds kept to the sky, dim and blue-grey at night.
-    if ! fresh "$C/high-clouds-night.png" yard-wet.png front-puddles.png high-clouds.png "$C/mask-day.png" "$C/mask-night.png"; then
+    if ! fresh "$C/high-clouds-night.png" yard-wet.png front-puddles.png yard-frost.png high-clouds.png "$C/mask-day.png" \
+        "$C/mask-night.png"; then
         local k
-        for k in yard-wet front-puddles; do
+        for k in yard-wet front-puddles yard-frost; do
             cp "$k.png" "$C/$k-day.png"
             magick "$k.png" \( +clone -alpha off -fill 'srgb(33%,45%,53%)' -colorize 100 \) -compose multiply -composite \
                 "$k.png" -compose copy_opacity -composite PNG32:"$C/$k-night.png"
@@ -364,7 +365,7 @@ prepare() {
             -alpha off -compose copy_opacity -composite PNG32:"$C/high-clouds-night.png"
     fi
     local x
-    for x in yard-wet-day yard-wet-night front-puddles-day front-puddles-night high-clouds-day high-clouds-night \
+    for x in yard-frost-day yard-frost-night yard-wet-day yard-wet-night front-puddles-day front-puddles-night high-clouds-day high-clouds-night \
         fence-front-day fence-front-night glow-night; do
         part "$C/$x.png" >/dev/null
     done

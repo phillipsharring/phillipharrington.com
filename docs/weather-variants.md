@@ -44,6 +44,9 @@ The Lambda adds:
   (`front-puddles`); at night tinted like the night grass, with the porch
   light's spill back on top. Not under snow. `isWet()`, `extraSteps()`
   (they're added to the picture's steps, so no new pictures).
+- **Frost** on the grass at 34°F or colder, from midnight to 10 am, on clear
+  or cloudy mornings (not wet, not snowing): `yard-frost`, the fence back on
+  top. `isFrost()`.
 - **High clouds** when the station says partly cloudy (a few or scattered
   clouds, which count as clear): thin, high streaks (`high-clouds`), dim
   and blue-grey at night.
@@ -240,7 +243,7 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
 `weather-chaz-prompts.md`, plan in `weather-layers.md`):
 
 - Sky: `flybys-sprites` (blimp, plane, birds), `fireworks-sprites`.
-- Yard: `yard`, `yard-frost`,
+- Yard: `yard`,
   `yard-things-sprites` (snowman, rake).
 - Trees: `tree-spring`.
 - Masks: all six line up with `day-base.png` and are good (`mask-far`'s
