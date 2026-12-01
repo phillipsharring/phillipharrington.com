@@ -348,7 +348,7 @@ prepare() {
     # Wind wisps for the windy pictures: as drawn by day, dimmer and cooler
     # at night.
     if ! fresh "$C/wisps-night.png" wisps-2.png; then
-        magick wisps-2.png -channel A -evaluate multiply 0.85 +channel PNG32:"$C/wisps-day.png"
+        magick wisps-2.png -channel A -evaluate multiply 0.65 +channel PNG32:"$C/wisps-day.png"
         magick wisps-2.png \( +clone -alpha off -fill 'srgb(55%,62%,78%)' -colorize 100 \) -compose multiply -composite \
             wisps-2.png -compose copy_opacity -composite -channel A -evaluate multiply 0.55 +channel PNG32:"$C/wisps-night.png"
     fi
