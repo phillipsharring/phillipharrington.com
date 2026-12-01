@@ -20,7 +20,7 @@ grow them back day to day):
 
 | Season | From | Tree | Folder |
 |---|---|---|---|
-| spring | Mar 20 | `tree-spring` (blossoms); `tree-spring-wind` when Chaz's is in (prompt 27), till then it doesn't blow | `spring/` |
+| spring | Mar 20 | `tree-spring` (blossoms), `tree-spring-wind` | `spring/` |
 | summer | Jun 21 | `tree`, `tree-day-wind` | `summer/` |
 | fall | Sep 22 | `tree-fall`, `tree-fall-wind`, leaves on the ground | `fall/` |
 | winter | Dec 21 | `tree-no-leaves`, and it doesn't blow | `winter/` |
@@ -133,7 +133,7 @@ aren't used.
 - [x] `day-clear`, `day-clear.dogs`, `day-clear-gale`, `night-clear`, `night-clear-gale`
 - [x] `day-clear-hot`, `day-clear-hotter`, `day-clear-hottest` (late spring gets hot)
 - [x] `day-clear-windy`, `day-clear-windy.dogs`, `night-clear-windy`, `day-cloudy-windy`,
-  `day-cloudy-windy.dogs`, `night-cloudy-windy` (wisps; the tree blows once `tree-spring-wind` is in)
+  `day-cloudy-windy.dogs`, `night-cloudy-windy`
 - [x] `day-cloudy`, `day-cloudy.dogs`, `night-cloudy`
 - [x] `day-rain`, `night-rain`, `day-storm`, `night-storm`, `day-storm-gale`, `night-storm-gale`
 - [x] `day-fog`, `night-fog`
