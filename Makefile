@@ -1,4 +1,4 @@
-.PHONY: help start tail stop restart vite-clear clean build deploy provision cf-report cf-report-clean comments-test deploy-comments weather-test weather-images deploy-weather weather-now provision-weather
+.PHONY: help start tail stop restart vite-clear clean build deploy provision cf-report cf-report-clean comments-test deploy-comments weather-test weather-images weather-samples deploy-weather weather-now provision-weather
 
 help: ## Print help.
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n\nTargets:\n"} /^[a-zA-Z_-]+:.*?##/ { printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -65,6 +65,9 @@ deploy-comments: comments-test ## Ship the comments Lambda (needs a live ops MFA
 # Unit tests for the weather Lambda (no AWS needed).
 weather-images: ## Build the weather variants from art/weather (ONLY=fall, or ONLY="fall/day-rain day-snow").
 	ONLY="$(ONLY)" scripts/weather-images.sh
+
+weather-samples: ## Draw sample weather pictures into art/weather/samples (ONLY="fall/day-clear|2026-12-01T21:50:00Z").
+	ONLY="$(ONLY)" scripts/weather-samples.sh
 
 weather-test: ## Unit tests for the weather Lambda.
 	node --test cloud/weather/

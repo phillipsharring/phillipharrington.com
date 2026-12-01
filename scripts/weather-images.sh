@@ -183,12 +183,12 @@ prepare() {
             \( -clone 0 -alpha extract \) -delete 0 -compose multiply -composite "$1.mask.png"
         magick "$1" "$1.mask.png" -alpha off -compose copy_opacity -composite "$1"; rm -f "$1.mask.png"
     }
-    # dogs and cushioned chairs, cut from the sprite sheets (the dogs 5% up
-    # from where they started)
+    # dogs and cushioned chairs, cut from the sprite sheets (the dogs about
+    # 10% up from where they started)
     if ! fresh "$C/dogs-run.png" dog-sprites.png seat-cushion-sprites.png "$ROOT/scripts/weather-images.sh"; then
-        magick dog-sprites.png -crop 686x320+12+221 +repage -resize 14.7% "$C/dogs-run.png"
-        magick dog-sprites.png -crop 616x346+774+190 +repage -resize 12.6% "$C/dogs-sit.png"
-        magick dog-sprites.png -crop 732x211+1432+327 +repage -resize 11.55% "$C/dogs-lie.png"
+        magick dog-sprites.png -crop 686x320+12+221 +repage -resize 15.4% "$C/dogs-run.png"
+        magick dog-sprites.png -crop 616x346+774+190 +repage -resize 13.2% "$C/dogs-sit.png"
+        magick dog-sprites.png -crop 732x211+1432+327 +repage -resize 12.1% "$C/dogs-lie.png"
         magick seat-cushion-sprites.png -crop 487x541+103+90 +repage -resize x72 "$C/chair-l.png"
         magick seat-cushion-sprites.png -crop 488x542+586+94 +repage -resize x72 "$C/chair-r.png"
         for f in dogs-run dogs-sit dogs-lie chair-l chair-r; do despeck "$C/$f.png"; done

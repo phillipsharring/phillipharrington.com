@@ -25,3 +25,4 @@ assets/mobile.pdf
 # Weather image build cache and review sheet
 art/weather/.cache/
 art/weather/review*.png
+art/weather/samples/
