@@ -89,6 +89,13 @@ export function sunPosition(now, lat = LAT, lon = LON) {
     const g = (357.529 + 0.98560028 * d) * rad;
     const q = 280.459 + 0.98564736 * d;
     const L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad;
+    return skyPosition(L, now, lat, lon);
+}
+
+// Ecliptic longitude (radians, latitude taken as 0) -> altitude and azimuth.
+function skyPosition(L, now, lat = LAT, lon = LON) {
+    const rad = Math.PI / 180;
+    const d = now / 86400000 + 2440587.5 - 2451545.0;
     const e = (23.439 - 0.00000036 * d) * rad;
     const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
     const dec = Math.asin(Math.sin(e) * Math.sin(L));
@@ -220,4 +227,44 @@ export function lightFor(time, sky, sun) {
     if (sun.alt < -9) return null;
     const s = round((sun.alt + 9) / 9);
     return s ? { side, glow: s, warm: 0, dusk: true } : null;
+}
+
+// ---------------------------------------------------------------- the lights
+
+// The house's lights come on at dusk and go off after dawn, on the day
+// pictures (the night ones have them drawn in): from nothing with the sun 4°
+// up to full with it 2° down, whatever the weather. Tenths.
+export function lampsFor(time, sun) {
+    if (time !== 'day' || !sun) return 0;
+    return Math.round(Math.min(1, Math.max(0, (4 - sun.alt) / 6)) * 10) / 10;
+}
+
+// ---------------------------------------------------------------- Venus
+
+// Where Venus is: from circular orbits (good to a degree or two, plenty for a
+// dot), its geocentric ecliptic longitude, then altitude and azimuth like the
+// sun's. east: true when it's east of the sun (the evening star).
+export function venusPosition(now) {
+    const rad = Math.PI / 180;
+    const T = (now / 86400000 + 2440587.5 - 2451545.0) / 36525;
+    const lv = (181.979801 + 58517.815676 * T) * rad;
+    const le = (100.464572 + 35999.372851 * T) * rad;
+    const x = 0.72333 * Math.cos(lv) - Math.cos(le);
+    const y = 0.72333 * Math.sin(lv) - Math.sin(le);
+    const L = Math.atan2(y, x);
+    const sunL = le + Math.PI;
+    const elongation = ((((L - sunL) / rad) % 360) + 540) % 360 - 180;
+    return { ...skyPosition(L, now), elongation, east: elongation > 0 };
+}
+
+// Venus in the picture, on clear evenings and mornings: when the sun is down
+// (under 2° below) and Venus is up (over 3°). The real Venus is off to the
+// west or east, out of frame (the picture looks north), so it's set in the
+// sky on that side, in the open sky between the tree and the house (evening)
+// or over the right-hand trees (morning), as high as it really is. null when
+// it isn't out.
+export function venusFor(time, sky, sun, venus) {
+    if (sky !== 'clear' || !sun || !venus || sun.alt > -2 || venus.alt < 3) return null;
+    const y = Math.round((330 - Math.min(venus.alt, 40) * 4) / 5) * 5;
+    return { x: venus.east ? 560 : 1985, y };
 }

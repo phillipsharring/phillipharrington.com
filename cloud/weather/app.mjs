@@ -34,7 +34,7 @@
 // so a picture stays up for a whole hour instead of flipping every run. The
 // dogs stay in when it's cold: .dogs alternates are skipped under 40°F.
 
-import { layout, lightFor, seedOf, shadowVector, sunPosition } from './things.mjs';
+import { lampsFor, layout, lightFor, seedOf, shadowVector, sunPosition, venusFor, venusPosition } from './things.mjs';
 
 export const SKIES = ['clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'];
 export const COLD_BELOW_F = 40;
@@ -288,6 +288,8 @@ export async function run(deps) {
         shadow: day && conditions.sky === 'clear' ? shadowVector(sun) : null,
         daylight: day,
         light: christmas ? null : lightFor(conditions.time, conditions.sky, sun),
+        lamps: entry.sky === 'day' || entry.sky === 'snow-day' ? lampsFor(conditions.time, sun) : 0,
+        venus: christmas ? null : venusFor(conditions.time, conditions.sky, sun, venusPosition(now)),
         sky: entry.sky || null,
     };
     const key = drawing ? seedOf(JSON.stringify(drawing)).toString(36) : null;

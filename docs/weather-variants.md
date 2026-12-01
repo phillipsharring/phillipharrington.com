@@ -136,6 +136,15 @@ the two layers (`cloud/weather/things.mjs`, `render.mjs`), in spots it picks:
   picture, fading as the sun sinks. Kept to the sky by the sky masks
   (`img/weather/masks/`). `lightFor()` in `things.mjs`.
 
+- **The house's lights** come on at dusk on the day pictures (Chaz's
+  `glow-map`, `img/weather/lights.webp`): from nothing with the sun 4° up to
+  full at 2° down, whatever the weather (`lampsFor()`).
+- **Venus** on clear evenings and mornings while it's up and the sun is down:
+  the evening star on the left, between the tree and the house; the morning
+  star on the right, over the trees; as high as it really is
+  (`venusPosition()`, `venusFor()`). The real one is out of frame (we look
+  north); it's a storybook.
+
 Then it lays the moon in, and the over on top. It draws only when something
 changed. `node cloud/weather/preview.mjs <variant> <iso time> <out>` draws
 one locally. Sprites are in `img/weather/things/`.
@@ -197,8 +206,6 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
   a storybook.
 - **Santa on the roof:** Christmas Eve. SANTA! I KNOW HIM! (Yes, I know.)
 - **Spring:** a `spring/` folder (`tree-spring`) and a date in `seasonOf()`.
-- **Dawn and dusk, more:** the glow and warmth are in; next, the window and
-  porch lights coming on at dusk (`glow-map`), and Venus on the glow.
 - **Lightning, chimney smoke (cold), wisps (windy), flying leaves (fall
   wind), fireworks (July 4th, New Year's), fly-bys.**
 - **The whole thing drawn by the Lambda** (`weather-layers.md`): today the

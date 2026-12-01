@@ -9,7 +9,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { layout, lightFor, shadowVector, sunPosition } from './things.mjs';
+import { lampsFor, layout, lightFor, shadowVector, sunPosition, venusFor, venusPosition } from './things.mjs';
 import { MOON, moonPhase } from './app.mjs';
 import { render } from './render.mjs';
 
@@ -41,7 +41,9 @@ const body = await render({
     shadow: day && clear ? shadowVector(sun) : null,
     daylight: day,
     light,
-    skyMask: light && entry?.sky ? await readFile(`${dir}/masks/${entry.sky}.png`) : null,
+    skyMask: entry?.sky ? await readFile(`${dir}/masks/${entry.sky}.png`) : null,
+    lamps: day && /day/.test(entry?.sky || '') ? { image: await readFile(`${dir}/lights.webp`), level: lampsFor('day', sun) } : null,
+    venus: variant === 'christmas' ? null : venusFor(day ? 'day' : 'night', sky, sun, venusPosition(now)),
 });
 await writeFile(out, body);
 console.log(variant, iso, JSON.stringify(light), things.map((t) => `${t.file}@${t.x},${t.y}`).join(' '));

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layout, sunPosition, shadowVector, fenceTop, CHAIR_ZONES, rng, lightFor } from './things.mjs';
+import { layout, sunPosition, shadowVector, fenceTop, CHAIR_ZONES, rng, lightFor, lampsFor, venusFor, venusPosition } from './things.mjs';
 import { shadowMask } from './shadow.mjs';
 
 test('sunPosition: about right for Smithfield', () => {
@@ -84,4 +84,22 @@ test('lightFor: golden hour by day, twilight by night, on the sun\'s side', () =
     assert.equal(lightFor('night', 'clear', { alt: -12, az: 270 }), null);
     assert.equal(lightFor('day', 'rain', { alt: 3, az: 245 }), null);
     assert.ok(lightFor('day', 'cloudy', { alt: 3, az: 245 }).glow <= 0.5);
+});
+
+test('lampsFor: the lights come on at dusk, day pictures only', () => {
+    assert.equal(lampsFor('day', { alt: 30 }), 0);
+    assert.equal(lampsFor('day', { alt: 1 }), 0.5);
+    assert.equal(lampsFor('day', { alt: -3 }), 1);
+    assert.equal(lampsFor('night', { alt: -3 }), 0);
+});
+
+test('venus: the morning star in December 2026, the evening star in June', () => {
+    const dec = new Date('2026-12-02T11:40:00Z'); // 6:40 am
+    const v = venusPosition(dec);
+    assert.ok(!v.east && v.elongation < -30, `elongation ${v.elongation}`);
+    assert.equal(venusFor('night', 'clear', sunPosition(dec), v).x, 1985); // the east, on the right
+    const jun = new Date('2026-06-10T01:30:00Z'); // 9:30 pm
+    assert.equal(venusFor('night', 'clear', sunPosition(jun), venusPosition(jun)).x, 560);
+    assert.equal(venusFor('night', 'cloudy', sunPosition(jun), venusPosition(jun)), null);
+    assert.equal(venusFor('day', 'clear', { alt: 20 }, v), null);
 });

@@ -14,13 +14,21 @@ import { shadowMask } from './shadow.mjs';
 //   daylight: true by day (the airborne cushions get a soft shadow below)
 //   light: { side, glow, warm, dusk } from lightFor() in things.mjs, or null
 //   skyMask: the picture's sky mask (PNG, white is sky), for the glow
+//   lamps: { image, level }: the house's lights (on black) and how far on
+//   venus: { x, y } or null
 // }
 export async function render({
     under, over = null, moon = null, things = [], sprite, grade = [], shadow = null, daylight = false,
-    light = null, skyMask = null,
+    light = null, skyMask = null, lamps = null, venus = null,
 }) {
     const layers = [];
     if (light?.glow && skyMask) layers.push(await glow(light, skyMask));
+    if (venus) layers.push(await star(venus, skyMask));
+    if (lamps?.level) {
+        // dimmer is weaker: screen adds only what's brighter than black
+        const input = await sharp(lamps.image).linear(lamps.level * 0.85, 0).png().toBuffer();
+        layers.push({ input, left: 0, top: 0, blend: 'screen' });
+    }
     if (moon) {
         const cell = await sharp(moon.strip)
             .extract({ left: moon.cell * moon.size, top: 0, width: moon.size, height: moon.size })
@@ -74,6 +82,22 @@ export async function render({
     }
     const warmed = await sharp(data, { raw: info }).png().toBuffer();
     return sharp(flat).composite([{ input: warmed }]).webp({ quality: 82, effort: 4 }).toBuffer();
+}
+
+// Venus: a bright point with a soft halo, the brightest thing in the sky
+// after the moon.
+// Kept to the sky, so the trees stand in front of it.
+async function star({ x, y }, skyMask) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40">
+        <filter id="b"><feGaussianBlur stdDeviation="5"/></filter>
+        <circle cx="20" cy="20" r="9" fill="rgb(255,250,225)" fill-opacity="0.55" filter="url(#b)"/>
+        <circle cx="20" cy="20" r="3.4" fill="rgb(255,253,240)"/></svg>`;
+    const { data, info } = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    if (skyMask) {
+        const sky = await sharp(skyMask).extract({ left: x - 20, top: y - 20, width: 40, height: 40 }).extractChannel(0).raw().toBuffer();
+        for (let i = 0; i < sky.length; i++) data[i * 4 + 3] = Math.round((data[i * 4 + 3] * sky[i]) / 255);
+    }
+    return { input: await sharp(data, { raw: info }).png().toBuffer(), left: x - 20, top: y - 20 };
 }
 
 // The sunrise or sunset glow: a wide, low radial gradient centered off the

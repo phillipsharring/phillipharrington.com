@@ -95,11 +95,12 @@ async function sprite(file) {
 
 async function draw(drawing) {
     const { render } = await import('./render.mjs');
-    const [under, over, strip, skyMask] = await Promise.all([
+    const [under, over, strip, skyMask, lights] = await Promise.all([
         getBytes(`${PREFIX}${drawing.variant}.webp`),
         getMaybe(`${PREFIX}over/${drawing.variant}.webp`),
         drawing.moon === null ? null : getBytes(`${PREFIX}moon-strip.png`),
-        drawing.light && drawing.sky ? getMaybe(`${PREFIX}masks/${drawing.sky}.png`) : null,
+        (drawing.light || drawing.venus) && drawing.sky ? getMaybe(`${PREFIX}masks/${drawing.sky}.png`) : null,
+        drawing.lamps ? getMaybe(`${PREFIX}lights.webp`) : null,
     ]);
     const body = await render({
         under,
@@ -112,6 +113,8 @@ async function draw(drawing) {
         daylight: drawing.daylight,
         light: drawing.light,
         skyMask,
+        lamps: lights && { image: lights, level: drawing.lamps },
+        venus: drawing.venus,
     });
     await s3.send(
         new PutObjectCommand({

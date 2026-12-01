@@ -249,6 +249,10 @@ prepare() {
     done
     for k in run sit lie; do cp "$C/dogs-$k.png" "$OUT/things/dogs-$k.png"; done
 
+    # The house's lights (Chaz's glow map: windows, porch lights and their
+    # spill on the grass, on black), for the Lambda to turn on at dusk.
+    fresh "$OUT/lights.webp" glow-map.png || cwebp -quiet -q 85 glow-map.png -o "$OUT/lights.webp"
+
     # The sky masks, for the Lambda's sunrise and sunset glow (white is sky).
     mkdir -p "$OUT/masks"
     for k in day night snow-day snow-night; do
