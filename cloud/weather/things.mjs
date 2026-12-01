@@ -474,7 +474,7 @@ const FLY = {
     'plane-day': { w: 147, h: 78, far: 0.4, near: 1.15 },
     'plane-night': { w: 148, h: 77, far: 0.4 },
     flock: { w: 385, h: 105, far: 0.42 },
-    bird: { w: 50, h: 36, far: 0.5 },
+    bird: { w: 50, h: 36, far: 0.8 }, // the little birds a bit closer: they're cute
 };
 // the open sky, left of the house and right of it (x ranges); TOP: the
 // highest a thing's top may go; LOW: the lowest its bottom may go
