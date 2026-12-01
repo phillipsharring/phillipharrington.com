@@ -170,8 +170,7 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
   `front-fence-snow`, `front-snow` (thin; stretch it if it looks skimpy),
   `tree-no-leaves-snow`, `yard-snow`.
 - Yard: `yard`, `yard-wet`, `yard-frost`, `front-puddles`,
-  `yard-things-sprites` (snowman, rake; it has a fake checkerboard: key it
-  out by flood fill from the edges).
+  `yard-things-sprites` (snowman, rake).
 - House: `interiors` (three rooms, about 3x too big: crop each, fit it to
   its window, show it through `mask-windows`), `santa-sprite`,
   `chimney-smoke-sprites`, `glow-map`.
