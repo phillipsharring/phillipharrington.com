@@ -462,41 +462,73 @@ export function fireworksFor(conditions, when, now) {
 // ---------------------------------------------------------------- fly-bys
 
 // Things in the sky now and then, on clear and cloudy days (not in a gale):
-// the blimp (about once a day, drifting across over its hour), a plane, a
-// V of birds, a bird or two; at night, now and then, a plane with its
-// lights. New ones every run. In the sky, behind the clouds.
+// the blimp (about one hour in a dozen, drifting across over its hour), a
+// plane, a V of birds, a bird or two; at night, now and then, a plane with
+// its lights. Never right over the house: in the open sky between the tree
+// and the house (over the wing is fine), or off to the upper right, and not
+// up against the top. Mostly far off and small; now and then a plane close
+// by, low and big (the airport's down the block). New ones every run. In
+// the sky, behind the clouds.
 const FLY = {
-    blimp: { w: 179, h: 90 },
-    'plane-day': { w: 103, h: 55 },
-    'plane-night': { w: 104, h: 54 },
-    flock: { w: 308, h: 84 },
-    bird: { w: 40, h: 30 },
+    blimp: { w: 224, h: 112, far: 0.5 },
+    'plane-day': { w: 147, h: 78, far: 0.4, near: 1.15 },
+    'plane-night': { w: 148, h: 77, far: 0.4 },
+    flock: { w: 385, h: 105, far: 0.42 },
+    bird: { w: 50, h: 36, far: 0.5 },
 };
+// the open sky, left of the house and right of it (x ranges); TOP: the
+// highest a thing's top may go; LOW: the lowest its bottom may go
+export const SKY_ZONES = { left: [470, 830], right: [1480, 2090] };
+const TOP = 40;
+const LOW = 240;
 export function flybysFor(conditions, now) {
     if (conditions.sky !== 'clear' && conditions.sky !== 'cloudy') return [];
     if (conditions.wind === 'gale') return [];
     const out = [];
-    const put = (file, kind, x, y, flop = false) =>
-        out.push({ file, x: Math.round(x), y: Math.round(y), w: FLY[kind].w, h: FLY[kind].h, scale: 1, still: true, sky: true, fit: true, flop });
+    const size = (kind, scale) => ({ w: Math.round(FLY[kind].w * scale), h: Math.round(FLY[kind].h * scale) });
+    // a spot in one of the zones for a thing this size (left of its zone's
+    // edge, its top under TOP, its bottom above LOW), or in the zone given
+    const spot = (r, { w, h }, zone = r() < 0.45 ? 'left' : 'right') => {
+        const [x0, x1] = SKY_ZONES[zone];
+        return { x: between(r, [x0, Math.max(x0, x1 - w)]), y: between(r, [TOP + h, Math.max(TOP + h, LOW)]) };
+    };
+    const put = (file, { w, h }, { x, y }, flop = false) =>
+        out.push({ file, x: Math.round(x), y: Math.round(y), w, h, scale: 1, still: true, sky: true, fit: true, flop });
     const r = rng(seedOf(`fly ${tenMinuteKey(now)}`));
     if (conditions.time === 'night') {
-        if (r() < 0.12) put('plane-night', 'plane-night', between(r, [450, 2000]), between(r, [55, 130]), r() < 0.5);
+        // left of the house: the moon's up on the right
+        const s = size('plane-night', FLY['plane-night'].far);
+        if (r() < 0.12) put('plane-night', s, spot(r, s, 'left'), r() < 0.5);
         return out;
     }
-    // the blimp: chosen by the hour, drifting left to right across it
+    // the blimp: chosen by the hour, drifting left to right across its zone
     const h = rng(seedOf(`blimp ${hourKey(now)}`));
-    if (h() < 0.06) {
+    if (h() < 0.08) {
+        const s = size('blimp', FLY.blimp.far);
+        const zone = h() < 0.4 ? 'left' : 'right';
+        const [x0, x1] = SKY_ZONES[zone];
         const minute = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', minute: 'numeric' }).format(now));
-        put('blimp', 'blimp', -180 + (minute / 60) * (2172 + 180), between(h, [95, 135]));
+        put('blimp', s, { x: x0 + (minute / 60) * (x1 - s.w - x0), y: between(h, [TOP + s.h + 10, LOW - 30]) });
     }
-    if (r() < 0.12) put('plane-day', 'plane-day', between(r, [450, 2000]), between(r, [50, 125]), r() < 0.5);
-    if (r() < 0.15) put('flock', 'flock', between(r, [450, 1750]), between(r, [85, 170]), r() < 0.5);
+    if (r() < 0.12) {
+        // now and then one close by, coming in low and big
+        const near = r() < 0.2;
+        const s = size('plane-day', near ? FLY['plane-day'].near : FLY['plane-day'].far);
+        put('plane-day', s, spot(r, s), r() < 0.5);
+    }
+    if (r() < 0.15) {
+        const s = size('flock', FLY.flock.far);
+        put('flock', s, spot(r, s), r() < 0.5);
+    }
     if (r() < 0.25) {
+        const s = size('bird', FLY.bird.far);
         const n = 1 + Math.floor(r() * 3);
-        const x = between(r, [450, 1950]);
-        const y = between(r, [60, 200]);
+        const zone = r() < 0.45 ? 'left' : 'right';
+        const at = spot(r, { w: s.w * n * 2, h: s.h + 12 }, zone);
         const flop = r() < 0.5;
-        for (let k = 0; k < n; k++) put(`bird-${Math.floor(r() * 5)}`, 'bird', x + k * between(r, [35, 70]), y + between(r, [-20, 20]), flop);
+        for (let k = 0; k < n; k++) {
+            put(`bird-${Math.floor(r() * 5)}`, s, { x: at.x + k * between(r, [s.w * 1.2, s.w * 2]), y: at.y + between(r, [-6, 6]) }, flop);
+        }
     }
     return out;
 }

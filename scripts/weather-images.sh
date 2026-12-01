@@ -294,15 +294,16 @@ prepare() {
         done
     fi
     # Fly-bys: the blimp, the plane (by day, and at night with its lights),
-    # a V of birds, and five single birds, all facing right.
+    # a V of birds, and five single birds, all facing right, full size (the
+    # Lambda scales them: mostly small and far, a plane now and then close).
     if ! fresh "$OUT/things/bird-4.png" flybys-sprites.png "$ROOT/scripts/weather-images.sh"; then
         local i=0 box
-        magick flybys-sprites.png -crop 224x112+378+173 +repage -resize 80% "$OUT/things/blimp.png"
-        magick flybys-sprites.png -crop 147x78+1043+184 +repage -resize 70% "$OUT/things/plane-day.png"
-        magick flybys-sprites.png -crop 148x77+1611+184 +repage -resize 70% "$OUT/things/plane-night.png"
-        magick flybys-sprites.png -crop 385x105+325+443 +repage -resize 80% "$OUT/things/flock.png"
+        magick flybys-sprites.png -crop 224x112+378+173 +repage "$OUT/things/blimp.png"
+        magick flybys-sprites.png -crop 147x78+1043+184 +repage "$OUT/things/plane-day.png"
+        magick flybys-sprites.png -crop 148x77+1611+184 +repage "$OUT/things/plane-night.png"
+        magick flybys-sprites.png -crop 385x105+325+443 +repage "$OUT/things/flock.png"
         for box in 51x42+1566+464 48x38+1432+477 46x40+1152+470 54x28+1289+475 50x30+1722+473; do
-            magick flybys-sprites.png -crop "$box" +repage -resize 80% "$OUT/things/bird-$i.png"
+            magick flybys-sprites.png -crop "$box" +repage "$OUT/things/bird-$i.png"
             i=$((i + 1))
         done
         for f in blimp plane-day plane-night flock; do despeck "$OUT/things/$f.png"; done

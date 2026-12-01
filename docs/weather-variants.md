@@ -62,9 +62,13 @@ The Lambda adds:
   every run, high in the sky (behind the clouds and the house, off the
   moon). `fireworksFor()`, `fireworksNight()`.
 - **Fly-bys** on clear and cloudy days (not in a gale): the blimp about one
-  hour in a dozen, drifting left to right across its hour; a plane, a V of
-  birds, a bird or two, now and then; at night, sometimes a plane with its
-  lights. New ones every run, in the sky behind the clouds. `flybysFor()`.
+  hour in a dozen, drifting across its hour; a plane, a V of birds, a bird or
+  two, now and then; at night, sometimes a plane with its lights. Never right
+  over the house: in the open sky between the tree and the house (over the
+  wing is fine) or off to the upper right, and not up against the top.
+  Mostly far off and small; now and then a plane close by, low and big (the
+  airport's down the block). In the sky, behind the clouds. `flybysFor()`,
+  `SKY_ZONES`.
 - **Chimney smoke** when it's cold (under 40°F) or snowing: straight up when
   it's calm, leaning in a breeze, more when windy, flat in a gale, blown
   downwind (the NWS wind direction; a west wind blows it right).
