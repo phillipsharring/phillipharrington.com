@@ -175,11 +175,10 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
   its window, show it through `mask-windows`), `santa-sprite`,
   `chimney-smoke-sprites`, `glow-map`.
 - Trees and wind: `tree-spring`, `wisps-2`, `flying-leaves-sprites`.
-- Masks: `mask-far` (the first try missed the side fences; check the retry),
-  `mask-house` (missed the chimney; fill it in the script), `mask-windows`
-  (good), `mask-patio`, `mask-front-bushes`, `mask-front-fence` (not checked
-  yet). They line up with `day-base.png`; Chaz's other changes outside the
-  magenta don't matter.
+- Masks: all six line up with `day-base.png` and are good (`mask-far`'s
+  retry got the side fences), except `mask-house`, which missed the
+  chimney: fill it in the script. Chaz's other changes outside the magenta
+  don't matter.
 
 **Ideas:**
 
