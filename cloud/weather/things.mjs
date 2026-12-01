@@ -382,3 +382,37 @@ export function flyingLeavesFor(conditions, season, now) {
     }
     return leaves;
 }
+
+// ---------------------------------------------------------------- wet and high clouds
+
+export const WET_FOR_HOURS = 3;
+
+// Wet while it rains and for a few hours after: lastRain is when the last
+// run saw rain (or a storm). Not under snow.
+export function isWet(conditions, lastRain, now) {
+    if (conditions.sky === 'snow') return false;
+    if (conditions.sky === 'rain' || conditions.sky === 'storm') return true;
+    return Boolean(lastRain) && (now - new Date(lastRain)) / 3600000 < WET_FOR_HOURS;
+}
+
+// A picture's steps with the weather's extras laid in right after its base
+// (and its plain night sky, and the rooms): high clouds (partly cloudy), and
+// when it's wet, the wet yard, the front fence back on top of it, the puddles,
+// and at night the porch light's spill. Parts from scripts/weather-images.sh.
+export function extraSteps(steps, { wet = false, highClouds = false, night = false }) {
+    if (!steps || (!wet && !highClouds)) return steps;
+    const n = night ? 'night' : 'day';
+    const extra = [];
+    if (highClouds) extra.push(['over', `c-high-clouds-${n}`, 'under']);
+    if (wet) {
+        extra.push(['over', `c-yard-wet-${n}`, 'under'], ['over', `c-fence-front-${n}`, 'under']);
+        extra.push(['over', `c-front-puddles-${n}`, 'under']);
+        if (night) extra.push(['screen', 'c-glow-night']);
+    }
+    let i = 0;
+    while (
+        i < steps.length &&
+        (steps[i][0] === 'base' || steps[i][0] === 'sky' || (steps[i][0] === 'over' && steps[i][1].startsWith('c-interiors')))
+    ) i++;
+    return [...steps.slice(0, i), ...extra, ...steps.slice(i)];
+}

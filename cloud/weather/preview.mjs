@@ -9,7 +9,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
+import { extraSteps, flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
 import { MOON, moonPhase, christmasPhase } from './app.mjs';
 import { render } from './render.mjs';
 import { starsFor } from './stars.mjs';
@@ -56,7 +56,12 @@ const cell = !day && clear ? moonPhase(now) : null;
 // the background from the scene's steps (PREBUILT=1: the build's layers instead)
 const bg =
     entry?.steps && !process.env.PREBUILT
-        ? await drawBackground(entry.steps, {
+        ? await drawBackground(extraSteps(entry.steps, {
+              // wet when it's raining, or WET=1 (just rained); SOME_CLOUDS=1: partly cloudy
+              wet: /rain|storm/.test(name) || Boolean(process.env.WET),
+              highClouds: clear && Boolean(process.env.SOME_CLOUDS),
+              night: !day,
+          }), {
               part: (n) => readFile(`${dir}/parts/${n}.webp`),
               mask: (n) => readFile(`${dir}/masks/${n}.png`),
           })

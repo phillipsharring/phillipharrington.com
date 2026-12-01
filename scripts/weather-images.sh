@@ -345,6 +345,30 @@ prepare() {
         magick glow-map.png -evaluate multiply 0.7 "$C/glow-night.png"
     fi
 
+    # Wet grass and puddles (after rain), and thin high clouds (partly
+    # cloudy): the Lambda adds these to a picture's steps when the weather
+    # calls for them, so they're exported as parts here. Night ones tinted
+    # like the night grass (measured: day grass x 0.33, 0.45, 0.53); the high
+    # clouds kept to the sky, dim and blue-grey at night.
+    if ! fresh "$C/high-clouds-night.png" yard-wet.png front-puddles.png high-clouds.png "$C/mask-day.png" "$C/mask-night.png"; then
+        local k
+        for k in yard-wet front-puddles; do
+            cp "$k.png" "$C/$k-day.png"
+            magick "$k.png" \( +clone -alpha off -fill 'srgb(33%,45%,53%)' -colorize 100 \) -compose multiply -composite \
+                "$k.png" -compose copy_opacity -composite PNG32:"$C/$k-night.png"
+        done
+        magick high-clouds.png \( +clone -alpha extract "$C/mask-day.png" -compose multiply -composite \) -alpha off \
+            -compose copy_opacity -composite PNG32:"$C/high-clouds-day.png"
+        magick high-clouds.png \( +clone -alpha off -fill 'srgb(30%,33%,42%)' -colorize 100 \) -compose multiply -composite \
+            \( high-clouds.png -alpha extract "$C/mask-night.png" -compose multiply -composite -evaluate multiply 0.7 \) \
+            -alpha off -compose copy_opacity -composite PNG32:"$C/high-clouds-night.png"
+    fi
+    local x
+    for x in yard-wet-day yard-wet-night front-puddles-day front-puddles-night high-clouds-day high-clouds-night \
+        fence-front-day fence-front-night glow-night; do
+        part "$C/$x.png" >/dev/null
+    done
+
     # Wind wisps for the windy pictures: as drawn by day, dimmer and cooler
     # at night.
     if ! fresh "$C/wisps-night.png" wisps-2.png; then

@@ -39,6 +39,14 @@ Chaz's `snow-day` and `snow-night` bases aren't used any more.
 
 The Lambda adds:
 
+- **Wet:** while it rains and for three hours after, the wet yard
+  (`yard-wet`), the front fence back on top, and puddles out front
+  (`front-puddles`); at night tinted like the night grass, with the porch
+  light's spill back on top. Not under snow. `isWet()`, `extraSteps()`
+  (they're added to the picture's steps, so no new pictures).
+- **High clouds** when the station says partly cloudy (a few or scattered
+  clouds, which count as clear): thin, high streaks (`high-clouds`), dim
+  and blue-grey at night.
 - **Wind you can see:** wisps (`wisps-2`) on the windy and gale pictures,
   clear or cloudy, dimmer at night (built in). In a fall wind, six leaves
   blow past (eleven in a gale), somewhere new each hour, downwind
@@ -231,9 +239,8 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
 **New art, in `art/weather/`, not wired up yet** (prompts in
 `weather-chaz-prompts.md`, plan in `weather-layers.md`):
 
-- Sky: `high-clouds`, `flybys-sprites` (blimp, plane, birds),
-  `fireworks-sprites`.
-- Yard: `yard`, `yard-wet`, `yard-frost`, `front-puddles`,
+- Sky: `flybys-sprites` (blimp, plane, birds), `fireworks-sprites`.
+- Yard: `yard`, `yard-frost`,
   `yard-things-sprites` (snowman, rake).
 - Trees: `tree-spring`.
 - Masks: all six line up with `day-base.png` and are good (`mask-far`'s

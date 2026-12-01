@@ -140,3 +140,17 @@ test('stars: Polaris stays put; the Dipper wheels around it', async () => {
     assert.ok(starsFor(new Date('2026-12-02T03:00:00Z'), { alt: -40 }).length > 20);
     assert.deepEqual(starsFor(new Date('2026-12-02T03:00:00Z'), { alt: -3 }), []);
 });
+
+test('wet: while it rains and three hours after; extras go in after the base', async () => {
+    const { isWet, extraSteps } = await import('./things.mjs');
+    const now = new Date('2026-07-08T20:00:00Z');
+    assert.equal(isWet({ sky: 'rain' }, null, now), true);
+    assert.equal(isWet({ sky: 'clear' }, '2026-07-08T18:30:00Z', now), true);
+    assert.equal(isWet({ sky: 'clear' }, '2026-07-08T16:00:00Z', now), false);
+    assert.equal(isWet({ sky: 'snow' }, '2026-07-08T19:00:00Z', now), false);
+    const steps = [['base', 'night-base'], ['over', 'c-interiors-night', 'under'], ['sky', 'a', 'b', 'night', [100, 100]], ['over', 'c-leaves', 'under']];
+    const out = extraSteps(steps, { wet: true, highClouds: true, night: true });
+    assert.deepEqual(out.slice(3, 8).map((s) => s[1]), ['c-high-clouds-night', 'c-yard-wet-night', 'c-fence-front-night', 'c-front-puddles-night', 'c-glow-night']);
+    assert.deepEqual(out.at(-1), ['over', 'c-leaves', 'under']);
+    assert.equal(extraSteps(steps, {}), steps);
+});

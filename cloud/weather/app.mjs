@@ -35,7 +35,7 @@
 // dogs stay in when it's cold: .dogs alternates are skipped under 40°F.
 
 import { starsFor } from './stars.mjs';
-import { flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, seedOf, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
+import { extraSteps, isWet, flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, seedOf, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
 
 export const SKIES = ['clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'];
 export const COLD_BELOW_F = 40;
@@ -117,6 +117,9 @@ export function conditionsFrom(obs, now) {
 
     const gale = (windMph ?? 0) >= GALE_MPH || (gustMph ?? 0) >= GALE_GUST_MPH;
     const windDir = value(obs.windDirection);
+    // partly cloudy (a few clouds, scattered): it's clear, with high clouds
+    const someClouds =
+        ['few', 'sct', 'wind_few', 'wind_sct'].includes(code) || /partly cloudy|mostly clear/i.test(obs.textDescription || '');
 
     return {
         time,
@@ -127,6 +130,7 @@ export function conditionsFrom(obs, now) {
         windMph,
         gustMph,
         windDir,
+        someClouds,
         text: obs.textDescription || '',
     };
 }
@@ -284,6 +288,8 @@ export async function run(deps) {
     // The cushions stay in the yard until the wind settles.
     if (prev?.conditions?.wind === 'gale' && conditions.wind === 'windy') conditions.wind = 'gale';
     const galeSince = galeSinceOf(conditions, prev, now);
+    const lastRain = conditions.sky === 'rain' || conditions.sky === 'storm' ? now.toISOString() : prev?.lastRain || null;
+    const wet = isWet(conditions, lastRain, now);
     const variants = await deps.listVariants();
     const christmas = isChristmasNight(now) && variants.has('christmas');
     const variant = christmas ? 'christmas' : pickVariant(conditions, new Set(variants.keys()), now);
@@ -308,7 +314,11 @@ export async function run(deps) {
             ...(christmas ? santaFor(christmasPhase(now)?.phase, christmasPhase(now)?.progress) : []),
         ],
         grade: entry.grade || [],
-        steps: entry.steps || null,
+        steps: extraSteps(entry.steps || null, {
+            wet,
+            highClouds: conditions.sky === 'clear' && conditions.someClouds,
+            night: conditions.time === 'night',
+        }),
         shadow: day && conditions.sky === 'clear' ? shadowVector(sun) : null,
         daylight: day,
         light: christmas ? null : lightFor(conditions.time, conditions.sky, sun),
@@ -352,6 +362,8 @@ export async function run(deps) {
         alt: altText(conditions, cell),
         conditions,
         galeSince,
+        lastRain,
+        wet,
         observed: obs.timestamp,
     };
 
