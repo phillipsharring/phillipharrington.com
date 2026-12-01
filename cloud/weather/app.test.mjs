@@ -415,3 +415,9 @@ test('fireworksNight: the Fourth from 9 pm, New Year\'s Eve 11 pm to 1 am', asyn
     assert.equal(fireworksNight(new Date('2027-01-01T05:30:00Z')), 'newyear'); // 12:30 am
     assert.equal(fireworksNight(new Date('2027-01-01T06:30:00Z')), null);
 });
+
+test('weekdayOf: Smithfield time', async () => {
+    const { weekdayOf } = await import('./app.mjs');
+    assert.equal(weekdayOf(new Date('2026-12-04T13:00:00Z')), 5); // Friday 8 am EST
+    assert.equal(weekdayOf(new Date('2026-12-05T03:00:00Z')), 5); // still Friday, 10 pm
+});

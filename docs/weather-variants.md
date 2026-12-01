@@ -70,6 +70,9 @@ The Lambda adds:
   Mostly far off and small; now and then a plane close by, low and big (the
   airport's down the block). In the sky, behind the clouds. `flybysFor()`,
   `SKY_ZONES`.
+- **Trash day:** the carts at the curb, bottom right in front of the fence,
+  Friday mornings 7 to 10 (`frontCornerFor()`), once Chaz's `trash-cans.png`
+  is in (prompt 28); the corner's free for more (a package, a snowman).
 - **Chimney smoke** when it's cold (under 40°F) or snowing: straight up when
   it's calm, leaning in a breeze, more when windy, flat in a gale, blown
   downwind (the NWS wind direction; a west wind blows it right).

@@ -45,7 +45,10 @@ export async function render({
     const front = [];
     for (const t of things) {
         const into = t.front ? front : layers;
-        let img = sharp(await sprite(t.file)).resize(t.w, t.h, { fit: t.fit ? 'inside' : 'cover' });
+        // a thing whose sprite isn't there yet is skipped, not fatal
+        const bytes = await Promise.resolve(sprite(t.file)).catch(() => null);
+        if (!bytes) continue;
+        let img = sharp(bytes).resize(t.w, t.h, { fit: t.fit ? 'inside' : 'cover' });
         if (t.flop) img = img.flop();
         if (t.rotate) img = sharp(await img.png().toBuffer()).rotate(t.rotate, { background: { r: 0, g: 0, b: 0, alpha: 0 } });
         if (brightness !== 1 || saturation !== 1) img = img.modulate({ brightness, saturation });

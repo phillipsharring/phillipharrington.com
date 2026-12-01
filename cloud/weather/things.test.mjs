@@ -176,3 +176,10 @@ test('planets: where they are (Jupiter in Leo, Saturn in Pisces, late 2026), and
     for (const d of drawn) assert.ok(d.x > 470 && d.y > 30 && d.y < 260, `${d.planet} at ${d.x},${d.y}`);
     assert.deepEqual(planetsFor(at, { alt: 2 }), []); // too light out
 });
+
+test('front corner: the trash carts on Friday mornings, 7 to 10', async () => {
+    const { frontCornerFor } = await import('./things.mjs');
+    assert.equal(frontCornerFor({ time: 'day' }, { weekday: 5, hour: 8 })[0].file, 'cans-day');
+    assert.deepEqual(frontCornerFor({ time: 'day' }, { weekday: 5, hour: 10 }), []);
+    assert.deepEqual(frontCornerFor({ time: 'day' }, { weekday: 4, hour: 8 }), []);
+});

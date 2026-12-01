@@ -534,3 +534,19 @@ export function flybysFor(conditions, now) {
     }
     return out;
 }
+
+// ---------------------------------------------------------------- the front corner
+
+// The bottom right, in front of the fence, closest to us: the trash carts
+// at the curb on Friday mornings, 7 to 10 (things/cans-*.png, once they're
+// drawn; until then the renderer skips them). More can go here: a package,
+// a snowman.
+export const FRONT_CORNER = { x: 1880, y: 722 };
+export function frontCornerFor(conditions, local) {
+    const out = [];
+    if (local.weekday === 5 && local.hour >= 7 && local.hour < 10) {
+        const tint = conditions.time === 'night' ? 'night' : 'day';
+        out.push({ file: `cans-${tint}`, x: FRONT_CORNER.x, y: FRONT_CORNER.y, w: 170, h: 150, scale: 1, fit: true });
+    }
+    return out;
+}

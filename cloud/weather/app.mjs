@@ -35,7 +35,7 @@
 // dogs stay in when it's cold: .dogs alternates are skipped under 40°F.
 
 import { planetsFor, starsFor } from './stars.mjs';
-import { extraSteps, fireworksFor, flybysFor, isFrost, isWet, flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, seedOf, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
+import { extraSteps, fireworksFor, flybysFor, frontCornerFor, isFrost, isWet, flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, seedOf, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
 
 export const SKIES = ['clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'];
 export const COLD_BELOW_F = 40;
@@ -181,6 +181,12 @@ export function christmasPhase(now) {
     return null;
 }
 
+// Day of the week in Smithfield: 0 Sunday ... 5 Friday.
+export function weekdayOf(now) {
+    const d = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(now);
+    return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(d);
+}
+
 // Fireworks nights: the Fourth of July from 9 pm, and New Year's Eve from 11
 // pm to 1 am. 'july4' or 'newyear', or null.
 export function fireworksNight(now) {
@@ -321,6 +327,7 @@ export async function run(deps) {
             ...[lightningFor(conditions, now)].filter(Boolean),
             ...fireworksFor(conditions, fireworksNight(now), now),
             ...(christmas ? [] : flybysFor(conditions, now)),
+            ...frontCornerFor(conditions, { weekday: weekdayOf(now), hour: localHour(now) }),
             ...flyingLeavesFor(conditions, seasonOf(now), now),
             // the smoke, then Santa in front of it
             ...(christmas && christmasPhase(now)?.phase === 'parked' ? [] : [smokeFor(conditions)].filter(Boolean)),

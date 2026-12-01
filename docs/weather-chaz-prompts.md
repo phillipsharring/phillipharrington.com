@@ -74,7 +74,8 @@ THE FULL LIST (for context; do only the CURRENT INSTRUCTION)
 [ ] 24 flying-leaves-sprites.png
 [ ] 25 lightning-sprites.png
 [ ] 26 glow-map.png: what gives off light at night
-[ ] 27 tree-spring-wind.png: the blossom tree in the wind
+[x] 27 tree-spring-wind.png: the blossom tree in the wind
+[ ] 28 trash-cans.png: the garbage and recycling carts at the curb
 ```
 
 ---
@@ -432,4 +433,19 @@ pale-pink blossoms), all swept the same way the leaves in tree-day-wind.png
 are swept, and a stream of petals blowing off it in the same direction.
 Same line weight and colors as tree-spring.png. Transparent background.
 Save as tree-spring-wind.png.
+```
+
+### 28. trash-cans.png
+
+Attach: day-base.png, fence.png (or a crop of the front fence from day-base.png).
+
+```
+Draw two wheeled curbside carts standing side by side, close together, as
+they'd stand at the curb on trash day: a dark green trash cart and a blue
+recycling cart, lids closed, wheels toward the viewer, seen from the front
+and a little to the side, in the storybook style of day-base.png (bold ink
+outlines, flat colors, fine hatching). They stand on the ground just in
+front of the white front fence, very close to the viewer, so they're big:
+about 150 px tall. Flat daylight, no shadow, nothing else drawn (no ground,
+no fence). Transparent background. Save as trash-cans.png.
 ```
