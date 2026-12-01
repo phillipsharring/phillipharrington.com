@@ -69,7 +69,11 @@ Numbers the code works out, which several layers read:
    Gaps behind cut-out pieces (the yard under the house) still need a fill.
 2. Make the windows see-through (for interiors).
 3. A scene file: each layer's file, position, anchor and when it shows.
-4. Move drawing into the Lambda (it already has sharp): render the first
+   (First pass, 2026-12-01: the build records each picture's recipe as
+   steps in `manifest.json`, and exports the parts. Masks: done.)
+4. (Started 2026-12-01: the Lambda draws the backgrounds from the steps,
+   `cloud/weather/scene.mjs`, with sunrise, sunset, the lights at dusk and
+   Venus on top.) Move drawing into the Lambda (it already has sharp): render the first
    time a state shows up, keep it, reuse it. The 70 prebuilt files go away.
 
 Prompting Chaz (all of them written out in `weather-chaz-prompts.md`): the format that works is repeated context, then

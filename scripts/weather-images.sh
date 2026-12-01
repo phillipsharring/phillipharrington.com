@@ -310,10 +310,28 @@ moon_strip() {
 # from then on, layers go to the over, and grades (modulate, sky) are
 # recorded so the Lambda can grade the things to match.
 
+# The scene: each picture's recipe is also recorded as steps (the manifest's
+# "steps"), naming parts exported to img/weather/parts/, so the Lambda can
+# draw the picture itself (cloud/weather/scene.mjs):
+#   ["base", part]                       start the under from a base
+#   ["sky", top, bottom, mask, [b, s]]   a gradient through a sky mask, then
+#                                        the whole under modulated
+#   ["modulate", [b, s]]                 the under modulated (HSL, percent)
+#   ["over", part, "under"|"front"]      a full-frame layer over one of the two
+#   ["sprite", part, x, y]               a sprite on the under, top-left at x, y
+STEPS=()
+step() { STEPS+=("$1"); }
+part() { # file: export it as a part (once), echo its name
+    local n; n=$(basename "$1" .png)
+    case "$1" in "$C"/*) n="c-$n" ;; esac # the cache's own (snow-night is both)
+    echo "$n	$1" >>"$C/parts.txt"; echo "$n"
+}
+
 W=""; O=""; SPLIT=""; THINGS=(); GRADE=()
 start() {
     W="$C/work.png"; O="$C/work-over.png"; cp "$1" "$W"; magick -size $S xc:none -type TrueColorAlpha PNG32:"$O"
-    SPLIT=""; THINGS=(); GRADE=()
+    SPLIT=""; THINGS=(); GRADE=(); STEPS=()
+    step "[\"base\",\"$(part "$1")\"]"
     # which sky mask fits this base (the manifest's "sky")
     local sky
     case "$(basename "$1")" in
@@ -329,15 +347,27 @@ graded() { [ -z "$SPLIT" ] || GRADE+=("$1"); }
 sky() { # gradient-top gradient-bottom mask modulate
     magick "$W" \( -size $S gradient:"$1"-"$2" \) \( "$3" -blur 0x1 \) -composite -modulate "$4" "$W"
     graded "$4"
+    local m; m=$(basename "$3" .png); m=${m#mask-}
+    step "[\"sky\",\"$1\",\"$2\",\"$m\",[$4]]"
 }
-modulate() { magick "$W" -modulate "$1" "$W"; graded "$1"; }
+modulate() { magick "$W" -modulate "$1" "$W"; graded "$1"; step "[\"modulate\",[$1]]"; }
 # (PNG32: an empty over would otherwise be saved grey, and stay grey)
-over() { local t; t=$(target); magick "$t" "$1" -compose over -composite PNG32:"$t"; }
-calm_tree() { local t; t=$(target); magick "$t" \( "$1" -resize 65% \) -geometry -10-101 -compose over -composite PNG32:"$t"; }
-wind_tree() { local t; t=$(target); magick "$t" \( "$1" -resize 72.7% \) -geometry +36-55 -compose over -composite PNG32:"$t"; }
+over() {
+    local t; t=$(target); magick "$t" "$1" -compose over -composite PNG32:"$t"
+    step "[\"over\",\"$(part "$1")\",\"$([ -n "$SPLIT" ] && echo front || echo under)\"]"
+}
+# trees are placed once, full frame, as parts of their own
+placed_tree() { # file resize geometry how
+    local p; p="$C/$(basename "$1" .png)-$4.png"
+    fresh "$p" "$1" || magick -size $S xc:none \( "$1" -resize "$2" \) -geometry "$3" -compose over -composite PNG32:"$p"
+    over "$p"
+}
+calm_tree() { placed_tree "$1" 65% -10-101 calm; }
+wind_tree() { placed_tree "$1" 72.7% +36-55 wind; }
 sprite() { # file x bottom-y: on the under, its bottom edge at bottom-y (no shadow)
     local f=$1 x=$2 by=$3 h; h=$(magick "$f" -format %h info:)
     magick "$W" "$f" -geometry +"$x"+$((by - h)) -compose over -composite "$W"
+    step "[\"sprite\",\"$(part "$f")\",$x,$((by - h))]"
 }
 thing() { SPLIT=1; THINGS+=("$1"); }
 tint_of() { local t=${1#-}; echo "${t:-day}"; }
@@ -437,10 +467,11 @@ build() { # [season/]name
     mkdir -p "$(dirname "$OUT/$1")" "$(dirname "$OUT/over/$1")" "$C/manifest"
     cwebp -quiet -q 82 -m 6 "$W" -o "$OUT/$1.webp"
     cwebp -quiet -q 82 -alpha_q 90 -m 6 -exact "$O" -o "$OUT/over/$1.webp"
-    local things grade="" g
+    local things grade="" g steps
     things=$(IFS=,; echo "${THINGS[*]}")
+    steps=$(IFS=,; echo "${STEPS[*]}")
     for g in "${GRADE[@]+"${GRADE[@]}"}"; do grade+="${grade:+,}[${g}]"; done
-    printf '{%s,"grade":[%s]}\n' "$things" "$grade" >"$C/manifest/${1//\//--}.json"
+    printf '{%s,"grade":[%s],"steps":[%s]}\n' "$things" "$grade" "$steps" >"$C/manifest/${1//\//--}.json"
     magick "$W" "$O" -compose over -composite -resize 25% -gravity northwest -font "$FONT" -pointsize 14 -fill white -undercolor '#000a' \
         -annotate +4+4 " $1 " "$C/thumb-${1//\//-}.png"
 }
@@ -484,7 +515,14 @@ if [ -f "$OUT/summer/day-clear.webp" ]; then
     cp "$OUT/summer/day-clear.webp" "$OUT/default.webp"; cp "$OUT/over/summer/day-clear.webp" "$OUT/over/default.webp"
     cp "$C/manifest/summer--day-clear.json" "$C/manifest/default.json"
 fi
-# what each picture has: its yard things and its grades, for the Lambda
+# the parts the steps name, for the Lambda (only the ones that changed)
+mkdir -p "$OUT/parts"
+if [ -f "$C/parts.txt" ]; then
+    sort -u "$C/parts.txt" | while IFS='	' read -r n f; do
+        fresh "$OUT/parts/$n.webp" "$f" || cwebp -quiet -q 85 -alpha_q 90 -m 6 -exact "$f" -o "$OUT/parts/$n.webp"
+    done
+fi
+# what each picture has: its yard things, its grades and its steps, for the Lambda
 {
     echo "{"; first=1
     for f in "$C"/manifest/*.json; do

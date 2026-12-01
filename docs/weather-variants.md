@@ -145,7 +145,12 @@ the two layers (`cloud/weather/things.mjs`, `render.mjs`), in spots it picks:
   (`venusPosition()`, `venusFor()`). The real one is out of frame (we look
   north); it's a storybook.
 
-Then it lays the moon in, and the over on top. It draws only when something
+Then it lays the moon in, and the over on top. The background itself is drawn from the
+scene: as the build makes each picture it records the recipe as steps
+(`"steps"` in `manifest.json`: base, sky, modulate, over, sprite) naming the
+parts it used, exported to `img/weather/parts/`; the Lambda follows the steps
+(`cloud/weather/scene.mjs`) and gets the same picture, within a couple of
+levels in 255. If that fails, it uses the prebuilt layers, which stay. It draws only when something
 changed. `node cloud/weather/preview.mjs <variant> <iso time> <out>` draws
 one locally. Sprites are in `img/weather/things/`.
 
@@ -208,10 +213,11 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
 - **Spring:** a `spring/` folder (`tree-spring`) and a date in `seasonOf()`.
 - **Lightning, chimney smoke (cold), wisps (windy), flying leaves (fall
   wind), fireworks (July 4th, New Year's), fly-bys.**
-- **The whole thing drawn by the Lambda** (`weather-layers.md`): today the
-  backgrounds are still prebuilt by the script (the 70 stay, for now); next
-  is a scene file, light as a grade plus the glow map, fog and rain between
-  depth planes.
+- **The whole thing drawn by the Lambda** (`weather-layers.md`): the Lambda
+  draws the backgrounds from the recorded steps now (the 70 prebuilt stay,
+  as the fallback). Next: write the scene by hand instead of recording it,
+  cut the bases apart with the masks, the interiors through the windows,
+  fog and rain between depth planes.
 
 **Small tweaks:**
 

@@ -86,20 +86,41 @@ async function readManifest() {
     return bytes ? JSON.parse(bytes.toString('utf8')) : null;
 }
 
-// The things' sprites, kept between runs while the Lambda stays warm.
-const sprites = new Map();
-async function sprite(file) {
-    if (!sprites.has(file)) sprites.set(file, await getBytes(`${PREFIX}things/${file}.png`));
-    return sprites.get(file);
+// The things' sprites, the scene's parts and the sky masks, kept between runs
+// while the Lambda stays warm.
+const kept = new Map();
+async function keep(key) {
+    if (!kept.has(key)) kept.set(key, await getBytes(key));
+    return kept.get(key);
+}
+const sprite = (file) => keep(`${PREFIX}things/${file}.png`);
+const part = (name) => keep(`${PREFIX}parts/${name}.webp`);
+const mask = (name) => keep(`${PREFIX}masks/${name}.png`);
+
+// The background: drawn from the scene's steps, or the prebuilt layers if
+// there are no steps or drawing them fails.
+async function background(drawing) {
+    if (drawing.steps) {
+        try {
+            const { drawBackground } = await import('./scene.mjs');
+            return await drawBackground(drawing.steps, { part, mask });
+        } catch (err) {
+            console.log('weather: scene failed, prebuilt background', err.message);
+        }
+    }
+    const [under, over] = await Promise.all([
+        getBytes(`${PREFIX}${drawing.variant}.webp`),
+        getMaybe(`${PREFIX}over/${drawing.variant}.webp`),
+    ]);
+    return { under, over };
 }
 
 async function draw(drawing) {
     const { render } = await import('./render.mjs');
-    const [under, over, strip, skyMask, lights] = await Promise.all([
-        getBytes(`${PREFIX}${drawing.variant}.webp`),
-        getMaybe(`${PREFIX}over/${drawing.variant}.webp`),
+    const [{ under, over }, strip, skyMask, lights] = await Promise.all([
+        background(drawing),
         drawing.moon === null ? null : getBytes(`${PREFIX}moon-strip.png`),
-        (drawing.light || drawing.venus) && drawing.sky ? getMaybe(`${PREFIX}masks/${drawing.sky}.png`) : null,
+        (drawing.light || drawing.venus) && drawing.sky ? mask(drawing.sky).catch(() => null) : null,
         drawing.lamps ? getMaybe(`${PREFIX}lights.webp`) : null,
     ]);
     const body = await render({

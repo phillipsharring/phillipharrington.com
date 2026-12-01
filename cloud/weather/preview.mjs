@@ -12,6 +12,7 @@ import path from 'node:path';
 import { lampsFor, layout, lightFor, shadowVector, sunPosition, venusFor, venusPosition } from './things.mjs';
 import { MOON, moonPhase } from './app.mjs';
 import { render } from './render.mjs';
+import { drawBackground } from './scene.mjs';
 
 const [variant, iso, out, galeSince = null] = process.argv.slice(2);
 if (!variant || !iso || !out) {
@@ -31,9 +32,17 @@ const light = variant === 'christmas' ? null : lightFor(day ? 'day' : 'night', s
 const things = layout(entry, { now, galeSince });
 const cell = !day && clear ? moonPhase(now) : null;
 
+// the background from the scene's steps (PREBUILT=1: the build's layers instead)
+const bg =
+    entry?.steps && !process.env.PREBUILT
+        ? await drawBackground(entry.steps, {
+              part: (n) => readFile(`${dir}/parts/${n}.webp`),
+              mask: (n) => readFile(`${dir}/masks/${n}.png`),
+          })
+        : { under: await readFile(`${dir}/${variant}.webp`), over: await readFile(`${dir}/over/${variant}.webp`).catch(() => null) };
 const body = await render({
-    under: await readFile(`${dir}/${variant}.webp`),
-    over: await readFile(`${dir}/over/${variant}.webp`).catch(() => null),
+    under: bg.under,
+    over: bg.over,
     moon: cell === null ? null : { strip: await readFile(`${dir}/moon-strip.png`), cell, size: MOON.cell, x: MOON.x, y: MOON.y },
     things,
     sprite: (file) => readFile(`${dir}/things/${file}.png`),

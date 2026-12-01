@@ -285,6 +285,7 @@ export async function run(deps) {
         moon: christmas ? null : moonCell(conditions, now),
         things: layout(entry, { now, galeSince }),
         grade: entry.grade || [],
+        steps: entry.steps || null,
         shadow: day && conditions.sky === 'clear' ? shadowVector(sun) : null,
         daylight: day,
         light: christmas ? null : lightFor(conditions.time, conditions.sky, sun),
