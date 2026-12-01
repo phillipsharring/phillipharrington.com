@@ -61,8 +61,9 @@ Numbers the code works out, which several layers read:
 
 ## Getting there without a rebuild
 
-1. Cut the existing bases apart with **marker masks**, the way the grass mask
-   works: one fixed prompt, "same picture, paint the [house / far bushes /
+1. Cut the existing bases apart with **marker masks** (the script already uses
+   magenta as its own internal marker for the sky and grass masks; asking
+   Chaz to paint it is new and untested): one fixed prompt, "same picture, paint the [house / far bushes /
    patio / front fence] solid magenta, change nothing else." Only the
    bracket changes. The script cuts with the mask; Chaz never draws edges.
    Gaps behind cut-out pieces (the yard under the house) still need a fill.
