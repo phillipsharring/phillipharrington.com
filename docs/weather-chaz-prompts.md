@@ -351,17 +351,21 @@ background. Save as tree-spring.png.
 
 ### 22. front-snow.png, front-puddles.png
 
-Attach: day-base.png, fallen-leaves-cropped.png.
+Attach: day-base.png, fallen-leaves-cropped.png, snow-day.png.
 
 ```
-Two full-canvas layers for the ground in front of the fence, laid out like
-fallen-leaves-cropped.png (along the very bottom of the picture):
-- front-snow.png: a soft snow bank along the bottom, drifting up against
-  the fence a little
-- front-puddles.png: three or four rain puddles on the ground along the
-  bottom, reflecting a little sky
-Transparent everywhere else. Two files.
+Draw ONLY a snow bank on the ground along the very bottom of the picture,
+in front of the fence, laid out like fallen-leaves-cropped.png: a soft,
+lumpy line of snow, about 40 to 90 px tall, across the full width, the
+look of the snow in snow-day.png.
+Do NOT draw the fence, or any part of it: no posts, rails, pickets or
+outlines. The fence is a separate layer that goes on top of this one. Where
+the fence stands, leave it transparent. If any fence shows up, it's wrong.
+Transparent everywhere except the snow. 2172x724. Save as front-snow.png.
 ```
+
+For front-puddles.png (done, kept): three or four rain puddles along the
+bottom, reflecting a little sky, no fence.
 
 ### 23. wisps-2.png
 
