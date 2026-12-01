@@ -219,7 +219,6 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
   `fireworks-sprites`, `lightning-sprites` (the thinner one).
 - Yard: `yard`, `yard-wet`, `yard-frost`, `front-puddles`,
   `yard-things-sprites` (snowman, rake).
-- House: (all in)
 - Trees and wind: `tree-spring`, `wisps-2`, `flying-leaves-sprites`.
 - Masks: all six line up with `day-base.png` and are good (`mask-far`'s
   retry got the side fences; `mask-house`'s chimney filled in by hand).
