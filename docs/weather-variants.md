@@ -169,10 +169,12 @@ the two layers (`cloud/weather/things.mjs`, `render.mjs`), in spots it picks:
 - **The house's lights** come on at dusk on the day pictures (Chaz's
   `glow-map`, `img/weather/lights.webp`): from nothing with the sun 4° up to
   full at 2° down, whatever the weather (`lampsFor()`).
-- **The real stars** on clear nights (`stars.mjs`): about a hundred of the
-  brighter stars around the northern sky, placed for the date and time
-  (J2000; precession is going a bit too far), laid out by a stereographic
-  projection looking north, a third of the way up over Polaris. Polaris
+- **The real stars** on clear nights (`stars.mjs`): about 180 of the
+  brighter stars, typed in, placed for the date and time (J2000; precession
+  is going a bit too far), laid out Mercator-style: the horizon flat along
+  the treeline, north in the middle, Polaris a third of the way down. The
+  frame is so wide it takes in most of the horizon, out to the
+  south-southwest and south-southeast at the edges. Polaris
   stays put; the Big Dipper and Cassiopeia wheel around it through the night
   and the year. Fewer in twilight. Clear-night backgrounds have no painted
   stars any more (`night_clear_sky`).

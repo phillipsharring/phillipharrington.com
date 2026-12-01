@@ -4,11 +4,10 @@
 //
 // The catalog is J2000 (right ascension in hours, declination in degrees,
 // visual magnitude). Precession moves it about a degree every 72 years; that's
-// going a bit too far. The picture looks north (azimuth VIEW_AZ), so the sky
-// is laid out with a stereographic projection centered a third of the way up
-// over Polaris: shapes keep their look, the Big Dipper wheels around the pole
-// through the night and the year, and stars near the horizon slip behind the
-// trees (the sky mask hides them).
+// going a bit too far. The picture looks north (azimuth VIEW_AZ); see
+// project() for the layout. The Big Dipper wheels around the pole through the
+// night and the year, and stars near the horizon slip behind the trees (the
+// sky mask hides them).
 import { LAT, LON, VIEW_AZ } from './things.mjs';
 
 // [name, RA hours, Dec degrees, magnitude]
@@ -58,6 +57,46 @@ export const STARS = [
     // Gemini, Taurus, Lynx, Canes Venatici
     ['Castor', 7.577, 31.89, 1.6], ['Pollux', 7.755, 28.03, 1.2], ['Elnath', 5.438, 28.61, 1.7],
     ['Alcyone', 3.791, 24.11, 2.9], ['alpha Lyn', 9.351, 34.39, 3.1], ['Cor Caroli', 12.934, 38.32, 2.9],
+    // the rest of the Pleiades, Taurus
+    ['Electra', 3.747, 24.11, 3.7], ['Atlas', 3.819, 24.05, 3.6], ['Maia', 3.764, 24.37, 3.9],
+    ['Merope', 3.772, 23.95, 4.1], ['Taygeta', 3.753, 24.47, 4.3], ['Aldebaran', 4.599, 16.51, 0.9],
+    ['zeta Tau', 5.627, 21.14, 3.0], ['Ain', 4.477, 19.18, 3.5], ['theta2 Tau', 4.478, 15.87, 3.4],
+    ['gamma Tau', 4.33, 15.63, 3.6], ['lambda Tau', 4.011, 12.49, 3.4],
+    // Orion, the Dogs, Hydra
+    ['Betelgeuse', 5.919, 7.41, 0.5], ['Rigel', 5.242, -8.2, 0.1], ['Bellatrix', 5.419, 6.35, 1.6],
+    ['Mintaka', 5.533, -0.3, 2.2], ['Alnilam', 5.603, -1.2, 1.7], ['Alnitak', 5.679, -1.94, 1.8],
+    ['Saiph', 5.796, -9.67, 2.1], ['Meissa', 5.585, 9.93, 3.4], ['Procyon', 7.655, 5.22, 0.4],
+    ['Gomeisa', 7.453, 8.29, 2.9], ['Sirius', 6.752, -16.72, -1.5], ['Alphard', 9.46, -8.66, 2.0],
+    // Gemini, Cancer
+    ['Alhena', 6.629, 16.4, 1.9], ['Mebsuta', 6.383, 25.13, 3.0], ['Tejat', 6.383, 22.51, 2.9],
+    ['Propus', 6.248, 22.51, 3.3], ['Wasat', 7.335, 21.98, 3.5], ['Mekbuda', 7.068, 20.57, 3.8],
+    ['kappa Gem', 7.741, 24.4, 3.6], ['Alzirr', 6.755, 12.9, 3.4], ['Al Tarf', 8.275, 9.19, 3.5],
+    ['Asellus Australis', 8.745, 18.15, 3.9],
+    // Leo, Virgo, Coma
+    ['Regulus', 10.14, 11.97, 1.4], ['Denebola', 11.818, 14.57, 2.1], ['Algieba', 10.333, 19.84, 2.0],
+    ['Zosma', 11.235, 20.52, 2.6], ['Chertan', 11.237, 15.43, 3.3], ['Adhafera', 10.278, 23.42, 3.4],
+    ['epsilon Leo', 9.764, 23.77, 3.0], ['Rasalas', 9.879, 26.01, 3.9], ['eta Leo', 10.122, 16.76, 3.5],
+    ['Spica', 13.42, -11.16, 1.0], ['Vindemiatrix', 13.036, 10.96, 2.8], ['Porrima', 12.694, -1.45, 2.7],
+    ['Minelauva', 12.927, 3.4, 3.4], ['beta Com', 13.198, 27.88, 4.3],
+    // Pegasus, Andromeda, Aries, Triangulum, Cetus
+    ['Markab', 23.079, 15.21, 2.5], ['Algenib', 0.22, 15.18, 2.8], ['Enif', 21.736, 9.88, 2.4],
+    ['Homam', 22.691, 10.83, 3.4], ['Matar', 22.717, 30.22, 2.9], ['Sadalbari', 22.833, 24.6, 3.5],
+    ['Biham', 22.17, 6.2, 3.5], ['delta And', 0.655, 30.86, 3.3], ['Hamal', 2.12, 23.46, 2.0],
+    ['Sheratan', 1.911, 20.81, 2.6], ['Mesarthim', 1.892, 19.29, 3.9], ['beta Tri', 2.159, 34.99, 3.0],
+    ['Mothallah', 1.885, 29.58, 3.4], ['Menkar', 3.038, 4.09, 2.5], ['Diphda', 0.727, -17.99, 2.0],
+    // Aquila, Delphinus, Sagitta, Ophiuchus, Serpens, more Hercules
+    ['Altair', 19.846, 8.87, 0.8], ['Tarazed', 19.771, 10.61, 2.7], ['Alshain', 19.922, 6.41, 3.7],
+    ['zeta Aql', 19.09, 13.86, 3.0], ['delta Aql', 19.425, 3.11, 3.4], ['lambda Aql', 19.104, -4.88, 3.4],
+    ['Rotanev', 20.626, 14.6, 3.6], ['Sualocin', 20.661, 15.91, 3.8], ['gamma Sge', 19.979, 19.49, 3.5],
+    ['Rasalhague', 17.582, 12.56, 2.1], ['Cebalrai', 17.724, 4.57, 2.8], ['Yed Prior', 16.239, -3.69, 2.7],
+    ['zeta Oph', 16.619, -10.57, 2.6], ['eta Oph', 17.173, -15.72, 2.4], ['kappa Oph', 16.961, 9.38, 3.2],
+    ['Unukalhai', 15.738, 6.43, 2.6], ['Rasalgethi', 17.244, 14.39, 3.1], ['delta Her', 17.251, 24.84, 3.1],
+    ['mu Her', 17.774, 27.72, 3.4], ['epsilon Her', 17.005, 30.93, 3.9],
+    // a few more in the north
+    ['zeta Cyg', 21.216, 30.23, 3.2], ['iota Cyg', 19.495, 51.73, 3.8], ['kappa Cyg', 19.285, 53.37, 3.8],
+    ['alpha Lac', 22.521, 50.28, 3.8], ['beta Cam', 5.057, 60.44, 4.0], ['alpha Cam', 4.901, 66.34, 4.3],
+    ['38 Lyn', 9.314, 36.8, 3.8], ['rho Boo', 14.53, 30.37, 3.6], ['beta CrB', 15.464, 29.11, 3.7],
+    ['Chara', 12.562, 41.36, 4.3],
 ];
 
 // A star's altitude and azimuth (degrees) at a moment.
@@ -73,22 +112,24 @@ export function starPosition(raHours, decDeg, now, lat = LAT, lon = LON) {
     return { alt: alt / rad, az: ((az / rad) % 360 + 360) % 360 };
 }
 
-// The sky's layout in the picture: the center of the projection (looking
-// north, 32° up) lands at CENTER; F sets the scale so the horizon straight
-// ahead falls behind the treeline.
-export const CENTER = { x: 1086, y: 150, alt: 32 };
-export const F = 429;
+// The sky's layout in the picture: a Mercator projection, so the horizon is
+// flat along the treeline (HORIZON) and shapes keep their look. Azimuth runs
+// left to right, north (well, VIEW_AZ) in the middle; K sets the scale so
+// Polaris, 35° up, sits about a third of the way down. The picture is very
+// wide for how high the pole is, so it takes in most of the horizon: the
+// edges look out to the south-southwest and south-southeast. It's a
+// storybook.
+export const CENTER_X = 1086;
+export const HORIZON = 400;
+export const K = 408;
 export function project({ alt, az }) {
     const rad = Math.PI / 180;
-    const a = alt * rad;
-    const a0 = CENTER.alt * rad;
+    if (alt < 0 || alt > 85) return null;
     const dz = ((((az - VIEW_AZ) % 360) + 540) % 360 - 180) * rad;
-    const cosc = Math.sin(a0) * Math.sin(a) + Math.cos(a0) * Math.cos(a) * Math.cos(dz);
-    if (cosc < -0.2) return null; // behind us
-    const k = 2 / (1 + cosc);
-    const x = CENTER.x + F * k * Math.cos(a) * Math.sin(dz);
-    const y = CENTER.y - F * k * (Math.cos(a0) * Math.sin(a) - Math.sin(a0) * Math.cos(a) * Math.cos(dz));
-    return { x, y };
+    return {
+        x: CENTER_X + K * dz,
+        y: HORIZON - K * Math.log(Math.tan(Math.PI / 4 + (alt * rad) / 2)),
+    };
 }
 
 // The stars to draw: above the horizon, inside the picture, and bright enough
