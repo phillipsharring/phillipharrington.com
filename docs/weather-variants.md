@@ -209,7 +209,7 @@ the two layers (`cloud/weather/things.mjs`, `render.mjs`), in spots it picks:
 - **The house's lights** come on at dusk on the day pictures (Chaz's
   `glow-map`, `img/weather/lights.webp`): from nothing with the sun 4° up to
   full at 2° down, whatever the weather (`lampsFor()`).
-- **The real stars** on clear nights (`stars.mjs`): about 210 of the
+- **The real stars** on clear nights (`stars.mjs`): about 230 of the
   brighter stars, typed in, placed for the date and time (J2000; precession
   is going a bit too far), laid out Mercator-style: the horizon flat along
   the treeline, north in the middle, Polaris a third of the way down. The
@@ -218,6 +218,14 @@ the two layers (`cloud/weather/things.mjs`, `render.mjs`), in spots it picks:
   stays put; the Big Dipper and Cassiopeia wheel around it through the night
   and the year. Fewer in twilight. Clear-night backgrounds have no painted
   stars any more (`night_clear_sky`).
+- **The planets:** Mars, Jupiter and Saturn, worked out from their orbits
+  (`planetPositions()`), drawn bigger than the stars, in their colors, with a
+  glow: red Mars, bright Jupiter, pale-gold Saturn. Where the real one is in
+  open sky, there; otherwise (mostly: they ride the southern sky, high or
+  behind us), like Venus, in the open sky on its side, east on the right,
+  west on the left, as high as it really is. From the sun 4° down.
+  `planetsFor()`. The colored stars have a touch of color (Arcturus,
+  Aldebaran, Betelgeuse, Antares orange; Vega, Rigel, Sirius blue-white).
 - **Venus** on clear evenings and mornings while it's up and the sun is down:
   the evening star on the left, between the tree and the house; the morning
   star on the right, over the trees; as high as it really is
@@ -272,8 +280,6 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
 
 **Ideas:**
 
-- **Stars, more:** a bigger catalog (fainter stars), a little color (Capella
-  and Arcturus are yellow-orange), the planets that rise into view.
 - **The whole thing drawn by the Lambda** (`weather-layers.md`): the Lambda
   draws the backgrounds from the recorded steps now (the 70 prebuilt stay,
   as the fallback). Next: write the scene by hand instead of recording it,

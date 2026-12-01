@@ -101,7 +101,9 @@ export async function render({
 async function starfield(stars, skyMask) {
     const { width, height } = await sharp(skyMask).metadata();
     const dots = stars
-        .map(({ x, y, r, a }) => `<circle cx="${x}" cy="${y}" r="${r}" fill="rgb(255,252,236)" fill-opacity="${a}"/>`)
+        .map(({ x, y, r, a, c = 'rgb(255,252,236)', planet }) =>
+            (planet ? `<circle cx="${x}" cy="${y}" r="${r * 2.4}" fill="${c}" fill-opacity="0.3"/>` : '') +
+            `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" fill-opacity="${a}"/>`)
         .join('');
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
         <filter id="s"><feGaussianBlur stdDeviation="0.6"/></filter><g filter="url(#s)">${dots}</g></svg>`;

@@ -12,7 +12,7 @@ import path from 'node:path';
 import { extraSteps, fireworksFor, flybysFor, flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
 import { MOON, moonPhase, christmasPhase, fireworksNight } from './app.mjs';
 import { render } from './render.mjs';
-import { starsFor } from './stars.mjs';
+import { planetsFor, starsFor } from './stars.mjs';
 import { drawBackground } from './scene.mjs';
 
 const [variant, iso, out, galeSince = null] = process.argv.slice(2);
@@ -82,7 +82,8 @@ const body = await render({
     skyMask: entry?.sky ? await readFile(`${dir}/masks/${entry.sky}.png`) : null,
     lamps: day && /day/.test(entry?.sky || '') ? { image: await readFile(`${dir}/lights.webp`), level: lampsFor('day', sun) } : null,
     venus: variant === 'christmas' ? null : venusFor(day ? 'day' : 'night', sky, sun, venusPosition(now)),
-    stars: day ? [] : clear ? starsFor(now, sun) : sky === 'cloudy' ? starsFor(now, sun).map((s) => ({ ...s, a: s.a * 0.55 })) : [],
+    stars: day ? [] : clear ? [...starsFor(now, sun), ...planetsFor(now, sun)]
+        : sky === 'cloudy' ? [...starsFor(now, sun), ...planetsFor(now, sun)].map((s) => ({ ...s, a: s.a * 0.55 })) : [],
 });
 await writeFile(out, body);
 console.log(variant, iso, JSON.stringify(light), things.map((t) => `${t.file}@${t.x},${t.y}`).join(' '));

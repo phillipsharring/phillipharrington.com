@@ -34,7 +34,7 @@
 // so a picture stays up for a whole hour instead of flipping every run. The
 // dogs stay in when it's cold: .dogs alternates are skipped under 40°F.
 
-import { starsFor } from './stars.mjs';
+import { planetsFor, starsFor } from './stars.mjs';
 import { extraSteps, fireworksFor, flybysFor, isFrost, isWet, flyingLeavesFor, lampsFor, layout, lightFor, lightningFor, santaFor, seedOf, shadowVector, smokeFor, sunPosition, venusFor, venusPosition } from './things.mjs';
 
 export const SKIES = ['clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'];
@@ -340,8 +340,8 @@ export async function run(deps) {
         venus: christmas ? null : venusFor(conditions.time, conditions.sky, sun, venusPosition(now)),
         stars:
             christmas || conditions.time !== 'night' ? []
-            : conditions.sky === 'clear' ? starsFor(now, sun)
-            : conditions.sky === 'cloudy' ? starsFor(now, sun).map((s) => ({ ...s, a: Math.round(s.a * 55) / 100 }))
+            : conditions.sky === 'clear' ? [...starsFor(now, sun), ...planetsFor(now, sun)]
+            : conditions.sky === 'cloudy' ? [...starsFor(now, sun), ...planetsFor(now, sun)].map((s) => ({ ...s, a: Math.round(s.a * 55) / 100 }))
             : [],
         sky: entry.sky || null,
     };

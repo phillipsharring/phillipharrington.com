@@ -164,3 +164,15 @@ test('frost: 34°F or colder before 10 am, clear or cloudy, not wet', async () =
     const out = extraSteps([['base', 'day-base']], { frost: true });
     assert.deepEqual(out.map((s) => s[1]), ['day-base', 'c-yard-frost-day', 'c-fence-front-day']);
 });
+
+test('planets: where they are (Jupiter in Leo, Saturn in Pisces, late 2026), and in the open sky', async () => {
+    const { planetPositions, planetsFor } = await import('./stars.mjs');
+    const at = new Date('2026-12-02T05:00:00Z');
+    const p = Object.fromEntries(planetPositions(at).map((x) => [x.name, x]));
+    assert.ok(p.Jupiter.raHours > 9 && p.Jupiter.raHours < 11, `Jupiter RA ${p.Jupiter.raHours}`);
+    assert.ok(p.Saturn.raHours > 0 && p.Saturn.raHours < 1.5, `Saturn RA ${p.Saturn.raHours}`);
+    const drawn = planetsFor(at, { alt: -30 });
+    assert.deepEqual(drawn.map((x) => x.planet).sort(), ['Jupiter', 'Mars', 'Saturn']);
+    for (const d of drawn) assert.ok(d.x > 470 && d.y > 30 && d.y < 260, `${d.planet} at ${d.x},${d.y}`);
+    assert.deepEqual(planetsFor(at, { alt: 2 }), []); // too light out
+});

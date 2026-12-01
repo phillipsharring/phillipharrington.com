@@ -110,7 +110,27 @@ export const STARS = [
     ['Kaus Australis', 18.403, -34.38, 1.8], ['Nunki', 18.921, -26.3, 2.0], ['Kaus Borealis', 18.466, -25.42, 2.8],
     ['Deneb Algedi', 21.784, -16.13, 2.9], ['Dabih', 20.35, -14.78, 3.1], ['Sadalsuud', 21.526, -5.57, 2.9],
     ['Sadalmelik', 22.096, -0.32, 3.0], ['Fomalhaut', 22.961, -29.62, 1.2],
+    // fainter ones, to fill in the shapes
+    ['eta Cyg', 19.938, 35.08, 3.9], ['pi And', 0.614, 33.72, 4.4], ['mu And', 0.946, 38.5, 3.9],
+    ['eta Cas', 0.818, 57.82, 3.4], ['lambda Gem', 7.301, 16.54, 3.6], ['iota Gem', 7.429, 27.8, 3.8],
+    ['upsilon Gem', 7.598, 26.9, 4.1], ['iota Leo', 11.398, 10.53, 4.0], ['delta Boo', 15.258, 33.31, 3.5],
+    ['lambda Her', 17.513, 26.11, 4.4], ['theta Her', 17.938, 37.25, 3.9], ['iota Her', 17.657, 46.01, 3.8],
+    ['tau Her', 16.33, 46.31, 3.9], ['sigma Her', 16.568, 42.44, 4.2], ['delta2 Lyr', 18.908, 36.9, 4.3],
+    ['zeta Lyr', 18.746, 37.61, 4.3], ['theta Aql', 20.188, -0.82, 3.2], ['eta Aql', 19.874, 1.01, 3.9],
+    ['theta Dra', 16.032, 58.56, 4.0], ['eta Cep', 20.755, 61.84, 3.4], ['epsilon Cep', 22.25, 57.04, 4.2],
+    ['Saclateni', 5.041, 41.08, 3.7], ['31 Lyn', 8.381, 43.19, 4.3],
 ];
+
+// A little color for the stars that have it (most are white enough):
+// orange giants, yellow ones, and the blue-white ones.
+const COLORS = {
+    Arcturus: 'rgb(255,214,170)', Aldebaran: 'rgb(255,200,160)', Betelgeuse: 'rgb(255,190,150)',
+    Antares: 'rgb(255,180,150)', Pollux: 'rgb(255,226,180)', Capella: 'rgb(255,240,200)',
+    Kochab: 'rgb(255,215,175)', Dubhe: 'rgb(255,228,190)', Schedar: 'rgb(255,222,185)', Mirach: 'rgb(255,205,170)',
+    Rigel: 'rgb(210,225,255)', Vega: 'rgb(220,232,255)', Deneb: 'rgb(230,238,255)', Sirius: 'rgb(220,232,255)',
+    Spica: 'rgb(210,225,255)', Regulus: 'rgb(220,230,255)', Altair: 'rgb(235,240,255)',
+};
+const WHITE = 'rgb(255,252,236)';
 
 // A star's altitude and azimuth (degrees) at a moment.
 export function starPosition(raHours, decDeg, now, lat = LAT, lon = LON) {
@@ -154,7 +174,7 @@ export function starsFor(now, sun) {
     const limit = !sun || sun.alt < -12 ? 5 : sun.alt < -9 ? 3.5 : sun.alt < -6 ? 2.2 : null;
     if (limit === null) return [];
     const out = [];
-    for (const [, ra, dec, mag] of STARS) {
+    for (const [name, ra, dec, mag] of STARS) {
         if (mag > limit) continue;
         const pos = starPosition(ra, dec, now);
         if (pos.alt < 0) continue;
@@ -165,7 +185,81 @@ export function starsFor(now, sun) {
             y: Math.round(p.y),
             r: Math.round(Math.max(1.4, 4.4 - 0.6 * mag) * 10) / 10,
             a: Math.round(Math.min(1, Math.max(0.5, 1.1 - 0.11 * mag)) * 100) / 100,
+            c: COLORS[name] || WHITE,
         });
+    }
+    return out;
+}
+
+// ---------------------------------------------------------------- the planets
+
+// Mars, Jupiter and Saturn, where they really are: each orbit (and the
+// Earth's) from its J2000 elements, Kepler's equation solved, the ecliptic
+// longitude seen from here, then placed like a star. Good to a degree or so
+// (their tilts out of the ecliptic are left out). Venus is set apart (in
+// things.mjs, a storybook evening and morning star); Mercury hugs the sun.
+// [name, a (AU), e, L0, L per century, perihelion longitude, its rate, color,
+// size, brightness]
+const PLANETS = [
+    ['Mars', 1.52368, 0.0934, -4.5534, 19140.3027, -23.9436, 0.4444, 'rgb(255,140,95)', 4.2, 1],
+    ['Jupiter', 5.2026, 0.04849, 34.3965, 3034.7461, 14.7285, 0.2125, 'rgb(255,246,222)', 5.4, 1],
+    ['Saturn', 9.55491, 0.05551, 49.9554, 1222.4936, 92.5989, -0.4189, 'rgb(255,228,165)', 4.4, 1],
+];
+const EARTH = [1.0, 0.01671, 100.4646, 35999.3724, 102.9377, 0.3236];
+
+// heliocentric ecliptic x, y (AU) of an orbit at T (Julian centuries)
+function orbit([a, e, L0, Lr, w0, wr], T) {
+    const rad = Math.PI / 180;
+    const w = (w0 + wr * T) * rad;
+    const M = ((((L0 + Lr * T) * rad - w) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    let E = M;
+    for (let i = 0; i < 8; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    const v = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+    const r = a * (1 - e * Math.cos(E));
+    return [r * Math.cos(v + w), r * Math.sin(v + w)];
+}
+
+// Each planet's place in the sky: altitude, azimuth and the right ascension
+// and declination it's at (from its ecliptic longitude).
+export function planetPositions(now) {
+    const rad = Math.PI / 180;
+    const T = (now / 86400000 + 2440587.5 - 2451545.0) / 36525;
+    const [ex, ey] = orbit(EARTH, T);
+    const eps = 23.439 * rad;
+    return PLANETS.map(([name, a, e, L0, Lr, w0, wr, color, size, bright]) => {
+        const [px, py] = orbit([a, e, L0, Lr, w0, wr], T);
+        const lon = Math.atan2(py - ey, px - ex);
+        const ra = Math.atan2(Math.cos(eps) * Math.sin(lon), Math.cos(lon));
+        const dec = Math.asin(Math.sin(eps) * Math.sin(lon));
+        const raHours = ((((ra / rad) % 360) + 360) % 360) / 15;
+        return { name, color, size, bright, raHours, dec: dec / rad, ...starPosition(raHours, dec / rad, now) };
+    });
+}
+
+// The planets to draw (with the stars), once it's dark enough (they're
+// bright: from the sun 4° down), when they're up. Where the real one lands
+// in the picture, there; most of the time it's high in the south, out of
+// frame (we look north), so, like Venus, it's set in the open sky on its side
+// (east on the right, west on the left), as high as it really is, and off
+// the moon. { x, y, r, a, c, planet }.
+const SIDE = { east: [1530, 1640, 1750], west: [650, 740, 830] };
+export function planetsFor(now, sun) {
+    if (sun && sun.alt > -4) return [];
+    const out = [];
+    const used = { east: 0, west: 0 };
+    for (const p of planetPositions(now)) {
+        if (p.alt < 3) continue;
+        // the real spot, if it's open sky: right of the tree, over the
+        // treeline, not up against the top, off the moon
+        let q = project(p);
+        const open = (o) => o && o.x > 470 && o.x < 2150 && o.y > 30 && o.y < 255 && !(o.x > 1760 && o.x < 1990 && o.y < 220);
+        if (!open(q)) {
+            const side = p.az < 180 ? 'east' : 'west';
+            const y = 250 - (Math.min(p.alt, 80) / 80) * 190;
+            const x = SIDE[side][used[side]++ % 3];
+            q = { x, y };
+        }
+        out.push({ x: Math.round(q.x), y: Math.round(q.y), r: p.size, a: p.bright, c: p.color, planet: p.name });
     }
     return out;
 }
