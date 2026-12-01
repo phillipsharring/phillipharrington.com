@@ -496,7 +496,9 @@ snow_layers() {
 screen() { magick "$W" "$1" -compose screen -composite "$W"; step "[\"screen\",\"$(part "$1")\"]"; }
 
 # skies
-# a clear night sky with no stars painted in: the Lambda puts the real ones up
+# a night sky with no stars painted in: the Lambda puts the real ones up (on
+# clear nights, and dimmer behind the clouds on cloudy ones; the other night
+# skies paint over the painted stars themselves)
 night_clear_sky() { sky '#00285d' '#00409c' "$C/mask-night.png" 100,100; }
 day_rain_sky() { sky '#7b8690' '#aab2b8' "$C/mask-day.png" 92,72; }
 night_rain_sky() { sky '#0e141e' '#212a38' "$C/mask-night.png" 95,85; }
@@ -529,8 +531,8 @@ build() { # [season/]name
         day-cloudy.raked) start day-base.png; raked; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; tree calm ;;
         day-cloudy-windy) start day-base.png; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; tree wind ;;
         day-cloudy-windy.dogs) start day-base.png; cushions ""; modulate 100,88; over "$C/clouds-day-sky.png"; dogs_run; tree wind ;;
-        night-cloudy) start night-base.png; leaves; cushions -night; over "$C/clouds-night-sky.png"; tree calm ;;
-        night-cloudy-windy) start night-base.png; cushions -night; over "$C/clouds-night-sky.png"; tree wind ;;
+        night-cloudy) start night-base.png; night_clear_sky; leaves; cushions -night; over "$C/clouds-night-sky.png"; tree calm ;;
+        night-cloudy-windy) start night-base.png; night_clear_sky; cushions -night; over "$C/clouds-night-sky.png"; tree wind ;;
 
         day-rain) start day-base.png; cushions ""; day_rain_sky; tree calm; over rain-day.png ;;
         day-rain-windy) start day-base.png; cushions ""; day_rain_sky; tree wind; over rain-day.png ;;

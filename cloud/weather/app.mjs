@@ -312,7 +312,11 @@ export async function run(deps) {
         light: christmas ? null : lightFor(conditions.time, conditions.sky, sun),
         lamps: entry.sky === 'day' || entry.sky === 'snow-day' ? lampsFor(conditions.time, sun) : 0,
         venus: christmas ? null : venusFor(conditions.time, conditions.sky, sun, venusPosition(now)),
-        stars: !christmas && conditions.time === 'night' && conditions.sky === 'clear' ? starsFor(now, sun) : [],
+        stars:
+            christmas || conditions.time !== 'night' ? []
+            : conditions.sky === 'clear' ? starsFor(now, sun)
+            : conditions.sky === 'cloudy' ? starsFor(now, sun).map((s) => ({ ...s, a: Math.round(s.a * 55) / 100 }))
+            : [],
         sky: entry.sky || null,
     };
     const key = drawing ? seedOf(JSON.stringify(drawing)).toString(36) : null;

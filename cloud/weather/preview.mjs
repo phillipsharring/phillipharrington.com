@@ -66,7 +66,7 @@ const body = await render({
     skyMask: entry?.sky ? await readFile(`${dir}/masks/${entry.sky}.png`) : null,
     lamps: day && /day/.test(entry?.sky || '') ? { image: await readFile(`${dir}/lights.webp`), level: lampsFor('day', sun) } : null,
     venus: variant === 'christmas' ? null : venusFor(day ? 'day' : 'night', sky, sun, venusPosition(now)),
-    stars: !day && clear ? starsFor(now, sun) : [],
+    stars: day ? [] : clear ? starsFor(now, sun) : sky === 'cloudy' ? starsFor(now, sun).map((s) => ({ ...s, a: s.a * 0.55 })) : [],
 });
 await writeFile(out, body);
 console.log(variant, iso, JSON.stringify(light), things.map((t) => `${t.file}@${t.x},${t.y}`).join(' '));
