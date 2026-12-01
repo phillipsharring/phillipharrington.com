@@ -4,7 +4,9 @@
 //
 // Environment:
 //   BUCKET      the site bucket (phillipharrington.com)
-//   STATION     NWS station id, default KJNX (Smithfield, Johnston County Airport)
+//   STATIONS    NWS station ids, in order, default KJNX (Smithfield, Johnston
+//               County Airport), then KHRJ (Harnett County), KGSB (Goldsboro),
+//               KRDU (Raleigh-Durham): when one's report is stale, the next
 //   USER_AGENT  NWS asks automated clients to identify themselves
 //
 // Writes, both with a 5-minute cache so CloudFront and browsers keep up:
@@ -24,22 +26,44 @@ import {
     PutObjectCommand,
     CopyObjectCommand,
 } from '@aws-sdk/client-s3';
-import { run, MOON } from './app.mjs';
+import { run, MOON, STALE_AFTER_MINUTES } from './app.mjs';
 
 const env = process.env;
 const BUCKET = env.BUCKET;
-const STATION = env.STATION || 'KJNX';
+// (the Lambda's STATION, set at provisioning, still goes first)
+const STATIONS = env.STATIONS
+    ? env.STATIONS.split(',').map((s) => s.trim()).filter(Boolean)
+    : [...new Set([env.STATION || 'KJNX', 'KJNX', 'KHRJ', 'KGSB', 'KRDU'])];
 const USER_AGENT = env.USER_AGENT || 'personal-site-weather';
 const PREFIX = 'img/weather/';
 const CACHE = 'public, max-age=300';
 const s3 = new S3Client({});
 
-async function fetchObservation() {
-    const res = await fetch(`https://api.weather.gov/stations/${STATION}/observations/latest`, {
+async function fetchFrom(station) {
+    const res = await fetch(`https://api.weather.gov/stations/${station}/observations/latest`, {
         headers: { 'User-Agent': USER_AGENT, Accept: 'application/geo+json' },
     });
-    if (!res.ok) throw new Error(`NWS answered ${res.status}`);
-    return (await res.json()).properties;
+    if (!res.ok) throw new Error(`NWS answered ${res.status} for ${station}`);
+    return { ...(await res.json()).properties, station };
+}
+
+// The first station with a fresh report; if none is fresh, the first one's
+// (stale) report, and the run leaves the picture alone.
+async function fetchObservation() {
+    let first = null;
+    for (const station of STATIONS) {
+        try {
+            const obs = await fetchFrom(station);
+            first ||= obs;
+            const age = (Date.now() - new Date(obs.timestamp)) / 60000;
+            if (obs.timestamp && age <= STALE_AFTER_MINUTES) return obs;
+            console.log(`weather: ${station} is stale (${Math.round(age)} min), trying the next`);
+        } catch (err) {
+            console.log('weather:', err.message);
+        }
+    }
+    if (first) return first;
+    throw new Error('no station answered');
 }
 
 // Everything under img/weather/, listed once per run.

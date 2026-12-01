@@ -376,6 +376,7 @@ export async function run(deps) {
         galeSince,
         lastRain,
         wet,
+        station: obs.station || null,
         observed: obs.timestamp,
     };
 
