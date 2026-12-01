@@ -121,7 +121,7 @@ test('santaFor: flying across the sky Christmas Eve, parked after midnight', () 
     const [start] = santaFor('flying', 0);
     const [late] = santaFor('flying', 1);
     assert.ok(start.x > late.x && start.y < 130);
-    assert.deepEqual(santaFor('parked').map((t) => t.file), ['santa-sleigh', 'santa-reindeer', 'santa-chimney']);
+    assert.deepEqual(santaFor('parked').map((t) => t.file), ['santa-reindeer', 'santa-sleigh', 'santa-chimney']);
     assert.deepEqual(santaFor(undefined), []);
 });
 

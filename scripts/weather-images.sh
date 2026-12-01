@@ -323,7 +323,13 @@ prepare() {
         magick santa-sprite.png -crop 380x260+718+93 +repage -resize 22% "$OUT/things/santa-sleigh.png"
         magick santa-sprite.png -crop 898x257+1196+92 +repage -resize 22% "$OUT/things/santa-reindeer.png"
         magick santa-sprite.png -crop 918x173+577+455 +repage -resize 24% "$OUT/things/santa-flying.png"
-        for k in chimney sleigh reindeer flying; do despeck "$OUT/things/santa-$k.png"; done
+        # it's always night when he's out: a little darker, a little blue
+        for k in chimney sleigh reindeer flying; do
+            despeck "$OUT/things/santa-$k.png"
+            magick "$OUT/things/santa-$k.png" \( +clone -alpha off -fill 'srgb(70%,70%,82%)' -colorize 100 \) \
+                -compose multiply -composite "$OUT/things/santa-$k.png" -compose copy_opacity -composite \
+                "$OUT/things/santa-$k.png"
+        done
     fi
 
     # The rooms behind the windows (Chaz's interiors sheet: three framed
