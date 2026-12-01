@@ -1,0 +1,468 @@
+<layout name="default" title="A Storybook Window on Smithfield" />
+<page-head>
+    <meta
+        name="description"
+        content="How the weather picture on my Now page works: a little Lambda that reads the airport's weather every ten minutes and draws the back yard to match, with the real sun's shadows, the real stars and planets, the moon in its phase, sunsets, frost, lightning and Santa on Christmas Eve. How it grew from thirteen pictures to a scene that draws itself."
+    />
+    <meta
+        name="keywords"
+        content="weather, AWS Lambda, sharp, ImageMagick, storybook illustration, generative art, stars, planets, moon phase, sunset, Smithfield NC, Phillip Harrington"
+    />
+    <meta
+        property="og:description"
+        content="A little Lambda reads the airport's weather every ten minutes and draws my back yard to match: the real sun, stars and planets, sunsets, frost, lightning, and Santa on Christmas Eve."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://phillipharrington.com/how-the-weather-picture-works" />
+    <meta property="og:title" content="A Storybook Window on Smithfield" />
+    <!-- TODO before publishing: og:image (1200x630), a square hero, and the /blog entry -->
+</page-head>
+<article>
+    <spaced>
+        <heading h1 id="a-storybook-window-on-smithfield">A Storybook Window on Smithfield</heading>
+        <byline date="Dec 2026">Phillip Harrington</byline>
+        <comment-count />
+        <tldr>
+            The picture at the top of my <lnk to="/now">Now page</lnk> is my back yard, more or
+            less, drawn to match the weather outside right now. A tiny Lambda reads the airport's
+            weather every ten minutes and draws it: the season's tree, the real sun's shadows, the
+            real stars and planets, the moon in its phase, sunsets, frost, lightning, and Santa on
+            Christmas Eve. It started as thirteen pictures. Here's how it got from there to here.
+        </tldr>
+        <hr />
+
+        <heading h2 id="where-it-came-from">Where It Came From</heading>
+        <p>
+            Years ago Dunstan Orchard had a header on
+            <lnk to="https://www.1976design.com/blog/colophon/" blank>1976design</lnk> that showed
+            the view from his window, swapped to match his weather and the time of day: about ninety
+            pictures of the same scene. I never forgot it. The other day I read his colophon again
+            and thought: I want that, but I want the intersections. Not just rain, and not just
+            night, but rainy night, windy and cold.
+        </p>
+        <p>
+            So that's how it started. It turned into one of the most fun things I've built in a long
+            time, and it took about three days.
+        </p>
+
+        <heading h2 id="version-one-thirteen-pictures">Version One: Thirteen Pictures</heading>
+        <p>
+            Every ten minutes, a small AWS Lambda reads the latest observation from the weather
+            station at the Johnston County airport, down the block, through the National Weather
+            Service's free API. It turns that into four words:
+        </p>
+        <list>
+            <li><strong>Time:</strong> day or night</li>
+            <li><strong>Sky:</strong> clear, cloudy, rain, storm, snow or fog</li>
+            <li><strong>Temperature:</strong> cold, mild, or hot (and hotter, and hottest)</li>
+            <li><strong>Wind:</strong> calm, windy, or a gale</li>
+        </list>
+        <p>
+            Join them with hyphens, leave out the boring ones, and you have a file name:
+            <cde>night-rain-cold-windy</cde>. If that picture exists, it goes up. If it doesn't, the
+            picker falls back one step at a time (<cde>night-rain-cold</cde>, then
+            <cde>night-rain-windy</cde>, then <cde>night-rain</cde>) until it finds one that does.
+            So you never need every combination, only the ones that look different. The first
+            version had thirteen placeholder pictures and the Lambda just copied the winner to
+            <cde>/img/weather.webp</cde>.
+        </p>
+
+        <heading h2 id="the-art-layers-not-pictures">The Art: Layers, Not Pictures</heading>
+        <p>
+            The art is a storybook illustration: bold ink lines, flat colors, a house on a hill with
+            a white fence and a big tree. I made it with Chaz (TK: say what Chaz is), one piece at a
+            time, from a long, very specific prompt: the same paragraph of context every time, then
+            the one thing I wanted, then the whole list of pieces so it knew where we were. (The
+            prompts are
+            <lnk
+                to="https://github.com/phillipsharring/phillipharrington.com/blob/main/docs/weather-chaz-prompts.md"
+                blank
+                >in the repo</lnk
+            >.)
+        </p>
+        <p>
+            The trick that made it work was not asking for whole pictures. I asked for layers: a
+            base with the house and the yard and no tree, the trees on their own (summer, fall,
+            bare, windy), the rain, the clouds, the chairs, the dogs. A build script then stacks
+            them with ImageMagick. One new layer makes a dozen new pictures. Thirteen pictures
+            became thirty-eight, then seventy, then ninety-six, and most of them I never drew.
+        </p>
+        <p>Some of the layers are made, not drawn:</p>
+        <list>
+            <li>
+                <strong>The night trees.</strong> There's one daytime drawing of each tree. The
+                night one is the day one with the leaves darkened, the trunk's shadow side darkened
+                more, and a warm rim of porch light along the right edge, all by amounts I measured
+                off a lit night tree Chaz drew once.
+            </li>
+            <li>
+                <strong>The sky.</strong> A rainy or foggy sky is a color gradient painted through a
+                mask of the sky, which the script finds by color: everything close to the day sky's
+                blue.
+            </li>
+            <li><strong>Fog</strong> is noise, stretched sideways, thickest at the horizon.</li>
+            <li>
+                <strong>Hot days</strong> are the day picture with the grass sun-bleached, yellower
+                and brighter, by gains measured off a hot picture Chaz drew (whose shadows fell the
+                wrong way, which comes up later).
+            </li>
+        </list>
+
+        <heading h2 id="seasons-decide-the-tree">The Seasons Decide the Tree</heading>
+        <p>
+            Trees don't drop their leaves on a cold day and grow them back on a warm one, so the
+            date picks the tree, not the temperature: blossoms from the March equinox, green from
+            the June solstice, orange from the September equinox, bare from the December solstice.
+            Each season has its own folder of pictures. Fall gets leaves on the grass on calm, dry
+            days, and sometimes they're raked into a pile. Winter's bare tree doesn't blow. Snow and
+            Christmas look the same in any season.
+        </p>
+        <p>
+            Some pictures have alternates: the dogs out in the yard on nice days (never at night, in
+            the rain, or under 40°F), and the raked pile in the fall. The picker takes turns between
+            them by the hour, so a picture stays up for a whole hour instead of flipping every ten
+            minutes.
+        </p>
+        <p>
+            And a gale (30 mph, or gusts of 40) blows the cushions off the chairs and down the hill.
+            It sticks: once the cushions are in the yard, they stay there until the wind drops all
+            the way back to calm, so a storm doesn't flip between cushions and no cushions.
+        </p>
+
+        <heading h2 id="the-lambda-starts-drawing">The Lambda Starts Drawing</heading>
+        <p>
+            For a while every picture was finished ahead of time, chairs and all. That's fine until
+            you want the chairs to move. If the chairs are baked in, they jump every time the
+            weather changes. So the pictures were split in two: an <em>under</em> (everything behind
+            the yard things) and an <em>over</em> (whatever falls in front of them: the tree, rain,
+            fog, snow). The Lambda draws the yard things between the two, with
+            <lnk to="https://sharp.pixelplumbing.com/" blank>sharp</lnk>:
+        </p>
+        <list>
+            <li>
+                <strong>The chairs</strong> move once a day, like somebody moved them: both left of
+                the steps, both right of the grill, one on each side, or out on the lawn, a random
+                gap apart. The spot comes from the date, so it's the same all day.
+            </li>
+            <li><strong>The dogs</strong> move once an hour, and never in front of the fence.</li>
+            <li>
+                <strong>The cushions</strong> land somewhere new each gale, and stay there for the
+                whole gale.
+            </li>
+        </list>
+        <p>
+            The chairs and dogs also get shadows from the real sun. The Lambda works out where the
+            sun is over Smithfield right then (the usual low-precision formula, good to about a
+            degree) and casts each thing's outline along the ground. The picture looks north, more
+            or less, so the sun is behind us at noon and the shadows fall away, up the picture. In
+            summer the sun rises in the northeast, in front of us, and morning shadows come toward
+            us and to the left. In December it rises in the southeast, and the shadows lean up and
+            to the left all morning. I thought that one was a bug. It isn't.
+        </p>
+        <p>
+            Then the moon came along (more below), and the Lambda needed to draw that too. Then the
+            light. Eventually it drew everything.
+        </p>
+
+        <heading h2 id="the-scene">The Scene</heading>
+        <p>
+            Here's where it ended up. The build script still makes the backgrounds, but as it builds
+            each one it writes down the recipe as steps: start from this base, paint this sky
+            through this mask, lay on these layers. Those steps go in a
+            <lnk to="https://phillipharrington.com/img/weather/manifest.json" blank>manifest</lnk>,
+            and the pieces they name go up as
+            <lnk
+                to="https://github.com/phillipsharring/phillipharrington.com/tree/main/public/img/weather/parts"
+                blank
+                >parts</lnk
+            >. The Lambda follows the steps and draws the background itself. I checked all
+            ninety-six against the build's own pictures, and they match to within a couple of levels
+            out of 255. The prebuilt pictures are still there, as the fallback.
+        </p>
+        <p>
+            That means the Lambda can add steps the build never knew about. When it's rained in the
+            last three hours, it slips the wet grass and the puddles in right after the base. On
+            frosty mornings, the frost. On partly cloudy days, thin high clouds. None of those
+            needed a single new picture.
+        </p>
+        <!-- prettier-ignore -->
+        <diagram caption="One picture, back to front. The build makes the background (top half); the Lambda adds the rest each time it draws.">
+            <svg viewBox="0 0 520 330" role="img" aria-label="The layers of one picture, back to front: the base; the rooms behind the windows; the sky gradient or a starless night; wet grass, frost or high clouds when the weather calls for them; fall leaves and the raked pile; then, from the Lambda: the sunset glow, the stars, planets, Venus and the moon, the house lights at dusk, the chairs, dogs, cushions and smoke with their shadows, the over layer with the tree, rain, fog and snow, then lightning, blowing leaves and fireworks, and last the golden-hour warmth." class="block h-auto w-full"><g font-size="13" style="fill:var(--th-text)"><text x="10" y="18" font-weight="600" style="fill:var(--th-muted)">the build makes</text><rect x="10" y="26" width="500" height="22" rx="3" style="fill:var(--th-accent);opacity:0.15"/><text x="20" y="42">base: the house, the yard, the fence (day or night)</text><rect x="10" y="52" width="500" height="22" rx="3" style="fill:var(--th-accent);opacity:0.15"/><text x="20" y="68">the rooms behind the windows, through the glass</text><rect x="10" y="78" width="500" height="22" rx="3" style="fill:var(--th-accent);opacity:0.15"/><text x="20" y="94">the sky: a gradient through the sky mask (or a starless night)</text><rect x="10" y="104" width="500" height="22" rx="3" style="fill:var(--th-accent);opacity:0.15"/><text x="20" y="120">fall leaves, the raked pile, snow on everything</text><text x="10" y="148" font-weight="600" style="fill:var(--th-muted)">the Lambda adds</text><rect x="10" y="156" width="500" height="22" rx="3" style="fill:var(--th-accent);opacity:0.35"/><text x="20" y="172">wet grass and puddles, frost, high clouds (when it calls for them)</text><rect x="10" y="182" width="500" height="22" rx="3" style="fill:var(--th-accent);opacity:0.35"/><text x="20" y="198">sunset glow; stars, planets, Venus, the moon; the lights at dusk</text><rect x="10" y="208" width="500" height="22" rx="3" style="fill:var(--th-accent);opacity:0.35"/><text x="20" y="224">chairs, dogs, cushions, smoke, Santa, with the sun's shadows</text><rect x="10" y="234" width="500" height="22" rx="3" style="fill:var(--th-accent);opacity:0.15"/><text x="20" y="250">the over: the tree, rain, fog, falling snow</text><rect x="10" y="260" width="500" height="22" rx="3" style="fill:var(--th-accent);opacity:0.35"/><text x="20" y="276">lightning, blowing leaves, fireworks, fly-bys</text><rect x="10" y="286" width="500" height="22" rx="3" style="fill:var(--th-accent);opacity:0.35"/><text x="20" y="302">golden hour: everything but the sky a little warmer</text></g></svg>
+        </diagram>
+
+        <heading h2 id="masks">Masks</heading>
+        <p>
+            A lot of this is masks: a black-and-white picture that says "this part." Some the script
+            finds by color, like the sky. For the rest I asked Chaz for a copy of the base with one
+            thing painted solid magenta: the house, the far trees, the front fence, the window
+            glass. Nothing in the scene is magenta, so the script can pick it out with some slack. I
+            checked each one against the base, and they line up to the pixel; Chaz's other little
+            changes outside the magenta don't matter, because the script only takes the magenta. A
+            few needed cleanup: Chaz left its own ink lines inside the magenta, and missed the
+            chimney once.
+        </p>
+        <p>
+            The masks are what let the scene come apart. The snow pictures, for example, used to be
+            their own drawings, and Chaz drew their windows a few pixels off. Now snow is layers
+            laid over the regular base (snow on the far trees, the yard, the roof, the bushes) with
+            the front fence cut out by its mask and laid back on top. The snow for the fence tops
+            was drawn a little wider than the fence, unevenly, so the script cuts it at each post
+            and stretches each stretch to fit.
+        </p>
+
+        <heading h2 id="the-rooms">The Rooms</heading>
+        <p>
+            Through the windows you can see inside: a living room with a lamp on the left, the
+            kitchen through the glass doors, a study with a desk and a plant on the right. Chaz drew
+            them as three framed windows about three times too big. The script cuts each room inside
+            its frame, fits it to its window's glass, and shows it only through the glass mask, so
+            the house's own frames stay in front. At night the rooms are lit, warmer and brighter.
+        </p>
+        <p>
+            That broke something: the day sky mask had been catching the window glass, because the
+            glass reflects the sky's blue. Fine, until rainy skies started painting grey over the
+            rooms. The sky mask leaves the glass out now.
+        </p>
+
+        <heading h2 id="the-moon">The Moon</heading>
+        <p>
+            On clear nights the moon is up, in its phase. The phase is arithmetic: days since a
+            known new moon, divided by the 29.53-day month, rounded to the nearest of eight
+            drawings. The build cuts all eight from one full moon: the shadow edge is an ellipse,
+            tilted 30° (about 1 o'clock, which looked right for a storybook), the dark side is faint
+            earthshine, and the glow comes off the lit part only. A full moon in October is the
+            harvest moon, orange. I checked it against the Naval Observatory's table once, when it
+            showed a half moon and the internet said "waning gibbous." It was 52% lit, a few hours
+            from exactly half. It was right.
+        </p>
+
+        <heading h2 id="the-real-stars-and-planets">The Real Stars and Planets</heading>
+        <p>
+            The night picture came with painted stars, the same every night. Now they're real: about
+            230 of the brighter stars, placed for the date and the time, from their positions (right
+            ascension and declination, J2000) and the time of day (sidereal time). Precession moves
+            them about a degree every 72 years, and I decided that's going a bit too far.
+        </p>
+        <p>
+            The hard part was the layout. The picture is very wide for how high the North Star is,
+            and the first layout I tried bent the horizon upward at the edges, so the outer quarters
+            of the picture were, as far as the math was concerned, underground. No star could land
+            there. The fix was a Mercator-style layout: the horizon flat along the treeline, north
+            in the middle, Polaris a third of the way down. Shapes keep their look, the Big Dipper
+            wheels around the pole through the night and the year, and the edges of the picture look
+            out to the south-southwest and south-southeast. Storybook license.
+        </p>
+        <p>
+            The planets are worked out from their orbits: Mars, Jupiter and Saturn, each from its
+            orbital elements, Kepler's equation solved, seen from here. They're drawn bigger, in
+            their colors (red, cream, pale gold), with a glow. But they ride the southern sky,
+            usually high or behind us, so most of the time their real spot isn't in the picture. So
+            when one's up, it goes in the open sky on its side: east on the right, west on the left,
+            as high as it really is. Venus gets the same treatment: the evening star on the left
+            between the tree and the house, the morning star over the trees on the right. As I write
+            this, it's the morning star.
+        </p>
+
+        <heading h2 id="the-light">The Light</heading>
+        <list>
+            <li>
+                <strong>Sunrise and sunset.</strong> When the sun is under 12° up, a gold-to-pink
+                glow rises along the horizon on its side (left at sunset, right at sunrise), kept to
+                the sky by the mask, and everything but the sky gets a little warmer. After sunset,
+                down to 9° below, an orange-to-rose twilight glow fades out over the night sky. None
+                of this is baked in: it's a gradient the Lambda works out from the sun's height each
+                time it draws.
+            </li>
+            <li>
+                <strong>The lights come on.</strong> Chaz drew a glow map: just the lights, on black
+                (the windows, the porch lights, the warm spill on the grass). On the day picture, as
+                the sun goes down, the Lambda adds it as light, from nothing with the sun 4° up to
+                full at 2° down, rain or shine.
+            </li>
+            <li>
+                <strong>Lightning</strong> in about half the storm pictures, a new bolt each time,
+                kept to the sky, with a faint flash.
+            </li>
+        </list>
+
+        <heading h2 id="weather-you-can-see">Weather You Can See</heading>
+        <list>
+            <li>
+                <strong>Wet:</strong> while it rains and for three hours after, the grass goes dark
+                and there are puddles out front.
+            </li>
+            <li><strong>Frost</strong> at 34°F or colder before 10 in the morning.</li>
+            <li>
+                <strong>Wind:</strong> wisps of it on windy days, and in the fall, leaves blowing
+                past, downwind.
+            </li>
+            <li>
+                <strong>Chimney smoke</strong> when it's cold or snowing: straight up when it's
+                calm, leaning with a breeze, flat in a gale, and blown the way the wind is actually
+                blowing.
+            </li>
+            <li>
+                <strong>Fly-bys:</strong> now and then a plane, a V of birds, a bird or two, and
+                about one hour in a dozen, a blimp drifting across. Never over the house, mostly
+                small and far away, except the occasional plane coming in low, because the airport
+                is down the block.
+            </li>
+            <li><strong>Fireworks</strong> on the Fourth of July and New Year's Eve.</li>
+            <li>
+                <strong>Santa</strong> on Christmas Eve: the sleigh flies across the sky from 6 to
+                midnight, and then he's in the chimney, with the sleigh and the reindeer parked on
+                the roof, until 6 in the morning. No smoke while he's in there.
+            </li>
+        </list>
+
+        <heading h2 id="storybook-and-reality">The Storybook and the Real Thing</heading>
+        <p>
+            It's supposed to look like a storybook, and it does. It's also not a picture of my
+            house, exactly. I never gave Chaz a reference photo, and here's how it came out:
+        </p>
+        <!-- prettier-ignore -->
+        <diagram caption="From above, roughly (not to scale). The picture looks from the back corner of the yard toward the house. The real tree is a sapling out front, by the driveway, where the trash carts live.">
+            <svg viewBox="0 0 520 380" role="img" aria-label="A rough overhead sketch: the house in the middle, the fenced back yard below it, the street curving around the front. From the back corner of the yard, two lines open toward the house: the real view, centered about 40 degrees east of north. A dashed line shows the picture's assumed view, 10 degrees east of north. Out front by the driveway, a small circle marks the real tree, a sapling, and the trash carts." class="block h-auto w-full"><g font-size="13" style="fill:var(--th-text)"><path d="M 30 70 Q 260 -10 500 90" fill="none" stroke-width="26" style="stroke:var(--th-border);opacity:0.6"/><text x="380" y="40" style="fill:var(--th-muted)">the street</text><rect x="230" y="110" width="140" height="90" rx="4" style="fill:var(--th-accent);opacity:0.25"/><text x="260" y="160">the house</text><rect x="120" y="190" width="250" height="150" fill="none" stroke-dasharray="6 4" stroke-width="2" style="stroke:var(--th-muted)"/><text x="190" y="285" style="fill:var(--th-muted)">the back yard (a wood privacy fence, really)</text><circle cx="400" cy="100" r="12" fill="none" stroke-width="2.5" style="stroke:var(--th-accent)"/><text x="418" y="104" font-size="12">the real tree (a sapling)</text><text x="418" y="120" font-size="12">and the trash carts</text><circle cx="128" cy="332" r="6" style="fill:var(--th-accent)"/><text x="40" y="365" font-size="12">we're about here</text><line x1="128" y1="332" x2="178" y2="140" stroke-width="2" style="stroke:var(--th-accent)"/><line x1="128" y1="332" x2="420" y2="215" stroke-width="2" style="stroke:var(--th-accent)"/><text x="300" y="245" font-size="12">what we see: about 40° east of north</text><line x1="128" y1="332" x2="160" y2="150" stroke-width="2" stroke-dasharray="5 4" style="stroke:var(--th-muted)"/><text x="40" y="190" font-size="12" style="fill:var(--th-muted)">the sky's math: 10°</text><g transform="translate(480 330)"><line x1="0" y1="18" x2="0" y2="-14" stroke-width="2" style="stroke:var(--th-text)"/><path d="M -6 -6 L 0 -18 L 6 -6 Z" style="fill:var(--th-text)"/><text x="-5" y="34" font-size="12">N</text></g></g></svg>
+        </diagram>
+        <list>
+            <li>
+                <strong>The tree.</strong> The picture has a big tree in the back yard, on the left.
+                The real one is a sapling, about as tall as the fence, out front by the driveway.
+            </li>
+            <li>
+                <strong>The fence.</strong> White pickets in the picture. In real life it's a wood
+                privacy fence around the back yard, and there's no fence in front of it at all.
+            </li>
+            <li>
+                <strong>The house.</strong> Close, but not it: the real one is one story, with the
+                covered back porch in the middle under its own gable. And no bushes.
+            </li>
+            <li>
+                <strong>The yard.</strong> The picture's lawn is greener than mine has ever been.
+                There really are two chairs out back, though (red ones).
+            </li>
+            <li>
+                <strong>The direction.</strong> The sky (the stars, the sun's shadows, which side
+                the sunset glows on) is worked out looking 10° east of north. Looking at it from
+                above, the view's really more like 40°. I haven't changed it. It's a storybook.
+            </li>
+        </list>
+
+        <heading h2 id="how-it-runs">How It Runs</heading>
+        <list>
+            <li>
+                A Lambda on a schedule, every ten minutes, with
+                <lnk to="https://sharp.pixelplumbing.com/" blank>sharp</lnk> bundled for drawing. It
+                writes two files: the picture, and a little
+                <lnk to="https://phillipharrington.com/img/weather.json" blank>JSON</lnk> with what
+                it picked and the alt text. It only draws when something changed.
+            </li>
+            <li>
+                If the airport's report is more than three hours old, it tries Harnett County, then
+                Goldsboro, then Raleigh-Durham. If none are fresh, it leaves the picture alone.
+            </li>
+            <li>
+                The build script is bash and ImageMagick, and takes about four minutes to make
+                everything. The Lambda's logic is plain JavaScript with no AWS in it, so the tests
+                run in a second.
+            </li>
+        </list>
+        <p>The code is all open:</p>
+        <list>
+            <li>
+                <lnk
+                    to="https://github.com/phillipsharring/phillipharrington.com/tree/main/cloud/weather"
+                    blank
+                    >cloud/weather</lnk
+                >: the Lambda. <cde>app.mjs</cde> picks the picture, <cde>things.mjs</cde> places
+                everything (the sun, the shadows, the light, Venus, the fly-bys),
+                <cde>stars.mjs</cde> has the stars and the planets, <cde>scene.mjs</cde> draws the
+                background from its steps, <cde>render.mjs</cde> puts it all together.
+            </li>
+            <li>
+                <lnk
+                    to="https://github.com/phillipsharring/phillipharrington.com/blob/main/scripts/weather-images.sh"
+                    blank
+                    >scripts/weather-images.sh</lnk
+                >: the build.
+            </li>
+            <li>
+                <lnk
+                    to="https://github.com/phillipsharring/phillipharrington.com/blob/main/docs/weather-variants.md"
+                    blank
+                    >docs/weather-variants.md</lnk
+                >: every picture, every rule.
+            </li>
+        </list>
+        <p>And a few of the pieces, if you want to see what it's made of:</p>
+        <list>
+            <li>
+                <lnk
+                    to="https://github.com/phillipsharring/phillipharrington.com/blob/main/art/weather/day-base.png"
+                    blank
+                    >The day base</lnk
+                >
+                (no tree, no chairs) and
+                <lnk
+                    to="https://github.com/phillipsharring/phillipharrington.com/blob/main/art/weather/night-base.png"
+                    blank
+                    >the night one</lnk
+                >
+            </li>
+            <li>
+                <lnk
+                    to="https://github.com/phillipsharring/phillipharrington.com/blob/main/art/weather/mask-house.png"
+                    blank
+                    >A mask</lnk
+                >
+                (the house, in magenta)
+            </li>
+            <li>
+                <lnk
+                    to="https://github.com/phillipsharring/phillipharrington.com/blob/main/art/weather/glow-map.png"
+                    blank
+                    >The glow map</lnk
+                >
+            </li>
+            <li>
+                <lnk
+                    to="https://github.com/phillipsharring/phillipharrington.com/blob/main/art/weather/interiors.png"
+                    blank
+                    >The rooms</lnk
+                >, three times too big
+            </li>
+            <li>
+                <lnk to="https://phillipharrington.com/img/weather/moon-strip.png" blank
+                    >The moon strip</lnk
+                >, all nine moons
+            </li>
+            <li>
+                <lnk
+                    to="https://github.com/phillipsharring/phillipharrington.com/blob/main/art/weather/dog-sprites.png"
+                    blank
+                    >The dogs</lnk
+                >
+            </li>
+        </list>
+
+        <heading h2 id="what-i-learned">What I Learned</heading>
+        <p>
+            Ask for layers, not pictures. Measure instead of guessing (the night tree's colors, the
+            hot grass, where the fence posts really are). When something looks like a bug, check the
+            sky first: the December shadows, the half moon that was technically gibbous. And when
+            the math says the edges of your picture are underground, believe it, and change the map.
+        </p>
+        <p>
+            Next up: the trash carts at the curb on Friday mornings. They're already wired in. They
+            just need drawing.
+        </p>
+        <two-dollars title="Layers make the intersections cheap">
+            <p>
+                If you want a picture for every combination of things, don't draw the combinations.
+                Draw the things, one layer each, and let a script stack them. Then adding one thing
+                is one drawing, not a dozen.
+            </p>
+        </two-dollars>
+    </spaced>
+    <inject-comments />
+</article>
