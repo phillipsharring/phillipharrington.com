@@ -129,6 +129,13 @@ the two layers (`cloud/weather/things.mjs`, `render.mjs`), in spots it picks:
   N+10°, so the sun is behind us at noon (shadows short, up the picture),
   the morning ones lean down and left, the afternoon ones right. Subtle.
 
+- **Sunrise and sunset** on clear skies (half as much under clouds): golden
+  hour (the sun under 12° up) warms the day picture and puts a glow low in
+  the sky on the sun's side, left at sunset (west), right at sunrise
+  (east); twilight (the sun up to 9° under) adds the glow to the night
+  picture, fading as the sun sinks. Kept to the sky by the sky masks
+  (`img/weather/masks/`). `lightFor()` in `things.mjs`.
+
 Then it lays the moon in, and the over on top. It draws only when something
 changed. `node cloud/weather/preview.mjs <variant> <iso time> <out>` draws
 one locally. Sprites are in `img/weather/things/`.
@@ -190,7 +197,8 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
   a storybook.
 - **Santa on the roof:** Christmas Eve. SANTA! I KNOW HIM! (Yes, I know.)
 - **Spring:** a `spring/` folder (`tree-spring`) and a date in `seasonOf()`.
-- **Dawn and dusk:** a grade from the sun's height; `glow-map` for the lights.
+- **Dawn and dusk, more:** the glow and warmth are in; next, the window and
+  porch lights coming on at dusk (`glow-map`), and Venus on the glow.
 - **Lightning, chimney smoke (cold), wisps (windy), flying leaves (fall
   wind), fireworks (July 4th, New Year's), fly-bys.**
 - **The whole thing drawn by the Lambda** (`weather-layers.md`): today the

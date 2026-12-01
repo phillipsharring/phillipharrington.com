@@ -12,9 +12,15 @@ import { shadowMask } from './shadow.mjs';
 //   grade: [[brightness, saturation], ...] in percent, as in manifest.json
 //   shadow: { dx, dy } from shadowVector(), or null (night, clouds)
 //   daylight: true by day (the airborne cushions get a soft shadow below)
+//   light: { side, glow, warm, dusk } from lightFor() in things.mjs, or null
+//   skyMask: the picture's sky mask (PNG, white is sky), for the glow
 // }
-export async function render({ under, over = null, moon = null, things = [], sprite, grade = [], shadow = null, daylight = false }) {
+export async function render({
+    under, over = null, moon = null, things = [], sprite, grade = [], shadow = null, daylight = false,
+    light = null, skyMask = null,
+}) {
     const layers = [];
+    if (light?.glow && skyMask) layers.push(await glow(light, skyMask));
     if (moon) {
         const cell = await sharp(moon.strip)
             .extract({ left: moon.cell * moon.size, top: 0, width: moon.size, height: moon.size })
@@ -47,7 +53,58 @@ export async function render({ under, over = null, moon = null, things = [], spr
         layers.push({ input: png, left, top });
     }
     if (over) layers.push({ input: over, left: 0, top: 0 });
-    return sharp(under).composite(layers).webp({ quality: 82, effort: 4 }).toBuffer();
+    const drawn = sharp(under).composite(layers);
+    if (!light?.warm) return drawn.webp({ quality: 82, effort: 4 }).toBuffer();
+    // golden hour: the ground, the house and the yard a little warmer (more
+    // red, less blue); not the sky, which the glow takes care of
+    const w = light.warm;
+    const flat = await drawn.png().toBuffer();
+    const { data, info } = await sharp(flat)
+        .recomb([
+            [1 + 0.1 * w, 0, 0],
+            [0, 1 + 0.01 * w, 0],
+            [0, 0, 1 - 0.22 * w],
+        ])
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+    if (skyMask) {
+        const sky = await sharp(skyMask).resize(info.width, info.height).extractChannel(0).raw().toBuffer();
+        for (let i = 0; i < sky.length; i++) data[i * 4 + 3] = 255 - sky[i];
+    }
+    const warmed = await sharp(data, { raw: info }).png().toBuffer();
+    return sharp(flat).composite([{ input: warmed }]).webp({ quality: 82, effort: 4 }).toBuffer();
+}
+
+// The sunrise or sunset glow: a wide, low radial gradient centered off the
+// picture's edge on the sun's side, kept to the sky by the mask. By day it's
+// laid over the sky (gold to pink); after sunset it's added to the night sky
+// (orange to rose), so the stars still show above it.
+async function glow(light, skyMask) {
+    const { width, height } = await sharp(skyMask).metadata();
+    const cx = light.side === 'left' ? -200 : width + 200;
+    const cy = Math.round(height * 0.5); // the treeline: the sky's bottom edge
+    const [inner, outer] = light.dusk ? ['rgb(255,138,64)', 'rgb(196,78,120)'] : ['rgb(255,176,96)', 'rgb(255,128,150)'];
+    const a = light.dusk ? [1, 0.75] : [0.85, 0.45];
+    const band = (light.dusk ? 0.55 : 0.35) * light.glow;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+        <defs><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="1700"
+            gradientTransform="translate(${cx} ${cy}) scale(1 0.32) translate(${-cx} ${-cy})">
+            <stop offset="0" stop-color="${inner}" stop-opacity="${(a[0] * light.glow).toFixed(3)}"/>
+            <stop offset="0.45" stop-color="${outer}" stop-opacity="${(a[1] * light.glow).toFixed(3)}"/>
+            <stop offset="1" stop-color="${outer}" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="h" x1="0" y1="0" x2="0" y2="${cy}" gradientUnits="userSpaceOnUse">
+            <stop offset="0.35" stop-color="${outer}" stop-opacity="0"/>
+            <stop offset="1" stop-color="${inner}" stop-opacity="${band.toFixed(3)}"/>
+        </linearGradient></defs>
+        <rect width="100%" height="100%" fill="url(#h)"/>
+        <rect width="100%" height="100%" fill="url(#g)"/></svg>`;
+    const { data } = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const mask = await sharp(skyMask).resize(width, height).extractChannel(0).raw().toBuffer();
+    for (let i = 0; i < mask.length; i++) data[i * 4 + 3] = Math.round((data[i * 4 + 3] * mask[i]) / 255);
+    const input = await sharp(data, { raw: { width, height, channels: 4 } }).png().toBuffer();
+    return { input, left: 0, top: 0, blend: light.dusk ? 'screen' : 'over' };
 }
 
 // a soft shadow on the grass below something in the air

@@ -248,6 +248,13 @@ prepare() {
         cp "$C/cushion-$k.png" "$OUT/things/cushion-$k-day.png"; cp "$C/cushion-$k-night.png" "$OUT/things/cushion-$k-night.png"
     done
     for k in run sit lie; do cp "$C/dogs-$k.png" "$OUT/things/dogs-$k.png"; done
+
+    # The sky masks, for the Lambda's sunrise and sunset glow (white is sky).
+    mkdir -p "$OUT/masks"
+    for k in day night snow-day snow-night; do
+        fresh "$OUT/masks/$k.png" "$C/mask-$k.png" ||
+            magick "$C/mask-$k.png" -colorspace gray -depth 8 PNG8:"$OUT/masks/$k.png"
+    done
 }
 
 # ---------------------------------------------------------------- the moon
@@ -303,6 +310,15 @@ W=""; O=""; SPLIT=""; THINGS=(); GRADE=()
 start() {
     W="$C/work.png"; O="$C/work-over.png"; cp "$1" "$W"; magick -size $S xc:none -type TrueColorAlpha PNG32:"$O"
     SPLIT=""; THINGS=(); GRADE=()
+    # which sky mask fits this base (the manifest's "sky")
+    local sky
+    case "$(basename "$1")" in
+        night-base.png) sky=night ;;
+        snow-day.png) sky=snow-day ;;
+        snow-night.png) sky=snow-night ;;
+        *) sky=day ;;
+    esac
+    THINGS+=("\"sky\":\"$sky\"")
 }
 target() { if [ -n "$SPLIT" ]; then echo "$O"; else echo "$W"; fi; }
 graded() { [ -z "$SPLIT" ] || GRADE+=("$1"); }

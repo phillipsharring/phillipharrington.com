@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layout, sunPosition, shadowVector, fenceTop, CHAIR_ZONES, rng } from './things.mjs';
+import { layout, sunPosition, shadowVector, fenceTop, CHAIR_ZONES, rng, lightFor } from './things.mjs';
 import { shadowMask } from './shadow.mjs';
 
 test('sunPosition: about right for Smithfield', () => {
@@ -70,4 +70,18 @@ test('layout: the chairs stay off the raked pile', () => {
         const things = layout({ chairs: 'cushions', tint: 'day', pile: true }, { now: new Date(Date.UTC(2026, 9, d % 28 + 1, 15)) });
         for (const c of things) assert.ok(c.x + c.w <= 760 || c.x >= 1056, `chair at ${c.x}`);
     }
+});
+
+test('lightFor: golden hour by day, twilight by night, on the sun\'s side', () => {
+    assert.equal(lightFor('day', 'clear', { alt: 40, az: 180 }), null);
+    const evening = lightFor('day', 'clear', { alt: 3, az: 245 });
+    assert.equal(evening.side, 'left');
+    assert.ok(evening.glow > 0.7 && evening.warm === evening.glow && !evening.dusk);
+    const morning = lightFor('day', 'clear', { alt: 6, az: 115 });
+    assert.equal(morning.side, 'right');
+    const dusk = lightFor('night', 'clear', { alt: -3, az: 250 });
+    assert.ok(dusk.dusk && dusk.warm === 0 && dusk.glow > 0.6);
+    assert.equal(lightFor('night', 'clear', { alt: -12, az: 270 }), null);
+    assert.equal(lightFor('day', 'rain', { alt: 3, az: 245 }), null);
+    assert.ok(lightFor('day', 'cloudy', { alt: 3, az: 245 }).glow <= 0.5);
 });

@@ -195,3 +195,29 @@ export function layout(entry, { now, galeSince = null }) {
     }
     return things.sort((a, b) => a.y - b.y);
 }
+
+// ---------------------------------------------------------------- sunrise and sunset
+
+// The light at the ends of the day, from the sun's height, on clear skies (and
+// half as much under clouds):
+//   golden hour  the sun under 12° up, on the day picture: a warm glow low in
+//                the sky on the sun's side, and the whole picture warmed
+//   twilight     the sun up to 9° under the horizon, on the night picture: the
+//                glow alone, fading as the sun sinks
+// The picture looks north, so the sun sets off to the left (west) and rises
+// off to the right (east). Rounded to twentieths, so the picture is redrawn
+// every ten minutes or so while it's changing. null: plain daylight or night.
+export function lightFor(time, sky, sun) {
+    if (!sun || (sky !== 'clear' && sky !== 'cloudy')) return null;
+    const k = sky === 'cloudy' ? 0.5 : 1;
+    const side = sun.az > 190 ? 'left' : 'right';
+    const round = (v) => Math.round(Math.min(1, Math.max(0, v)) * k * 20) / 20;
+    if (time === 'day') {
+        if (sun.alt >= 12) return null;
+        const s = round((12 - sun.alt) / 12);
+        return s ? { side, glow: s, warm: s, dusk: false } : null;
+    }
+    if (sun.alt < -9) return null;
+    const s = round((sun.alt + 9) / 9);
+    return s ? { side, glow: s, warm: 0, dusk: true } : null;
+}

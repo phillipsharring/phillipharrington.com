@@ -9,7 +9,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { layout, shadowVector, sunPosition } from './things.mjs';
+import { layout, lightFor, shadowVector, sunPosition } from './things.mjs';
 import { MOON, moonPhase } from './app.mjs';
 import { render } from './render.mjs';
 
@@ -25,6 +25,9 @@ const entry = manifest[variant];
 const name = variant.split('/').pop();
 const day = name.startsWith('day-');
 const clear = /-clear(\b|-|\.|$)/.test(name);
+const sky = clear ? 'clear' : /-cloudy/.test(name) ? 'cloudy' : 'other';
+const sun = sunPosition(now);
+const light = variant === 'christmas' ? null : lightFor(day ? 'day' : 'night', sky, sun);
 const things = layout(entry, { now, galeSince });
 const cell = !day && clear ? moonPhase(now) : null;
 
@@ -35,8 +38,10 @@ const body = await render({
     things,
     sprite: (file) => readFile(`${dir}/things/${file}.png`),
     grade: entry?.grade || [],
-    shadow: day && clear ? shadowVector(sunPosition(now)) : null,
+    shadow: day && clear ? shadowVector(sun) : null,
     daylight: day,
+    light,
+    skyMask: light && entry?.sky ? await readFile(`${dir}/masks/${entry.sky}.png`) : null,
 });
 await writeFile(out, body);
-console.log(variant, iso, things.map((t) => `${t.file}@${t.x},${t.y}`).join(' '));
+console.log(variant, iso, JSON.stringify(light), things.map((t) => `${t.file}@${t.x},${t.y}`).join(' '));
