@@ -156,24 +156,63 @@ moon pictures from before the Lambda drew the whole picture; unused now.)
 - `*-snow-*`: `day-snow` / `night-snow`, any season.
 - `*-storm-*`: storms already have the windy tree.
 
-## Later (needs new art or a picker change)
+## Later: where we left off (2026-12-01)
 
-- **Spring:** a `spring/` folder (blossoms?) and a date in `seasonOf()`.
-- **Dawn and dusk.**
-- **Wind wisps:** smaller and less uniform than `wisps.png`, closer to
-  `whisps-reference.png`. Would go on every windy variant.
-- **Lightning:** a bolt or flash for storm.
-- **Chimney smoke:** for cold.
+Live: the Lambda draws the yard things (chairs daily, dogs hourly, cushions
+per gale), real sun shadows on clear days, and the moon. The rest is waiting.
+
+**New art, in `art/weather/`, not wired up yet** (prompts in
+`weather-chaz-prompts.md`, plan in `weather-layers.md`):
+
+- Sky: `high-clouds`, `flybys-sprites` (blimp, plane, birds),
+  `fireworks-sprites`, `lightning-sprites` (the thinner one).
+- Snow: `far-scene-snow`, `roof-snow`, `front-bushes-snow`,
+  `front-fence-snow`, `front-snow` (thin; stretch it if it looks skimpy),
+  `tree-no-leaves-snow`, `yard-snow`.
+- Yard: `yard`, `yard-wet`, `yard-frost`, `front-puddles`,
+  `yard-things-sprites` (snowman, rake; it has a fake checkerboard: key it
+  out by flood fill from the edges).
+- House: `interiors` (three rooms, about 3x too big: crop each, fit it to
+  its window, show it through `mask-windows`), `santa-sprite`,
+  `chimney-smoke-sprites`, `glow-map`.
+- Trees and wind: `tree-spring`, `wisps-2`, `flying-leaves-sprites`.
+- Masks: `mask-far` (the first try missed the side fences; check the retry),
+  `mask-house` (missed the chimney; fill it in the script), `mask-windows`
+  (good), `mask-patio`, `mask-front-bushes`, `mask-front-fence` (not checked
+  yet). They line up with `day-base.png`; Chaz's other changes outside the
+  magenta don't matter.
+
+**Ideas:**
+
+- **Real stars:** the stars are painted, the same every night. The actual sky
+  over Smithfield for the date and time (bright star catalog, RA/Dec to
+  alt/az by sidereal time, J2000; precession is going a bit too far). The
+  picture looks about N+10°, so it's the northern sky: Polaris about 35° up,
+  the Dipper and Cassiopeia wheeling around it. Planets ride the ecliptic, in
+  the south, so they'll rarely be in frame. The moon stays where it is: it's
+  a storybook.
 - **Santa on the roof:** Christmas Eve. SANTA! I KNOW HIM! (Yes, I know.)
-- **Real stars:** the actual sky over Smithfield for the date and time
-  (bright star catalog, RA/Dec to alt/az by sidereal time, J2000; precession
-  is going a bit too far). The picture looks about N+10°, so it's the
-  northern sky: Polaris about 35° up, the Dipper and Cassiopeia wheeling
-  around it. Planets ride the ecliptic, in the south, so they'll rarely be
-  in frame. The moon stays where it is: it's a storybook.
-- **The whole thing as layers, drawn by the Lambda** (full list in
-  `weather-layers.md`): one daylight drawing
-  per layer; light (night, dusk, dawn) as a grade plus an emissive layer;
-  shadows from each sprite's outline and the real sun angle; fog and rain
-  between depth planes; a scene file; render on demand and cache by state,
-  like the moon.
+- **Spring:** a `spring/` folder (`tree-spring`) and a date in `seasonOf()`.
+- **Dawn and dusk:** a grade from the sun's height; `glow-map` for the lights.
+- **Lightning, chimney smoke (cold), wisps (windy), flying leaves (fall
+  wind), fireworks (July 4th, New Year's), fly-bys.**
+- **The whole thing drawn by the Lambda** (`weather-layers.md`): today the
+  backgrounds are still prebuilt by the script (the 70 stay, for now); next
+  is a scene file, light as a grade plus the glow map, fog and rain between
+  depth planes.
+
+**Small tweaks:**
+
+- Shadows: length and darkness are guesses (`MAX_LENGTH`, opacity 0.25 in
+  `shadow.mjs`); tune after a few clear days live. Storm-day cushions still
+  get the soft blob under them; maybe not without sun.
+- Chairs land on the lawn about one day in seven; zones in `CHAIR_ZONES`.
+- Hot, hotter and hottest share one bleached base; the hotter ones could
+  bleach more.
+- The moon phase uses an average month (up to about 15 hours late between
+  drawings); the true lit fraction is about ten lines.
+- `moon_strip` rebuilds whenever the build script changes, which changes its
+  bytes; make it depend on the moon art only.
+- Old pictures: `img/weather/moon/` (unused since the Lambda draws the moon;
+  kept for now, along with the deploy rule and the IAM permission for it),
+  and `art/weather/day-hot.png` (unused).
