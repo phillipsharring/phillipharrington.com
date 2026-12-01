@@ -97,6 +97,19 @@ export const STARS = [
     ['alpha Lac', 22.521, 50.28, 3.8], ['beta Cam', 5.057, 60.44, 4.0], ['alpha Cam', 4.901, 66.34, 4.3],
     ['38 Lyn', 9.314, 36.8, 3.8], ['rho Boo', 14.53, 30.37, 3.6], ['beta CrB', 15.464, 29.11, 3.7],
     ['Chara', 12.562, 41.36, 4.3],
+    // low in the south, for the picture's far edges (south-southeast and
+    // south-southwest): Lepus, Eridanus, Cetus, Canis Major, Corvus, Libra,
+    // Scorpius, Sagittarius, Capricornus, Aquarius, Fomalhaut
+    ['Arneb', 5.546, -17.82, 2.6], ['Nihal', 5.471, -20.76, 2.8], ['Cursa', 5.131, -5.09, 2.8],
+    ['Zaurak', 3.967, -13.51, 2.9], ['Rana', 3.721, -9.76, 3.5], ['Baten Kaitos', 1.858, -10.33, 3.7],
+    ['eta Cet', 1.143, -10.18, 3.5], ['Mira', 2.322, -2.98, 3.0], ['gamma Cet', 2.722, 3.24, 3.5],
+    ['Mirzam', 6.378, -17.96, 2.0], ['Adhara', 6.977, -28.97, 1.5], ['Wezen', 7.14, -26.39, 1.8],
+    ['Aludra', 7.402, -29.3, 2.4], ['Gienah Crv', 12.263, -17.54, 2.6], ['Kraz', 12.573, -23.4, 2.7],
+    ['Algorab', 12.498, -16.52, 2.9], ['Zubeneschamali', 15.283, -9.38, 2.6], ['Zubenelgenubi', 14.848, -16.04, 2.8],
+    ['Antares', 16.49, -26.43, 1.0], ['Dschubba', 16.006, -22.62, 2.3], ['Acrab', 16.091, -19.81, 2.6],
+    ['Kaus Australis', 18.403, -34.38, 1.8], ['Nunki', 18.921, -26.3, 2.0], ['Kaus Borealis', 18.466, -25.42, 2.8],
+    ['Deneb Algedi', 21.784, -16.13, 2.9], ['Dabih', 20.35, -14.78, 3.1], ['Sadalsuud', 21.526, -5.57, 2.9],
+    ['Sadalmelik', 22.096, -0.32, 3.0], ['Fomalhaut', 22.961, -29.62, 1.2],
 ];
 
 // A star's altitude and azimuth (degrees) at a moment.

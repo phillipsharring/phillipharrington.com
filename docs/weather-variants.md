@@ -169,7 +169,7 @@ the two layers (`cloud/weather/things.mjs`, `render.mjs`), in spots it picks:
 - **The house's lights** come on at dusk on the day pictures (Chaz's
   `glow-map`, `img/weather/lights.webp`): from nothing with the sun 4° up to
   full at 2° down, whatever the weather (`lampsFor()`).
-- **The real stars** on clear nights (`stars.mjs`): about 180 of the
+- **The real stars** on clear nights (`stars.mjs`): about 210 of the
   brighter stars, typed in, placed for the date and time (J2000; precession
   is going a bit too far), laid out Mercator-style: the horizon flat along
   the treeline, north in the middle, Polaris a third of the way down. The
