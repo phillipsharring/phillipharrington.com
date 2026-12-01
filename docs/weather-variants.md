@@ -39,7 +39,7 @@ tree), so they sit in `img/weather/` itself, with `default`.
 | snow | `snow-day` / `snow-night` base, pale sky, bare tree, falling snow |
 | fog | pale sky (dark by night), fog layer, a thin veil over the tree |
 | cold (below 40°F) | nothing new to see yet; the dogs stay in |
-| hot (above 85°F) | `day-hot` base (summer days only) |
+| hot (above 85°F) | the day base with the grass sun-bleached (summer days only) |
 | windy | windy tree (not in winter) |
 | gale | windy tree, cushions blown down the hill (clear and storm only) |
 | calm, mild | calm tree |
@@ -92,7 +92,7 @@ aren't used.
 Hot summer days: the dogs go inside as it gets hotter. The heat tiers fall
 back to each other (hottest, then hotter, then hot).
 
-- `day-clear-hot`, above 85°F: dogs sitting near the house, long shadows
+- `day-clear-hot`, above 85°F: dogs sitting near the house
 - `day-clear-hotter`, above 90°F: dogs lying down
 - `day-clear-hottest`, above 95°F: no dogs (they're inside)
 
@@ -111,6 +111,28 @@ Christmas: on Christmas Eve and Christmas night, 6 pm to 6 am Smithfield time,
 the picker shows `christmas` whatever the weather: the snowy night with lights
 along the eaves.
 
+## Layers: drawn by the Lambda
+
+Each picture is built in two layers: the under (`<name>.webp`, everything
+behind the yard things) and the over (`over/<name>.webp`, transparent: the
+tree, clouds, rain, fog, snow). `manifest.json` says which yard things each
+picture has and how it's graded. The Lambda draws the yard things between
+the two layers (`cloud/weather/things.mjs`, `render.mjs`), in spots it picks:
+
+- **Chairs:** once a day: both left of the steps, both right of the grill,
+  one on each side, or out on the lawn, a random gap apart. Off the leaf pile.
+- **Dogs:** once an hour: running on the lawn, or sitting and lying near the
+  house on hot days.
+- **Blown cushions:** once per gale, with a little tumble; they stay put for
+  the whole gale. A soft shadow under them by day.
+- **Sun shadows** on clear days, from the real sun: the picture looks about
+  N+10°, so the sun is behind us at noon (shadows short, up the picture),
+  the morning ones lean down and left, the afternoon ones right. Subtle.
+
+Then it lays the moon in, and the over on top. It draws only when something
+changed. `node cloud/weather/preview.mjs <variant> <iso time> <out>` draws
+one locally. Sprites are in `img/weather/things/`.
+
 ## The moon
 
 On clear nights (partly cloudy counts: no clouds are drawn), the Lambda lays
@@ -122,11 +144,9 @@ script cuts eight phases from the full moon (the shadow edge tilted 30°, to
 quarter, 4 full, 6 last quarter, 8 harvest. Review: `art/weather/review-moon.png`.
 Change the tilt with `MOON_TILT` in the script.
 
-The Lambda makes each moon picture once and keeps it in
-`img/weather/moon/<picture>.<cell>.<etags>.webp`; the name carries a bit of
-the picture's and the strip's etags, so new art makes new moons. The site
-deploy leaves `img/weather/moon/` alone. No moon on cloudy, rain, storm, snow
-or fog nights, or on Christmas.
+The Lambda lays the moon in when it draws the picture. No moon on cloudy,
+rain, storm, snow or fog nights, or on Christmas. (`img/weather/moon/` holds
+moon pictures from before the Lambda drew the whole picture; unused now.)
 
 ## Covered by fallback (no file needed)
 

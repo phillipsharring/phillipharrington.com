@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { layout, sunPosition, shadowVector, fenceTop, CHAIR_ZONES, rng } from './things.mjs';
+import { shadowMask } from './shadow.mjs';
+
+test('sunPosition: about right for Smithfield', () => {
+    const noon = sunPosition(new Date('2026-06-21T17:15:00Z')); // solar noon, summer solstice
+    assert.ok(noon.alt > 75 && noon.alt < 80, `alt ${noon.alt}`);
+    assert.ok(noon.az > 170 && noon.az < 190, `az ${noon.az}`);
+    const rise = sunPosition(new Date('2026-06-21T10:30:00Z')); // just after sunrise: east-northeast
+    assert.ok(rise.az > 55 && rise.az < 75, `az ${rise.az}`);
+    assert.ok(sunPosition(new Date('2026-06-21T05:00:00Z')).alt < 0); // 1 am
+});
+
+test('shadowVector: away at noon, down-left in the morning, right in the afternoon', () => {
+    const noon = shadowVector({ alt: 60, az: 180 });
+    assert.ok(noon.dy < 0 && Math.abs(noon.dx) < 0.15); // up the picture, away
+    const morning = shadowVector({ alt: 15, az: 70 });
+    assert.ok(morning.dx < 0 && morning.dy > 0); // down and to the left
+    const afternoon = shadowVector({ alt: 20, az: 260 });
+    assert.ok(afternoon.dx > 0); // to the right
+    assert.equal(shadowVector({ alt: 2, az: 100 }), null);
+});
+
+test('layout: chairs where they make sense, dogs above the fence, the same all day', () => {
+    const entry = { chairs: 'cushions', tint: 'day', dogs: 'run' };
+    for (let d = 1; d <= 60; d++) {
+        const now = new Date(Date.UTC(2026, 6, d % 28 + 1, 15 + (d % 6)));
+        const things = layout(entry, { now });
+        const chairs = things.filter((t) => t.file.startsWith('chair'));
+        assert.equal(chairs.length, 2);
+        for (const c of chairs) {
+            assert.ok(c.x >= 640 && c.x + c.w <= 1500, `chair x ${c.x}`);
+            assert.ok(c.y >= 440 && c.y <= 505, `chair y ${c.y}`);
+        }
+        const l = chairs.find((t) => t.file.startsWith('chair-l'));
+        const r = chairs.find((t) => t.file.startsWith('chair-r'));
+        assert.ok(l.x < r.x, 'left chair on the left');
+        const dogs = things.find((t) => t.file === 'dogs-run');
+        assert.ok(dogs.y <= fenceTop(dogs.x + dogs.w), 'dogs behind the fence');
+    }
+    const a = layout(entry, { now: new Date('2026-07-04T13:05:00Z') });
+    const b = layout(entry, { now: new Date('2026-07-04T13:55:00Z') });
+    assert.deepEqual(a, b);
+});
+
+test('layout: the cushions stay put for the whole gale', () => {
+    const entry = { chairs: 'bare', tint: 'day', blown: 'day' };
+    const galeSince = '2026-03-01T09:00:00.000Z';
+    const a = layout(entry, { now: new Date('2026-03-01T10:00:00Z'), galeSince });
+    const b = layout(entry, { now: new Date('2026-03-01T15:00:00Z'), galeSince });
+    const cushions = (x) => x.filter((t) => t.file.startsWith('cushion'));
+    assert.deepEqual(cushions(a), cushions(b));
+    assert.equal(cushions(a).length, 2);
+    assert.ok(cushions(a).every((c) => c.airborne && Math.abs(c.rotate) <= 15));
+});
+
+test('shadowMask: a post with the shadow straight up lands above its foot', () => {
+    const w = 2, h = 10;
+    const alpha = new Uint8Array(w * h).fill(255);
+    const s = shadowMask(alpha, w, h, 0, -0.5, { pad: 0, depth: 0.1 });
+    assert.equal(s.left, 0);
+    assert.equal(s.top, 9 - 5 - 1); // reaches half the height up, plus the depth smear
+    assert.ok(s.data.some((v, i) => i % 4 === 3 && v > 0));
+    assert.ok(typeof rng(1)() === 'number' && CHAIR_ZONES.left);
+});
+
+test('layout: the chairs stay off the raked pile', () => {
+    for (let d = 1; d <= 40; d++) {
+        const things = layout({ chairs: 'cushions', tint: 'day', pile: true }, { now: new Date(Date.UTC(2026, 9, d % 28 + 1, 15)) });
+        for (const c of things) assert.ok(c.x + c.w <= 760 || c.x >= 1056, `chair at ${c.x}`);
+    }
+});

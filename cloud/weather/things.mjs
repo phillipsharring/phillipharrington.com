@@ -1,0 +1,197 @@
+// The yard things: where the chairs, the dogs and the blown cushions go, and
+// the sun's shadows under them. Pure logic, no AWS, no sharp; render.mjs
+// draws what this lays out.
+//
+// The prebuilt pictures come in two layers, the under (everything behind the
+// yard things) and the over (the tree, clouds, rain, fog, snow, in front of
+// them), and manifest.json says which things each picture has (see
+// scripts/weather-images.sh). The spots are random within places that make
+// sense, and they stick:
+//   chairs   once a day, like somebody moved them: both left of the steps,
+//            both right of the grill, one on each side, or out on the lawn
+//   dogs     once an hour (running on the lawn; sitting or lying near the
+//            house on hot days)
+//   cushions once per gale: wherever they landed, they stay till it's over
+// Coordinates are the 2172x724 picture's; y is a thing's bottom edge, where it
+// meets the grass.
+
+// Each thing's size, and the y it was drawn for (things farther down the hill
+// are closer, so a little bigger).
+export const SPRITES = {
+    'chair-l': { w: 65, h: 72, at: 443 },
+    'chair-r': { w: 65, h: 72, at: 443 },
+    'bare-l': { w: 60, h: 72, at: 443 },
+    'bare-r': { w: 60, h: 72, at: 443 },
+    'cushion-a': { w: 73, h: 62, at: 492 },
+    'cushion-b': { w: 67, h: 56, at: 540 },
+    'dogs-run': { w: 96, h: 45, at: 572 },
+    'dogs-sit': { w: 74, h: 42, at: 458 },
+    'dogs-lie': { w: 81, h: 23, at: 456 },
+};
+const DEPTH = 0.003; // growth per pixel down the hill
+export function scaleAt(name, y) {
+    return (1 + (y - 443) * DEPTH) / (1 + (SPRITES[name].at - 443) * DEPTH);
+}
+
+// The top of the front fence, roughly: nothing in the yard may come down past it.
+export const fenceTop = (x) => 535 + 0.03 * x;
+
+// Places that make sense (x is the left edge range for a pair or a single).
+export const CHAIR_ZONES = {
+    left: { x: [640, 905], y: [440, 452] }, // left of the steps, in front of the bushes
+    right: { x: [1225, 1430], y: [442, 452] }, // right of the grill
+    lawn: { x: [700, 1350], y: [470, 505] }, // out on the grass
+};
+const DOGS_RUN = { x: [520, 1640], y: [486, 999] };
+const DOGS_NEAR = { x: [660, 1430], y: [452, 470] };
+const BLOWN = { a: { x: [1380, 1600], y: [478, 520] }, b: { x: [1560, 1760], y: [520, 999] } };
+
+// ---------------------------------------------------------------- randomness
+
+// FNV-1a: text -> 32-bit seed
+export function seedOf(text) {
+    let h = 2166136261;
+    for (const ch of String(text)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    return h;
+}
+// mulberry32: a small seeded generator, [0, 1)
+export function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+const between = (r, [a, b]) => a + r() * (b - a);
+
+// "2026-12-01" and "2026-12-01 14" in Smithfield
+export function dayKey(now) {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(now);
+}
+export function hourKey(now) {
+    const h = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now);
+    return `${dayKey(now)} ${h}`;
+}
+
+// ---------------------------------------------------------------- the sun
+
+// Smithfield, NC (the town; close enough for the sun)
+export const LAT = 35.51;
+export const LON = -78.34;
+// Where the sun is: altitude above the horizon and azimuth clockwise from
+// north, in degrees. The usual low-precision formula, good to a degree or so.
+export function sunPosition(now, lat = LAT, lon = LON) {
+    const rad = Math.PI / 180;
+    const d = now / 86400000 + 2440587.5 - 2451545.0;
+    const g = (357.529 + 0.98560028 * d) * rad;
+    const q = 280.459 + 0.98564736 * d;
+    const L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad;
+    const e = (23.439 - 0.00000036 * d) * rad;
+    const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+    const dec = Math.asin(Math.sin(e) * Math.sin(L));
+    const gmst = (((18.697374558 + 24.06570982441908 * d) % 24) + 24) % 24;
+    const ha = (gmst * 15 + lon) * rad - ra;
+    const phi = lat * rad;
+    const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(ha));
+    const az = Math.atan2(-Math.sin(ha), Math.tan(dec) * Math.cos(phi) - Math.sin(phi) * Math.cos(ha));
+    return { alt: alt / rad, az: ((az / rad) % 360 + 360) % 360 };
+}
+
+// The picture looks north, a little east (the back of the house faces the
+// viewer). A shadow falls away from the sun: at noon straight up the
+// picture (away from us), in the morning down and to the left, in the
+// afternoon to the right. The ground is seen at a slant, so going away is
+// squashed (FORESHORTEN). Returns the shadow's reach per pixel of a thing's
+// height, rounded so it changes every half hour or so, or null when the sun is
+// too low to bother.
+export const VIEW_AZ = 10;
+export const FORESHORTEN = 0.35;
+export const MAX_LENGTH = 2.2; // the longest shadow, in heights
+export function shadowVector(sun) {
+    if (!sun || sun.alt < 5) return null;
+    const rad = Math.PI / 180;
+    const length = Math.min(1 / Math.tan(sun.alt * rad), MAX_LENGTH);
+    const rel = (sun.az + 180 - VIEW_AZ) * rad;
+    const round = (v) => Math.round(v * 20) / 20 || 0;
+    return { dx: round(Math.sin(rel) * length), dy: round(-Math.cos(rel) * length * FORESHORTEN) };
+}
+
+// ---------------------------------------------------------------- the layout
+
+function place(name, file, x, y) {
+    const scale = Math.round(scaleAt(name, y) * 100) / 100;
+    const { w, h } = SPRITES[name];
+    return { file, x: Math.round(x), y: Math.round(y), w: Math.round(w * scale), h: Math.round(h * scale), scale };
+}
+const overlaps = (a, b, pad = 6) =>
+    a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y - a.h < b.y + pad && b.y - b.h < a.y + pad;
+
+// pile: the raked leaves are in the yard (x 760 to 1056); the chairs stay
+// clear of it, on the right or at the far left.
+function chairs(kind, tint, r, pile = false) {
+    const base = kind === 'bare' ? 'bare' : 'chair';
+    const l = `${base}-l`;
+    const rt = `${base}-r`;
+    const file = (n) => `${n}-${kind === 'bare' && tint === 'snownight' ? 'night' : tint}`;
+    const pick = pile ? 0.3 + r() * 0.55 : r();
+    const gap = between(r, [2, 34]);
+    const pair = (zone) => {
+        const width = SPRITES[l].w + SPRITES[rt].w + gap;
+        const x = between(r, [zone.x[0], Math.max(zone.x[0], zone.x[1] - width + SPRITES[l].w)]);
+        const y = between(r, zone.y);
+        const a = place(l, file(l), x, y);
+        const y2 = Math.min(zone.y[1], Math.max(zone.y[0], y + between(r, [-5, 5])));
+        return [a, place(rt, file(rt), x + a.w + gap, y2)];
+    };
+    if (pick < 0.3) return pair(CHAIR_ZONES.left);
+    if (pick < 0.6) return pair(CHAIR_ZONES.right);
+    if (pick < 0.85) {
+        const L = CHAIR_ZONES.left;
+        const R = CHAIR_ZONES.right;
+        return [
+            place(l, file(l), between(r, [L.x[0], pile ? 690 : L.x[1] - 60]), between(r, L.y)),
+            place(rt, file(rt), between(r, [R.x[0], R.x[1] - 60]), between(r, R.y)),
+        ];
+    }
+    return pair(CHAIR_ZONES.lawn);
+}
+
+// A spot in a zone that clears the fence and the things already placed.
+function spot(name, file, zone, r, taken) {
+    let best = null;
+    for (let i = 0; i < 40; i++) {
+        const x = between(r, zone.x);
+        const w = SPRITES[name].w;
+        const yMax = Math.min(zone.y[1], fenceTop(x + w) - 8);
+        const p = place(name, file, x, between(r, [zone.y[0], Math.max(zone.y[0], yMax)]));
+        best ||= p;
+        if (!taken.some((t) => overlaps(p, t))) return p;
+    }
+    return best;
+}
+
+// entry: the picture's line in manifest.json, e.g.
+//   { chairs: 'cushions', tint: 'day', dogs: 'run', blown: 'day', grade: [[100, 88]] }
+// at: { now, galeSince } (galeSince: when this gale started, for the cushions)
+// Returns the things in drawing order, back to front (by their bottom edge).
+export function layout(entry, { now, galeSince = null }) {
+    if (!entry) return [];
+    const things = [];
+    if (entry.chairs) things.push(...chairs(entry.chairs, entry.tint || 'day', rng(seedOf(`chairs ${dayKey(now)}`)), entry.pile));
+    if (entry.dogs) {
+        const r = rng(seedOf(`dogs ${hourKey(now)}`));
+        const name = `dogs-${entry.dogs}`;
+        things.push(spot(name, name, entry.dogs === 'run' ? DOGS_RUN : DOGS_NEAR, r, things));
+    }
+    if (entry.blown) {
+        const r = rng(seedOf(`gale ${galeSince || dayKey(now)}`));
+        for (const k of ['a', 'b']) {
+            const p = spot(`cushion-${k}`, `cushion-${k}-${entry.blown === 'day' ? 'day' : 'night'}`, BLOWN[k], r, things);
+            things.push({ ...p, rotate: Math.round(between(r, [-15, 15])), airborne: true });
+        }
+    }
+    return things.sort((a, b) => a.y - b.y);
+}

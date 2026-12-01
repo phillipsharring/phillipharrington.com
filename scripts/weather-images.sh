@@ -215,6 +215,27 @@ prepare() {
                 -composite "$C/cushion-$k.png" -compose copy_opacity -composite "$C/cushion-$k-night.png"
         done
     fi
+
+    # Hot days: the day base with the grass sun-bleached, yellower and
+    # brighter (the gains measured off day-hot.png, whose baked-in shadows fall
+    # the wrong way for a picture that looks north).
+    if ! fresh "$C/day-hot.png" day-base.png "$C/grass-day.png"; then
+        magick day-base.png -alpha off \( +clone -color-matrix '1.53 0 0  0 1.19 0  0 0 0.85' \) \
+            \( "$C/grass-day.png" -blur 0x1 \) -compose over -composite "$C/day-hot.png"
+    fi
+
+    # The yard things, for the Lambda to lay on the pictures (things.mjs).
+    mkdir -p "$OUT/things"
+    local k t
+    for k in l r; do
+        cp "$C/chair-$k.png" "$OUT/things/chair-$k-day.png"
+        for t in night snownight; do cp "$C/chair-$k-$t.png" "$OUT/things/chair-$k-$t.png"; done
+        cp "$C/bare-$k.png" "$OUT/things/bare-$k-day.png"; cp "$C/bare-$k-night.png" "$OUT/things/bare-$k-night.png"
+    done
+    for k in a b; do
+        cp "$C/cushion-$k.png" "$OUT/things/cushion-$k-day.png"; cp "$C/cushion-$k-night.png" "$OUT/things/cushion-$k-night.png"
+    done
+    for k in run sit lie; do cp "$C/dogs-$k.png" "$OUT/things/dogs-$k.png"; done
 }
 
 # ---------------------------------------------------------------- the moon
@@ -258,50 +279,44 @@ moon_strip() {
 }
 
 # ---------------------------------------------------------------- recipe steps
-# Each step reads and writes "$W" (the picture being built).
+# Each picture is built in two layers: the under ("$W": everything behind the
+# yard things) and the over ("$O", transparent: whatever falls in front of
+# them: the tree, clouds, rain, fog, snow). The yard things (chairs, cushions,
+# dogs) aren't drawn here. The Lambda lays them between the two, in spots it
+# picks each day (cloud/weather/things.mjs). A recipe names them with thing;
+# from then on, layers go to the over, and grades (modulate, sky) are
+# recorded so the Lambda can grade the things to match.
 
-W=""
-start() { W="$C/work.png"; cp "$1" "$W"; }
+W=""; O=""; SPLIT=""; THINGS=(); GRADE=()
+start() {
+    W="$C/work.png"; O="$C/work-over.png"; cp "$1" "$W"; magick -size $S xc:none -type TrueColorAlpha PNG32:"$O"
+    SPLIT=""; THINGS=(); GRADE=()
+}
+target() { if [ -n "$SPLIT" ]; then echo "$O"; else echo "$W"; fi; }
+graded() { [ -z "$SPLIT" ] || GRADE+=("$1"); }
 sky() { # gradient-top gradient-bottom mask modulate
     magick "$W" \( -size $S gradient:"$1"-"$2" \) \( "$3" -blur 0x1 \) -composite -modulate "$4" "$W"
+    graded "$4"
 }
-modulate() { magick "$W" -modulate "$1" "$W"; }
-over() { magick "$W" "$1" -compose over -composite "$W"; }
-calm_tree() { magick "$W" \( "$1" -resize 65% \) -geometry -10-101 -compose over -composite "$W"; }
-wind_tree() { magick "$W" \( "$1" -resize 72.7% \) -geometry +36-55 -compose over -composite "$W"; }
-sprite() { # file x bottom-y: the sprite, its bottom edge at bottom-y. No
-    # shadow: a blurred one under a sprite that sits on the grass reads as
-    # floating. Only things off the ground get one (shadowed).
+modulate() { magick "$W" -modulate "$1" "$W"; graded "$1"; }
+# (PNG32: an empty over would otherwise be saved grey, and stay grey)
+over() { local t; t=$(target); magick "$t" "$1" -compose over -composite PNG32:"$t"; }
+calm_tree() { local t; t=$(target); magick "$t" \( "$1" -resize 65% \) -geometry -10-101 -compose over -composite PNG32:"$t"; }
+wind_tree() { local t; t=$(target); magick "$t" \( "$1" -resize 72.7% \) -geometry +36-55 -compose over -composite PNG32:"$t"; }
+sprite() { # file x bottom-y: on the under, its bottom edge at bottom-y (no shadow)
     local f=$1 x=$2 by=$3 h; h=$(magick "$f" -format %h info:)
     magick "$W" "$f" -geometry +"$x"+$((by - h)) -compose over -composite "$W"
 }
-shadowed() { # file x bottom-y: a soft shadow on the grass under it, then the sprite
-    local f=$1 x=$2 by=$3 w h; w=$(magick "$f" -format %w info:); h=$(magick "$f" -format %h info:)
-    magick "$W" \( -size $((w + 20))x24 xc:none -fill 'rgba(0,0,0,0.35)' \
-        -draw "ellipse $(((w + 20) / 2)),12 $((w / 2 - 4)),5 0,360" -blur 0x3 \) \
-        -geometry +$((x - 10))+$((by - 12)) -compose over -composite \
-        "$f" -geometry +"$x"+$((by - h)) -compose over -composite "$W"
-}
-# the chairs: cushioned (cushions) or bare (bare), "" or -night or -snownight.
-# Left chair's top-left corner at 1285,370, right at 1355,372 (where the old
-# base had them); they can move per recipe.
-cushions() { sprite "$C/chair-l$1.png" 1285 442; sprite "$C/chair-r$1.png" 1355 444; }
-bare() { sprite "$C/bare-l$1.png" 1285 442; sprite "$C/bare-r$1.png" 1355 444; }
-# the hot sun throws long shadows to the right
-sun_shadows() {
-    local f x by
-    for f in "$C/chair-l.png:1285:442" "$C/chair-r.png:1355:444"; do
-        IFS=: read -r f x by <<<"$f"
-        magick "$W" \( "$f" -alpha extract -background black -alpha shape -channel A -evaluate multiply 0.3 +channel \
-            -resize '100%x40%' -background none -shear 55x0 -blur 0x1 \) -gravity northwest \
-            -geometry +$((x + 6))+$((by - 30)) -compose over -composite "$W"
-    done
-}
-# loose cushions: a shadow by day (they are in the air), none at night
-blown() { local p=sprite; [ -z "$1" ] && p=shadowed; $p "$C/cushion-a$1.png" 1540 492; $p "$C/cushion-b$1.png" 1705 540; }
-dogs_run() { shadowed "$C/dogs-run.png" 1660 572; }
-dogs_sit() { sprite "$C/dogs-sit.png" 1190 458; }
-dogs_lie() { sprite "$C/dogs-lie.png" 1185 456; }
+thing() { SPLIT=1; THINGS+=("$1"); }
+tint_of() { local t=${1#-}; echo "${t:-day}"; }
+# the chairs, cushioned or bare (a gale), "" or -night or -snownight
+cushions() { thing "\"chairs\":\"cushions\",\"tint\":\"$(tint_of "$1")\""; }
+bare() { thing "\"chairs\":\"bare\",\"tint\":\"$(tint_of "$1")\""; }
+# the loose cushions, blown down the hill
+blown() { thing "\"blown\":\"$(tint_of "$1")\""; }
+dogs_run() { thing '"dogs":"run"'; }
+dogs_sit() { thing '"dogs":"sit"'; }
+dogs_lie() { thing '"dogs":"lie"'; }
 
 # The tree comes from the season: summer leafy, fall orange, and winter (and
 # the shared snow and christmas pictures) bare. A bare tree doesn't blow.
@@ -327,6 +342,7 @@ leaves() {
 raked() {
     local n=""; [ -z "$NIGHT" ] || n=-night
     over "$C/leaves-front$n.png"; sprite "$C/leaves-raked$n.png" 760 508
+    THINGS+=('"pile":true') # so the Lambda keeps the chairs off it
 }
 
 # skies
@@ -349,9 +365,9 @@ build() { # [season/]name
         day-clear.raked) start day-base.png; raked; cushions ""; tree calm ;;
         day-clear-windy) start day-base.png; cushions ""; tree wind ;;
         day-clear-windy.dogs) start day-base.png; cushions ""; dogs_run; tree wind ;;
-        day-clear-hot) start day-hot.png; sun_shadows; cushions ""; dogs_sit; tree calm ;;
-        day-clear-hotter) start day-hot.png; sun_shadows; cushions ""; dogs_lie; tree calm ;;
-        day-clear-hottest) start day-hot.png; sun_shadows; cushions ""; tree calm ;;
+        day-clear-hot) start "$C/day-hot.png"; cushions ""; dogs_sit; tree calm ;;
+        day-clear-hotter) start "$C/day-hot.png"; cushions ""; dogs_lie; tree calm ;;
+        day-clear-hottest) start "$C/day-hot.png"; cushions ""; tree calm ;;
         night-clear) start night-base.png; leaves; cushions -night; tree calm ;;
         night-clear-windy) start night-base.png; cushions -night; tree wind ;;
 
@@ -386,9 +402,14 @@ build() { # [season/]name
 
         *) echo "unknown variant: $1" >&2; return 1 ;;
     esac
-    mkdir -p "$(dirname "$OUT/$1")"
+    mkdir -p "$(dirname "$OUT/$1")" "$(dirname "$OUT/over/$1")" "$C/manifest"
     cwebp -quiet -q 82 -m 6 "$W" -o "$OUT/$1.webp"
-    magick "$W" -resize 25% -gravity northwest -font "$FONT" -pointsize 14 -fill white -undercolor '#000a' \
+    cwebp -quiet -q 82 -alpha_q 90 -m 6 -exact "$O" -o "$OUT/over/$1.webp"
+    local things grade="" g
+    things=$(IFS=,; echo "${THINGS[*]}")
+    for g in "${GRADE[@]+"${GRADE[@]}"}"; do grade+="${grade:+,}[${g}]"; done
+    printf '{%s,"grade":[%s]}\n' "$things" "$grade" >"$C/manifest/${1//\//--}.json"
+    magick "$W" "$O" -compose over -composite -resize 25% -gravity northwest -font "$FONT" -pointsize 14 -fill white -undercolor '#000a' \
         -annotate +4+4 " $1 " "$C/thumb-${1//\//-}.png"
 }
 
@@ -427,7 +448,20 @@ done
 n=0
 for v in $LIST; do build "$v"; n=$((n + 1)); echo "  $v"; done
 # the picker's last resort is the plain clear summer day
-[ -f "$OUT/summer/day-clear.webp" ] && cp "$OUT/summer/day-clear.webp" "$OUT/default.webp"
+if [ -f "$OUT/summer/day-clear.webp" ]; then
+    cp "$OUT/summer/day-clear.webp" "$OUT/default.webp"; cp "$OUT/over/summer/day-clear.webp" "$OUT/over/default.webp"
+    cp "$C/manifest/summer--day-clear.json" "$C/manifest/default.json"
+fi
+# what each picture has: its yard things and its grades, for the Lambda
+{
+    echo "{"; first=1
+    for f in "$C"/manifest/*.json; do
+        k=$(basename "$f" .json); k=${k//--//}
+        [ -n "$first" ] || echo ","; first=""
+        printf '  "%s": %s' "$k" "$(cat "$f")"
+    done
+    echo; echo "}"
+} >"$OUT/manifest.json"
 
 # a contact sheet per season, from every thumb there is (not just this run's)
 sheet() { # name list
@@ -440,5 +474,5 @@ sheet summer "$(in_season summer "$SUMMER")"
 sheet fall "$(in_season fall "$FALL")"
 sheet winter "$(in_season winter "$WINTER")"
 sheet shared "$SHARED"
-rm -f "$C/work.png"
+rm -f "$C/work.png" "$C/work-over.png"
 echo "Built $n into public/img/weather/. Review sheets: art/weather/review-*.png"

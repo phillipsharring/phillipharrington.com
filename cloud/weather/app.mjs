@@ -34,6 +34,8 @@
 // so a picture stays up for a whole hour instead of flipping every run. The
 // dogs stay in when it's cold: .dogs alternates are skipped under 40°F.
 
+import { layout, seedOf, shadowVector, sunPosition } from './things.mjs';
+
 export const SKIES = ['clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'];
 export const COLD_BELOW_F = 40;
 export const HOT_ABOVE_F = 85;
@@ -214,8 +216,7 @@ export function pickVariant(conditions, available, now = new Date()) {
 // in front of it. A full moon in October is the harvest moon. The pictures
 // are cells of img/weather/moon-strip.png (built by scripts/weather-images.sh,
 // which cuts cells of MOON.cell px; 8 is the harvest moon), laid on the
-// picture at MOON.x, MOON.y by the Lambda and kept in img/weather/moon/, so
-// each one is made once.
+// picture at MOON.x, MOON.y when the Lambda draws it.
 export const MOON = { cell: 172, x: 1790, y: 30 };
 export const MOON_NAMES = [
     'new moon', 'waxing crescent moon', 'first quarter moon', 'waxing gibbous moon', 'full moon',
@@ -233,14 +234,6 @@ export function moonCell(conditions, now) {
     const phase = moonPhase(now);
     return phase === 4 && smithfield(now).month === 10 ? 8 : phase;
 }
-// The made picture's name: the picture, the cell, and a bit of the picture's
-// and the strip's etags, so new art makes new moons and old ones are never
-// reused.
-export function moonImage(variant, cell, variantEtag, stripEtag) {
-    const tag = (e) => String(e || '').replace(/[^0-9a-f]/gi, '').slice(0, 6).toLowerCase();
-    return `moon/${variant.replace(/\//g, '-')}.${cell}.${tag(variantEtag)}${tag(stripEtag)}`;
-}
-
 export function altText(c, cell = null) {
     const words = c.text ? c.text.toLowerCase() : c.sky;
     const temp = c.tempF === null ? '' : `${c.tempF}°F and `;
@@ -249,10 +242,18 @@ export function altText(c, cell = null) {
     return `The weather in Smithfield, NC, right now: ${temp}${words}${windy}${moon}.`;
 }
 
+// The galeSince of a run: when this gale started (the cushions land somewhere
+// and stay there for the whole gale), or null when there's no gale.
+export function galeSinceOf(conditions, prev, now) {
+    if (conditions.wind !== 'gale') return null;
+    return (prev?.conditions?.wind === 'gale' && prev.galeSince) || now.toISOString();
+}
+
 // One run. deps: now, fetchObservation(), listVariants() -> Map(name -> etag),
-// readState() -> object|null, copyVariant(name), writeState(object), log();
-// for the moon, listMoons() -> { strip: etag|null, made: Set(name) } and
-// makeMoon(variant, cell, name). Without them, no moon.
+// readState() -> object|null, readManifest() -> object|null, draw(drawing)
+// (draws the picture from its layers and publishes it, see render.mjs),
+// copyVariant(name) (the plain under, if drawing fails or there's no
+// manifest), writeState(object), log().
 export async function run(deps) {
     const { now, log = () => {} } = deps;
     const obs = await deps.fetchObservation();
@@ -266,43 +267,64 @@ export async function run(deps) {
     const conditions = conditionsFrom(obs, now);
     // The cushions stay in the yard until the wind settles.
     if (prev?.conditions?.wind === 'gale' && conditions.wind === 'windy') conditions.wind = 'gale';
+    const galeSince = galeSinceOf(conditions, prev, now);
     const variants = await deps.listVariants();
     const christmas = isChristmasNight(now) && variants.has('christmas');
     const variant = christmas ? 'christmas' : pickVariant(conditions, new Set(variants.keys()), now);
+    const etag = variants.get(variant) || null;
 
-    // The moon: copy the one made before, or make it now. If making it fails,
-    // the plain picture goes up and the next run tries again.
-    let image = variant;
-    let cell = christmas ? null : moonCell(conditions, now);
-    if (cell !== null && deps.listMoons) {
-        const moons = await deps.listMoons();
-        const name = moons.strip ? moonImage(variant, cell, variants.get(variant), moons.strip) : null;
-        try {
-            if (name && !moons.made.has(name)) await deps.makeMoon(variant, cell, name);
-            if (name) image = name;
-        } catch (err) {
-            log('weather: moon failed, plain picture', err.message);
+    // What goes on the picture: the moon, the yard things where they are today,
+    // graded like the picture, and the sun's shadows on clear days.
+    const manifest = deps.readManifest ? await deps.readManifest() : null;
+    const entry = manifest?.[variant] || null;
+    const day = conditions.time === 'day';
+    const drawing = entry && {
+        variant,
+        etag,
+        moon: christmas ? null : moonCell(conditions, now),
+        things: layout(entry, { now, galeSince }),
+        grade: entry.grade || [],
+        shadow: day && conditions.sky === 'clear' ? shadowVector(sunPosition(now)) : null,
+        daylight: day,
+    };
+    const key = drawing ? seedOf(JSON.stringify(drawing)).toString(36) : null;
+
+    let drawn = null;
+    let changed;
+    if (drawing && deps.draw) {
+        changed = !prev || prev.drawn !== key;
+        if (!changed) drawn = key;
+        else {
+            try {
+                await deps.draw(drawing);
+                drawn = key;
+            } catch (err) {
+                log('weather: drawing failed, plain picture', err.message);
+                await deps.copyVariant(variant);
+            }
         }
+    } else {
+        changed = !prev || prev.variant !== variant || prev.etag !== etag || prev.drawn;
+        if (changed) await deps.copyVariant(variant);
     }
-    if (image === variant) cell = null;
+    const cell = drawn ? drawing.moon : null;
 
     const state = {
         variant,
-        image,
+        drawn,
+        things: drawn ? drawing.things.map((t) => t.file) : [],
         moon: cell === null ? null : MOON_NAMES[cell],
-        etag: variants.get(variant) || null,
+        etag,
         alt: altText(conditions, cell),
         conditions,
+        galeSince,
         observed: obs.timestamp,
     };
 
-    const imageChanged = !prev || (prev.image || prev.variant) !== state.image || prev.etag !== state.etag;
-    if (imageChanged) await deps.copyVariant(image);
-
     const { updated: _ignored, ...prevState } = prev || {};
-    if (imageChanged || JSON.stringify(prevState) !== JSON.stringify(state)) {
+    if (changed || JSON.stringify(prevState) !== JSON.stringify(state)) {
         await deps.writeState({ ...state, updated: now.toISOString() });
     }
-    log('weather:', variant, imageChanged ? '(new image)' : '(same image)', state.alt);
+    log('weather:', variant, changed ? '(new image)' : '(same image)', state.alt);
     return state;
 }

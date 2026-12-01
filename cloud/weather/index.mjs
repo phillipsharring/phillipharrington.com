@@ -8,12 +8,14 @@
 //   USER_AGENT  NWS asks automated clients to identify themselves
 //
 // Writes, both with a 5-minute cache so CloudFront and browsers keep up:
-//   img/weather.webp   a copy of img/weather/<variant>.webp (or of the
-//                      picture with the moon on it, img/weather/moon/...)
+//   img/weather.webp   the picture, drawn from its layers (img/weather/<variant>.webp
+//                      under, img/weather/over/<variant>.webp over, the yard
+//                      things from img/weather/things/, the moon from
+//                      moon-strip.png; see render.mjs), or a plain copy of the
+//                      under if drawing fails
 //   img/weather.json   what was picked and why, plus alt text for the image
-// and, the first time a moon is needed, img/weather/moon/<name>.webp. The moon
-// needs sharp, which is bundled (see deploy/weather-zip.sh); the rest of the
-// AWS SDK ships with the runtime.
+// Drawing needs sharp, which is bundled (see deploy/weather-zip.sh); the AWS
+// SDK ships with the runtime. It draws only when something changed.
 
 import {
     S3Client,
@@ -55,44 +57,64 @@ async function listAll() {
 }
 
 // The pictures: img/weather/<name>.webp, or img/weather/<season>/<name>.webp
+// (not the overs, the things or old moons)
 function variantsFrom(all) {
     const variants = new Map();
     for (const { Key, ETag } of all) {
-        if (Key.startsWith(`${PREFIX}moon/`)) continue;
+        if (/^img\/weather\/(moon|over|things)\//.test(Key)) continue;
         const m = /^img\/weather\/((?:[a-z]+\/)?[a-z-]+(?:\.[a-z0-9-]+)?)\.webp$/.exec(Key);
         if (m) variants.set(m[1], ETag);
     }
     return variants;
 }
 
-// The moon strip's etag, and the moons made so far (img/weather/moon/*.webp)
-function moonsFrom(all) {
-    const made = new Set();
-    let strip = null;
-    for (const { Key, ETag } of all) {
-        if (Key === `${PREFIX}moon-strip.png`) strip = ETag;
-        const m = /^img\/weather\/(moon\/[^/]+)\.webp$/.exec(Key);
-        if (m) made.add(m[1]);
-    }
-    return { strip, made };
-}
-
 async function getBytes(key) {
     const res = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }));
     return Buffer.from(await res.Body.transformToByteArray());
 }
+async function getMaybe(key) {
+    try {
+        return await getBytes(key);
+    } catch (err) {
+        if (err.name === 'NoSuchKey') return null;
+        throw err;
+    }
+}
 
-async function makeMoon(variant, cell, name) {
-    const { stampMoon } = await import('./moon.mjs');
-    const [picture, strip] = await Promise.all([
-        getBytes(`${PREFIX}${variant}.webp`),
-        getBytes(`${PREFIX}moon-strip.png`),
+async function readManifest() {
+    const bytes = await getMaybe(`${PREFIX}manifest.json`);
+    return bytes ? JSON.parse(bytes.toString('utf8')) : null;
+}
+
+// The things' sprites, kept between runs while the Lambda stays warm.
+const sprites = new Map();
+async function sprite(file) {
+    if (!sprites.has(file)) sprites.set(file, await getBytes(`${PREFIX}things/${file}.png`));
+    return sprites.get(file);
+}
+
+async function draw(drawing) {
+    const { render } = await import('./render.mjs');
+    const [under, over, strip] = await Promise.all([
+        getBytes(`${PREFIX}${drawing.variant}.webp`),
+        getMaybe(`${PREFIX}over/${drawing.variant}.webp`),
+        drawing.moon === null ? null : getBytes(`${PREFIX}moon-strip.png`),
     ]);
+    const body = await render({
+        under,
+        over,
+        moon: strip && { strip, cell: drawing.moon, size: MOON.cell, x: MOON.x, y: MOON.y },
+        things: drawing.things,
+        sprite,
+        grade: drawing.grade,
+        shadow: drawing.shadow,
+        daylight: drawing.daylight,
+    });
     await s3.send(
         new PutObjectCommand({
             Bucket: BUCKET,
-            Key: `${PREFIX}${name}.webp`,
-            Body: await stampMoon(picture, strip, cell, MOON),
+            Key: 'img/weather.webp',
+            Body: body,
             ContentType: 'image/webp',
             CacheControl: CACHE,
         }),
@@ -141,8 +163,8 @@ export async function handler() {
         now: new Date(),
         fetchObservation,
         listVariants: async () => variantsFrom(await all()),
-        listMoons: async () => moonsFrom(await all()),
-        makeMoon,
+        readManifest,
+        draw,
         readState,
         copyVariant,
         writeState,
