@@ -44,7 +44,8 @@
         <code-note>
             The full list of tags is in the site's
             <lnk to="https://github.com/phillipsharring/phillipharrington.com#page-format" blank
-                >README</lnk>.
+                >README</lnk
+            >.
         </code-note>
     </hero>
     <spaced>
@@ -95,8 +96,9 @@
             The site is served from an AWS S3 bucket with a CloudFront distribution in front of it.
             (And even that seems like an extravagance, when I could just as easily slap this mother
             onto GitHub pages and put Cloudflare in front of it.) I also use AWS for the SSL
-            certificate and domain name. No database. No server-side junk (tiny Lambdas don't count:
-            one for comments, one for the weather picture below). No container.
+            certificate and domain name. No database. (Technically, Phil, files <em>are</em> a
+            database.) No server-side junk (tiny Lambdas don't count: one for comments, one for the
+            weather picture below). No container.
         </p>
         <steal-this>
             <p>
@@ -104,7 +106,8 @@
                 <lnk to="https://github.com/phillipsharring/phillipharrington.com">this site</lnk>
                 and
                 <lnk to="https://github.com/phillipsharring/handlr-mono/tree/main/packages/build"
-                    ><cde>handlr-build</cde></lnk>, both on GitHub.
+                    ><cde>handlr-build</cde></lnk
+                >, both on GitHub.
             </p>
         </steal-this>
         <heading h2 id="the-weather-picture">The Weather Picture</heading>
@@ -113,10 +116,10 @@
             Smithfield, more or less right now. Every ten minutes a tiny Lambda reads the latest
             observation from the Johnston County airport down the block, works out the season, day
             or night, the sky, the temperature and the wind, and copies the closest match of about
-            seventy pictures to one file name. Rain, fog, snow, a gale that blows the
-            cushions off the chairs, the dogs in the yard when it's nice, leaves in the yard in the
-            fall, a bare tree all winter, the moon in its phase on clear nights (orange for the
-            harvest moon), and lights on Christmas Eve.
+            seventy pictures to one file name. Rain, fog, snow, a gale that blows the cushions off
+            the chairs, the dogs in the yard when it's nice, leaves in the yard in the fall, a bare
+            tree all winter, the moon in its phase on clear nights (orange for the harvest moon),
+            and lights on Christmas Eve.
         </p>
         <p>
             The pictures are layers (the house, the sky, the tree, the weather, the chairs, the
