@@ -47,7 +47,7 @@
             less, drawn to match the weather outside right now. A tiny Lambda reads the airport's
             weather every ten minutes and draws it: the season's tree, the real sun's shadows, the
             real stars and planets, the moon in its phase, sunsets, frost, lightning, and Santa on
-            Christmas Eve. It started as thirteen pictures. Here's how it got from there to here.
+            Christmas Eve. It started as thirteen pictures. Here's how it grew.
         </tldr>
         <hr />
 
@@ -76,8 +76,8 @@
         <p>
             I know what sidereal time is. (I have a theory about Taylor Swift and synodic periods.
             Another day.) I couldn't program it to save my life. That's what I like about AI: I can
-            picture a lot more than I can build, and it builds the rest. Three days. Without it I'd
-            still be working on the moon, or more likely I'd never have started.
+            picture a lot more than I can build, and it builds the rest. This took three days.
+            Without it I'd still be working on the moon, or more likely I'd never have started.
         </p>
         <p>
             So there's a lot of real math in here, and then a lot of the time we ignored it. The sky
@@ -108,7 +108,7 @@
             <cde>/img/weather.webp</cde>.
         </p>
 
-        <heading h2 id="the-art-layers-not-pictures">The Art: Layers, Not Pictures</heading>
+        <heading h2 id="the-art-in-layers">The Art, in Layers</heading>
         <p>
             The art is a storybook illustration: bold ink lines, flat colors, a house on a hill with
             a white fence and a big tree. I made it with ChatGPT: it took my prompts and gave me
@@ -123,11 +123,11 @@
             >.)
         </p>
         <p>
-            The trick that made it work was not asking for whole pictures. I asked for layers: a
-            base with the house and the yard and no tree, the trees on their own (summer, fall,
-            bare, windy), the rain, the clouds, the chairs, the dogs. A build script then stacks
-            them with ImageMagick. One new layer makes a dozen new pictures. Thirteen pictures
-            became thirty-eight, then seventy, then ninety-six, and most of them I never drew.
+            The trick was to stop asking for whole pictures and ask for layers instead: a base with
+            the house and the yard and no tree, the trees on their own (summer, fall, bare, windy),
+            the rain, the clouds, the chairs, the dogs. A build script then stacks them with
+            ImageMagick. One new layer makes a dozen new pictures. Thirteen pictures became
+            thirty-eight, then seventy, then ninety-six, and most of them I never drew.
         </p>
         <screenshot
             wide
@@ -228,8 +228,8 @@
                 blank
                 >parts</lnk
             >. The Lambda follows the steps and draws the background itself. I checked all
-            ninety-six against the build's own pictures, and they match to within a couple of levels
-            out of 255. The prebuilt pictures are still there, as the fallback.
+            ninety-six against the build's own pictures, and they match to within a shade. The
+            prebuilt pictures are still there, as the fallback.
         </p>
         <p>
             That means the Lambda can add steps the build never knew about. When it's rained in the
@@ -279,11 +279,6 @@
             mask, so the house's own frames stay in front. At night the rooms are lit, warmer and
             brighter.
         </p>
-        <p>
-            That broke something: the day sky mask had been catching the window glass, because the
-            glass reflects the sky's blue. Fine, until rainy skies started painting grey over the
-            rooms. The sky mask leaves the glass out now.
-        </p>
         <screenshot
             wide
             img="blog/weather-interiors"
@@ -292,6 +287,11 @@
             alt="Three framed windows side by side: a living room with a yellow lamp, a kitchen seen through glass doors, a study with a desk and a plant"
             caption="The rooms, as drawn: three times too big."
         ></screenshot>
+        <p>
+            That broke something: the day sky mask had been catching the window glass, because the
+            glass reflects the sky's blue. Fine, until rainy skies started painting grey over the
+            rooms. The sky mask leaves the glass out now.
+        </p>
 
         <heading h2 id="the-moon">The Moon</heading>
         <p>
@@ -300,9 +300,9 @@
             drawings, all cut by the build from one full moon. A full moon in October is the harvest
             moon, orange. The real moon rises, crosses the sky and sets, and most nights it would be
             long gone out of the frame. Ours sits in the same spot all night, because that's where
-            it looks good. Storybook. I did check the phase against the Naval Observatory's table
-            once, when it showed a half moon and the internet said "waning gibbous." It was 52% lit,
-            a few hours from exactly half.
+            it looks good. I did check the phase against the Naval Observatory's table once, when it
+            showed a half moon and the internet said "waning gibbous." It was 52% lit, a few hours
+            from exactly half.
         </p>
 
         <screenshot
@@ -310,7 +310,7 @@
             img="blog/weather-moon-strip"
             w="1548"
             h="172"
-            alt="A strip of nine moons on black, from new, through the crescents and the half moons, to full and back"
+            alt="A strip of moons on a night-blue background, from a thin crescent, through the half moons, to full and back"
             caption="The moon strip: every phase the picture can show."
         ></screenshot>
 
@@ -325,16 +325,16 @@
             there. So the sky got stretched like a map of the world: the horizon flat along the
             treeline, north in the middle, the Big Dipper wheeling around the pole through the night
             and the year, and the edges of the picture looking much further south than any real
-            window could. Storybook again.
+            window could.
         </p>
         <p>
             The planets are worked out from their orbits too: Mars, Jupiter and Saturn, seen from
             here. They're drawn bigger, in their colors (red, cream, pale gold), with a glow. But
             they ride the southern sky, usually high or behind us, so most of the time their real
-            spot isn't in the picture. So when one's up, it goes in the open sky on its side: east
-            on the right, west on the left, as high as it really is. Venus gets the same treatment:
-            the evening star on the left between the tree and the house, the morning star over the
-            trees on the right. As I write this, it's the morning star.
+            spot isn't in the picture. When one's up, it goes in the open sky on its side: east on
+            the right, west on the left, as high as it really is. Venus gets the same treatment: the
+            evening star on the left between the tree and the house, the morning star over the trees
+            on the right. As I write this, it's the morning star.
         </p>
 
         <heading h2 id="the-light">The Light</heading>
@@ -431,7 +431,7 @@
                 <strong>The yard.</strong> The picture's lawn is greener than mine has ever been.
                 The two chairs came from the listing photos. Out back there's really a handful of
                 zero-gravity lounge chairs, a few folding ones, and a wicker couch, whose cushions
-                are the ones that blow down the hill. That part's true.
+                really are the ones that blow down the hill.
             </li>
             <li>
                 <strong>The direction.</strong> The sky (the stars, the sun's shadows, which side
@@ -490,19 +490,19 @@
 
         <heading h2 id="what-i-learned">What I Learned</heading>
         <p>
-            Ask for layers, not pictures. Measure instead of guessing (the night tree's colors, the
-            hot grass, where the fence posts really are). When something looks like a bug, check the
-            sky first: the December shadows, the half moon that was technically gibbous. And when
-            the math says the edges of your picture are underground, believe it, and change the map.
+            Ask for layers instead of pictures. Measure instead of guessing (the night tree's
+            colors, the hot grass, where the fence posts really are). When something looks like a
+            bug, check the sky first: the December shadows, the half moon that was technically
+            gibbous. And when the math says the edges of your picture are underground, change the
+            map.
         </p>
         <two-dollars title="Layers make the intersections cheap">
             <p>
                 If you want a picture for every combination of things, don't draw the combinations.
-                Draw the things, one layer each, and let a script stack them. Then adding one thing
-                is one drawing, not a dozen. Then go one step further and let the program do the
-                stacking live, every time. There's no set of pictures anymore: the weather, the
-                clock and the sky make a new one every ten minutes, and it's never quite the same
-                twice.
+                Draw the things, one layer each, and let a script stack them, so adding one thing is
+                one drawing instead of a dozen. Better yet, let the program do the stacking live.
+                Then there's no set of pictures at all: the weather, the clock and the sky make a
+                new one every ten minutes, and it's never quite the same twice.
             </p>
         </two-dollars>
     </spaced>
