@@ -211,5 +211,4 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
 - `moon_strip` rebuilds whenever the build script changes, which changes its
   bytes; make it depend on the moon art only.
 - Old pictures: `img/weather/moon/` (unused since the Lambda draws the moon;
-  kept for now, along with the deploy rule and the IAM permission for it),
-  and `art/weather/day-hot.png` (unused).
+  kept for now, along with the deploy rule and the IAM permission for it).

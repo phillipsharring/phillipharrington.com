@@ -24,9 +24,9 @@ export const SPRITES = {
     'bare-r': { w: 60, h: 72, at: 443 },
     'cushion-a': { w: 73, h: 62, at: 492 },
     'cushion-b': { w: 67, h: 56, at: 540 },
-    'dogs-run': { w: 96, h: 45, at: 572 },
-    'dogs-sit': { w: 74, h: 42, at: 458 },
-    'dogs-lie': { w: 81, h: 23, at: 456 },
+    'dogs-run': { w: 101, h: 47, at: 572 },
+    'dogs-sit': { w: 78, h: 44, at: 458 },
+    'dogs-lie': { w: 85, h: 24, at: 456 },
 };
 const DEPTH = 0.003; // growth per pixel down the hill
 export function scaleAt(name, y) {

@@ -169,21 +169,32 @@ prepare() {
         fade "$C/fog-night.png" 0.80 "$C/fog-night-a.png"; fade "$C/fog-night.png" 0.30 "$C/fog-night-b.png"
     fi
 
-    # dogs and cushioned chairs, cut from the sprite sheets
-    if ! fresh "$C/dogs-run.png" dog-sprites.png seat-cushion-sprites.png; then
-        magick dog-sprites.png -crop 686x320+12+221 +repage -resize 14% "$C/dogs-run.png"
-        magick dog-sprites.png -crop 616x346+774+190 +repage -resize 12% "$C/dogs-sit.png"
-        magick dog-sprites.png -crop 732x211+1432+327 +repage -resize 11% "$C/dogs-lie.png"
+    # A crop can catch a stray speck of the next sprite on the sheet: drop
+    # any bit smaller than 40 px that isn't part of the thing.
+    despeck() { # file
+        magick "$1" \( +clone -alpha extract -threshold 5% -define connected-components:area-threshold=40 \
+            -define connected-components:mean-color=true -connected-components 8 \) \
+            \( -clone 0 -alpha extract \) -delete 0 -compose multiply -composite "$1.mask.png"
+        magick "$1" "$1.mask.png" -alpha off -compose copy_opacity -composite "$1"; rm -f "$1.mask.png"
+    }
+    # dogs and cushioned chairs, cut from the sprite sheets (the dogs 5% up
+    # from where they started)
+    if ! fresh "$C/dogs-run.png" dog-sprites.png seat-cushion-sprites.png "$ROOT/scripts/weather-images.sh"; then
+        magick dog-sprites.png -crop 686x320+12+221 +repage -resize 14.7% "$C/dogs-run.png"
+        magick dog-sprites.png -crop 616x346+774+190 +repage -resize 12.6% "$C/dogs-sit.png"
+        magick dog-sprites.png -crop 732x211+1432+327 +repage -resize 11.55% "$C/dogs-lie.png"
         magick seat-cushion-sprites.png -crop 487x541+103+90 +repage -resize x72 "$C/chair-l.png"
         magick seat-cushion-sprites.png -crop 488x542+586+94 +repage -resize x72 "$C/chair-r.png"
+        for f in dogs-run dogs-sit dogs-lie chair-l chair-r; do despeck "$C/$f.png"; done
     fi
     # Chairs are sprites (the bases have none): cushioned ones from the seat
     # cushion sheet, bare ones (for the gales) from chair-sprites, the same
     # height. Night ones are lit by the porch light, measured off the old night
     # chairs.
-    if ! fresh "$C/bare-r-night.png" seat-cushion-sprites.png chair-sprites.png; then
+    if ! fresh "$C/bare-r-night.png" seat-cushion-sprites.png chair-sprites.png "$C/chair-l.png"; then
         magick chair-sprites.png -crop 297x357+1498+173 +repage -resize x72 "$C/bare-l.png"
         magick chair-sprites.png -crop 300x362+1783+172 +repage -resize x72 "$C/bare-r.png"
+        despeck "$C/bare-l.png"; despeck "$C/bare-r.png"
         tint() { # in out gain
             magick "$1" \( +clone -alpha off -fill "srgb($3)" -colorize 100 \) -compose multiply -composite "$1" \
                 -compose copy_opacity -composite "$2"
@@ -207,9 +218,10 @@ prepare() {
             \( $L -crop 317x143+126+512 +repage -resize 130x \) -geometry +580+277 -composite "$C/lights.png"
     fi
     # the loose cushions, blown down the hill: tumbled, and darkened for night
-    if ! fresh "$C/cushion-b-night.png" seat-cushion-sprites.png; then
+    if ! fresh "$C/cushion-b-night.png" seat-cushion-sprites.png "$C/chair-l.png"; then
         magick seat-cushion-sprites.png -crop 473x292+1577+337 +repage -resize 13% -background none -rotate -24 "$C/cushion-a.png"
         magick seat-cushion-sprites.png -crop 436x291+1159+239 +repage -resize 13% -background none -rotate 17 "$C/cushion-b.png"
+        despeck "$C/cushion-a.png"; despeck "$C/cushion-b.png"
         for k in a b; do
             magick "$C/cushion-$k.png" \( +clone -alpha off -fill 'srgb(32%,36%,48%)' -colorize 100 \) -compose multiply \
                 -composite "$C/cushion-$k.png" -compose copy_opacity -composite "$C/cushion-$k-night.png"
