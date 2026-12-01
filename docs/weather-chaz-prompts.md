@@ -74,6 +74,7 @@ THE FULL LIST (for context; do only the CURRENT INSTRUCTION)
 [ ] 24 flying-leaves-sprites.png
 [ ] 25 lightning-sprites.png
 [ ] 26 glow-map.png: what gives off light at night
+[ ] 27 tree-spring-wind.png: the blossom tree in the wind
 ```
 
 ---
@@ -417,4 +418,18 @@ night-base.png, on a black background, lined up exactly with day-base.png:
   house, soft, fading outward
 Everything that doesn't give off light stays pure black. Save as
 glow-map.png.
+```
+
+### 27. tree-spring-wind.png
+
+Attach: tree-day-wind.png, tree-spring.png.
+
+```
+Redraw tree-day-wind.png exactly (same size, same bent trunk and branches,
+same position on the canvas) as a spring tree in the wind: the leaves and
+blossoms of tree-spring.png (fresh light-green leaves mixed with white and
+pale-pink blossoms), all swept the same way the leaves in tree-day-wind.png
+are swept, and a stream of petals blowing off it in the same direction.
+Same line weight and colors as tree-spring.png. Transparent background.
+Save as tree-spring-wind.png.
 ```
