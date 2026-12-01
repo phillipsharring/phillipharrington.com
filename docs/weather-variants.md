@@ -176,9 +176,8 @@ per gale), real sun shadows on clear days, and the moon. The rest is waiting.
   `chimney-smoke-sprites`, `glow-map`.
 - Trees and wind: `tree-spring`, `wisps-2`, `flying-leaves-sprites`.
 - Masks: all six line up with `day-base.png` and are good (`mask-far`'s
-  retry got the side fences), except `mask-house`, which missed the
-  chimney: fill it in the script. Chaz's other changes outside the magenta
-  don't matter.
+  retry got the side fences; `mask-house`'s chimney filled in by hand).
+  Chaz's other changes outside the magenta don't matter.
 
 **Ideas:**
 
