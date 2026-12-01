@@ -151,7 +151,8 @@ or fog nights, or on Christmas.
   northern sky: Polaris about 35° up, the Dipper and Cassiopeia wheeling
   around it. Planets ride the ecliptic, in the south, so they'll rarely be
   in frame. The moon stays where it is: it's a storybook.
-- **The whole thing as layers, drawn by the Lambda:** one daylight drawing
+- **The whole thing as layers, drawn by the Lambda** (full list in
+  `weather-layers.md`): one daylight drawing
   per layer; light (night, dusk, dawn) as a grade plus an emissive layer;
   shadows from each sprite's outline and the real sun angle; fog and rain
   between depth planes; a scene file; render on demand and cache by state,
