@@ -1,6 +1,6 @@
 # The PHP course pages that are reviewed and ready to go live, one slug per
-# line (projects as projects/<slug>). scripts/php-release.py copies only these
-# to the release branch. Add a section's slugs when its read-through is done.
+# line (projects as projects/<slug>). The build ships only these
+# (scripts/php-stage.py). Add a section's slugs when its read-through is done.
 tools
 reading-the-examples
 client-server

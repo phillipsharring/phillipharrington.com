@@ -6,7 +6,7 @@
     "private": true,
     "scripts": {
         "dev": "vite",
-        "build": "vite build && handlr-build-pages",
+        "build": "python3 scripts/php-stage.py && vite build && node scripts/build-pages.mjs && python3 scripts/php-stage.py --prune-dist",
         "preview": "vite preview",
         "format": "prettier --write 'content/**/*.html' 'src/**/*.{js,css}' && bash scripts/fix-format.sh"
     },
