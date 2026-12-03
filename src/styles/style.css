@@ -223,6 +223,22 @@
     .heading-h5 {
         @apply font-display text-th-text mb-2 text-base font-bold;
     }
+    /* On a page with subsections (any h3), the h2s get a rule under them and
+       more room above, so a section reads as a section and the h3s inside it
+       read as its parts. Pages with only h2s stay as they were. Padding, not
+       margin, so <spaced>'s gaps don't fight it. */
+    article:has(.heading-h3) .heading-h2 {
+        @apply border-th-border border-b pt-6 pb-1;
+        max-width: var(--measure);
+    }
+    /* not inside a box (Steal This and the like), and not on Comments (it shares
+       a row with the skip link, so the rule only ran under the word), and not
+       on a plain h2 (one sitting over something full width) */
+    article:has(.heading-h3) [data-box] .heading-h2,
+    article:has(.heading-h3) #comments,
+    article:has(.heading-h3) .heading-plain {
+        @apply border-0 pt-0 pb-0;
+    }
 }
 
 html {
@@ -259,9 +275,18 @@ html {
    wide (the home page and work grids use it); only running text is held to a
    comfortable line length. Manrope runs narrower than the "0" that `ch` measures,
    so 60ch comes out around 70 to 75 characters a line. */
+/* The measure as a length, worked out in the article's own font (a registered
+   property computes 60ch where it's set, not where it's used), so a heading
+   in a bigger font can still stop where the paragraphs do. */
+@property --measure {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
 @layer base {
     article {
         line-height: 1.7;
+        --measure: 60ch;
     }
     @media (min-width: 640px) {
         article {

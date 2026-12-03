@@ -5,7 +5,8 @@
      before it runs under the sticker. From md up it's smaller again: the hero
      photo sits beside the text there, and the big one crowded the title. Under
      425px it's smaller and tucked in too. Colors are --burst-* in style.css, a step
-     louder than the rest of the site. For a category worth flagging across
+     louder than the rest of the site; tone="soak" uses --soak-* instead (the
+     green of the you're-soaking-in-it stickers). For a category worth flagging across
      pages: "One of the 2 hardest things in programming" (Naming Things,
      Caching), maybe "Never trust input" some day. -->
 <div class="relative">
@@ -16,11 +17,12 @@
         <svg aria-hidden="true" viewBox="0 0 100 100" class="block h-auto w-full drop-shadow-sm">
             <polygon
                 points="50.0,0.0 58.0,9.8 69.1,3.8 72.8,15.9 85.4,14.6 84.1,27.2 96.2,30.9 90.2,42.0 100.0,50.0 90.2,58.0 96.2,69.1 84.1,72.8 85.4,85.4 72.8,84.1 69.1,96.2 58.0,90.2 50.0,100.0 42.0,90.2 30.9,96.2 27.2,84.1 14.6,85.4 15.9,72.8 3.8,69.1 9.8,58.0 0.0,50.0 9.8,42.0 3.8,30.9 15.9,27.2 14.6,14.6 27.2,15.9 30.9,3.8 42.0,9.8"
-                fill="var(--burst-fill)"
+                fill="var(--[[#if tone]][[tone]][[else]]burst[[/if]]-fill)"
             />
         </svg>
         <p
-            class="font-display absolute inset-0 m-0 flex items-center justify-center px-[19%] text-center text-[0.52rem] leading-tight font-extrabold tracking-wide text-[var(--burst-text)] uppercase min-[425px]:text-[0.6rem] sm:text-[0.8rem] md:text-[0.53rem]"
+            class="font-display absolute inset-0 m-0 flex items-center justify-center px-[19%] text-center text-[0.52rem] leading-tight font-extrabold tracking-wide uppercase min-[425px]:text-[0.6rem] sm:text-[0.8rem] md:text-[0.53rem]"
+            style="color: var(--[[#if tone]][[tone]][[else]]burst[[/if]]-text)"
         >
             [[text]]
         </p>

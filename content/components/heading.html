@@ -1,10 +1,14 @@
+<!-- One heading per level, styled by .heading-hN in style.css. plain (h2 only)
+     skips the rule an h2 gets on a page with subsections: for an h2 sitting
+     right over something full width (a grid of covers), where a rule stopping
+     at the text width looks cut off. -->
 [[#if h1]]
 <h1 id="[[id]]" class="heading-h1">
     <a href="#[[id]]" aria-hidden="true" tabindex="-1"><span class="icon icon-link"></span></a>
     [[slot]]
 </h1>
 [[/if]][[#if h2]]
-<h2 id="[[id]]" class="heading-h2">
+<h2 id="[[id]]" class="heading-h2[[#if plain]] heading-plain[[/if]]">
     <a href="#[[id]]" aria-hidden="true" tabindex="-1"><span class="icon icon-link"></span></a>
     [[slot]]
 </h2>
