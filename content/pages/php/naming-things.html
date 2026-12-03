@@ -1,0 +1,319 @@
+<layout name="default" title="Naming Things" />
+<page-head>
+    <meta
+        name="description"
+        content="Before the first class: every name is a claim about what a thing is. Records, values, actions, events, listeners, cleaning, validation, invariants, policies, queries; the patterns some of them already are; and how knowing what a thing is tells you where its code goes. A lesson in Web Nerdism w/ PHP 101."
+    />
+    <meta
+        name="keywords"
+        content="naming things, domain modeling, record, value object, event, PostSaved, command pattern, observer pattern, strategy pattern, chain of responsibility, listener, sanitizing, normalizing, validation, invariant, policy, query, dependency injection, Manager Helper Util, learn PHP"
+    />
+    <meta
+        property="og:description"
+        content="Every name is a claim about what a thing is. A lesson in Web Nerdism w/ PHP 101."
+    />
+</page-head>
+<article>
+    <spaced>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; PHP Not So Basics
+        </p>
+        <burst text="One of the 2 hardest things in programming">
+            <heading h1 id="naming-things">Naming Things</heading>
+            <byline date="Nov 2026">Phillip Harrington</byline>
+        </burst>
+
+        <!-- Intro -->
+        <p>
+            The next lesson starts building <term def="class">classes</term>, and every class needs
+            a name. A name isn't a label you stick on afterward. It's a claim about what the thing
+            is. So before you name anything, answer one question: what is it? Get that right, and
+            the name nearly writes itself. Get it wrong, and the code argues with you for as long as
+            it lives.
+        </p>
+
+        <!-- What is/are -->
+        <heading h2 id="what-kind-of-thing">What Kind of Thing Is It?</heading>
+        <p>
+            Most things in a web app are one of a handful of kinds. Each kind has its own way of
+            being named, so knowing the kind gives you the name:
+        </p>
+        <list>
+            <li>
+                <strong>A record</strong>, like <cde>Post</cde>, <cde>Comment</cde> or
+                <cde>User</cde>: a thing with an identity, saved and looked up again. Two posts with
+                the same title are still two posts. A noun.
+            </li>
+            <li>
+                <strong>A value</strong>, like <cde>Email</cde>, <cde>Money</cde> or
+                <cde>Slug</cde>: nothing but what it holds. Two amounts of $5 are the same $5. Also
+                a noun.
+            </li>
+            <li>
+                <strong>An action</strong>, like <cde>SavePost</cde> or <cde>ApproveComment</cde>:
+                something someone asked for, which might be refused. A verb, as an order.
+            </li>
+            <li>
+                <strong>An event</strong>, like <cde>PostSaved</cde> or <cde>CommentApproved</cde>:
+                something that already happened. It can't be refused, only reacted to. Past tense,
+                always.
+            </li>
+            <li>
+                <strong>A listener</strong>, like <cde>NotifySubscribers</cde>: what to do because
+                an <term def="event">event</term> happened. Named for what it does.
+            </li>
+            <li>
+                <strong>A query</strong>, like <cde>RecentPosts</cde>: a question. It returns
+                something and changes nothing.
+            </li>
+            <li>
+                <strong>A place things are kept</strong>, like <cde>PostsTable</cde>: where the
+                records live, and how they're found. (<xref to="/php/model-table-mapper"
+                    >Model, Table, Mapper</xref>
+                has more.)
+            </li>
+        </list>
+
+        <heading h3 id="cleaning-validation-invariants-policies"
+            >Cleaning, Validation, Invariants and Policies</heading
+        >
+        <p>
+            Four more kinds all sound like "checking," and they get mixed up constantly. They do
+            different jobs, about different things:
+        </p>
+        <list>
+            <li>
+                <strong>Cleaning</strong>, also called normalizing or sanitizing, changes the
+                <em>input</em> into a standard form, without judging it: trim the spaces, lowercase
+                the email address, turn " Alice@Example.com " into "alice@example.com". It runs
+                first, so everything after sees one shape. It is not
+                <term def="escaping">escaping</term> for <term def="html">HTML</term>: that happens
+                on the way <em>out</em>, at the moment you print, and it's the
+                <xref to="/php/xss">XSS lesson</xref>. "Sanitizing" input for HTML on the way in
+                mangles your data and still misses things.
+            </li>
+            <li>
+                <strong>Validation</strong> asks about the <em>input</em>: is this acceptable? Is
+                the title there, is the email an email? It runs on everything that arrives, because
+                you <xref to="/php/never-trust-input">never trust input</xref>.
+            </li>
+            <li>
+                <strong>An invariant</strong> is about the <em>thing</em>: a rule that must always
+                be true, however the data got there. "No two posts share a
+                <term def="slug">slug</term>." It doesn't matter whether the post came from a
+                <term def="form">form</term>, an import or a script; the rule holds, so it lives
+                with the data, not with any one form.
+            </li>
+            <li>
+                <strong>A policy</strong> is about the <em>person</em>: may this user do this? "Only
+                the author can edit a post." Named for the thing it protects: <cde>PostPolicy</cde>.
+            </li>
+        </list>
+        <p>
+            Keep them apart, and each one has one job and one name. Mix them, and you get a
+            <cde>validate()</cde> that also cleans, checks permissions and quietly enforces a
+            business rule, and nobody can find the permission check later.
+        </p>
+
+        <heading h2 id="patterns-with-names">Some Already Have Pattern Names</heading>
+        <p>
+            In 1994, four authors, often called the Gang of Four, published
+            <em>Design Patterns</em>, a catalog of shapes that keep turning up in well-built code. A
+            few of the kinds above are those shapes, and knowing the name means knowing where to
+            read more:
+        </p>
+        <list>
+            <li>
+                <strong>An action</strong> is the <strong>Command</strong> pattern: a request,
+                wrapped up as a thing of its own, that can be handled, queued or logged.
+            </li>
+            <li>
+                <strong>An event and its listeners</strong> are the
+                <strong>Observer</strong> pattern: one thing announces, any number of others react,
+                and the announcer doesn't know who's listening.
+                <xref to="/php/observers">Observers</xref> has the details.
+            </li>
+            <li>
+                <strong>Rules you can swap</strong>, like different policies or
+                <term def="validation">validation</term> rules behind one shape, are the
+                <strong>Strategy</strong> pattern.
+            </li>
+            <li>
+                <strong>A line of checks</strong>, where each one handles what it can and passes the
+                rest along, is <strong>Chain of Responsibility</strong>. It's how
+                <xref to="/php/middleware">middleware</xref> works.
+            </li>
+        </list>
+        <p>
+            Not everything has one, and that's fine. Tables and mappers come from a different book,
+            Martin Fowler's <em>Patterns of Enterprise Application Architecture</em>, and records
+            and values are older than either. Don't force a pattern name onto a thing; use one when
+            it's already true.
+        </p>
+
+        <side-story title="Genus and Species">
+            In 1753, Carl Linnaeus published <em>Species Plantarum</em>, which gave every plant a
+            two-part name: first the kind of thing it is, then which one. <em>Quercus alba</em>
+            is the white oak: an oak, the white one. Before that, plants had long descriptive
+            phrases instead of names, different in every book. Naming things by what they are turned
+            botany into something people could share.
+        </side-story>
+
+        <heading h2 id="when-you-cant-name-it">When You Can't Name It</heading>
+        <p>
+            Sometimes no kind fits, and you reach for a name like <cde>PostManager</cde>,
+            <cde>PostHelper</cde>, <cde>PostUtils</cde>, <cde>PostProcessor</cde> or
+            <cde>PostData</cde>. Those names don't say what the thing is. They say "it has something
+            to do with posts," which is true of everything in a blog.
+        </p>
+        <p>
+            Usually it means the thing is several things. A <cde>PostManager</cde> that checks
+            permissions, validates, saves and sends email is a policy, a validation, a table and a
+            listener sharing one name. The same goes for an "and" in a name:
+            <cde>SaveAndNotify</cde> is two things. If you can't name it, you don't know what it is
+            yet, or it's more than one.
+        </p>
+
+        <heading h2 id="what-it-isnt">What It Isn't</heading>
+        <p>
+            Knowing what a thing is also tells you what it isn't, and that's where most of the
+            design gets easier. "This is the action that saves a post. So it doesn't validate input,
+            that's the validation's job. It doesn't decide who's allowed, that's the policy's. It
+            doesn't send email, that's a listener's." Every "that's not mine" answers a question
+            about where code goes, before you write it.
+        </p>
+        <p>
+            The usual reason things end up in the wrong place is that putting them in the right
+            place is a hassle: one more class to create, pass around and wire up. A
+            <xref to="/php/dependency-injection">dependency injection</xref> container takes the
+            hassle away. Your action asks for a policy and a table in its constructor, and gets
+            them. When asking for the right piece costs nothing, you stop building the wrong one in
+            place.
+        </p>
+
+        <side-story title="Two Bits for Three Choices">
+            A large company's app I worked on had a setting with two choices, stored as a yes or no
+            <term def="column">column</term>, named for the first choice. Then a third choice came
+            along. The yes-or-no couldn't hold it, so a second yes-or-no column was added, and from
+            then on the code read like a riddle: if the second one is set, it's the third choice,
+            unless the first one is too, which shouldn't happen but could; otherwise the first one
+            decides between the other two. Four combinations for three choices, one of them
+            impossible and present anyway, checked everywhere the setting mattered. The setting had
+            never been a yes or no. It was a choice among options, and once it's named that, it's
+            one column holding which option, a list of the allowed ones in the code, and the riddle
+            goes away.
+        </side-story>
+
+        <heading h3 id="the-spelling">And the Spelling</heading>
+        <p>
+            Once you know what it is, the spelling follows a few conventions, from the PHP standard
+            PSR-1: classes in <cde>StudlyCaps</cde> (<cde>PostSaved</cde>),
+            <term def="method">methods</term> in <cde>camelCase</cde> (<cde>maySave</cde>),
+            <term def="constant">constants</term> in <cde>UPPER_CASE</cde>. True-or-false things
+            read as questions: <cde>isPublished</cde>, <cde>hasComments</cde>, <cde>canEdit</cde>.
+            <xref to="/php/good-variable-names">Good Variable Names</xref>, in
+            <chapter to="style">Style</chapter>, goes further.
+        </p>
+
+        <!-- How it works -->
+        <heading h2 id="how-it-works">How It Works</heading>
+        <ol class="marker:text-th-faint list-outside list-decimal space-y-1 pl-[1.15em]">
+            <li>Say what the thing is, in a sentence: "This is the rule that slugs are unique."</li>
+            <li>Find its kind: a record, a value, an action, an event, a rule, a question.</li>
+            <li>Let the kind shape the name: a noun, an order, a past tense, a question.</li>
+            <li>If the sentence needs an "and," or no kind fits, split it.</li>
+            <li>
+                When you learn what it really is, rename it. A wrong name is a small bug that
+                misleads everyone who reads it, forever.
+            </li>
+        </ol>
+
+        <!-- Try it -->
+        <heading h2 id="try-it">Try It</heading>
+        <p>
+            Classes are the next lesson, so for now, read only the names. In a folder, make
+            <cde>before.php</cde>, one class with one vague name that does everything:
+        </p>
+        <code-block example="naming-things/before.php" />
+        <p>
+            Then <cde>after.php</cde>: exactly the same behavior, split into pieces, each named for
+            what it is:
+        </p>
+        <code-block example="naming-things/after.php" />
+        <p>Run both:</p>
+        <!-- prettier-ignore -->
+        <code-block>docker run --rm -v "$PWD":/app -w /app php:8.4-cli php before.php
+docker run --rm -v "$PWD":/app -w /app php:8.4-cli php after.php</code-block>
+        <p>
+            Same output, line for line: one post saved and announced, then three refusals. Now say
+            someone asks where the "only the author can save" rule lives. In
+            <cde>before.php</cde>, it's somewhere inside <cde>process()</cde>. In
+            <cde>after.php</cde>, it's in <cde>PostPolicy</cde>, because that's what a policy is.
+            Every name in the second file tells you where to look.
+        </p>
+        <p class="text-th-muted text-base">
+            New to Docker or the terminal? <xref to="/php/tools">Tools</xref> has the setup.
+        </p>
+
+        <!-- In PHP -->
+        <heading h2 id="in-php">In PHP</heading>
+        <list>
+            <li>
+                One class per kind of thing, named for what it is, in a file of the same name:
+                <cde>PostSaved.php</cde> holds <cde>PostSaved</cde>.
+                <xref to="/php/autoloading">Autoloading</xref> depends on it.
+            </li>
+            <li>
+                <term def="namespace">Namespaces</term> group by what things are about, then what
+                they are: <cde>App\Posts\Post</cde>, <cde>App\Posts\Events\PostSaved</cde>.
+            </li>
+            <li>
+                <cde>final</cde> on a class says it isn't meant to be extended. Most of the classes
+                in <cde>after.php</cde> are.
+            </li>
+        </list>
+
+        <!-- Gotchas -->
+        <heading h2 id="gotchas">Gotchas</heading>
+        <list>
+            <li>
+                <strong>A name that lies outlives everyone.</strong> A <cde>PostValidator</cde>
+                that also sends email will be called a validator for years, and the email will keep
+                surprising people. Rename it the day you notice.
+            </li>
+            <li>
+                <strong>An event named like an action means trouble.</strong>
+                <cde>SavePost</cde> sounds like it hasn't happened yet; <cde>PostSaved</cde> says it
+                has. Code that listens for "save" can't tell which one it got.
+            </li>
+            <li>
+                <strong>PHP ignores capitalization in class and function names.</strong>
+                <cde>new post()</cde> finds <cde>Post</cde>.
+                <term def="variable">Variable</term> names do care. Pick the conventional spelling
+                and use it everywhere anyway; the next tool you use might not be so forgiving.
+            </li>
+        </list>
+
+        <!-- $2 tip -->
+        <two-dollars title="Say it out loud">
+            <p>
+                Finish the sentence "This is a ___." "This is the policy for who can edit posts."
+                "This is the event that a comment was approved." If the sentence needs an "and," or
+                you can't finish it at all, you've found two things, or none yet. The name comes
+                from the sentence.
+            </p>
+        </two-dollars>
+
+        <p>
+            You know what your things are. Next: classes and <term def="object">objects</term>,
+            where you build them.
+        </p>
+
+        <!-- Next -->
+        <hr />
+        <nav aria-label="Lesson" class="flex justify-between gap-4 text-sm">
+            <lnk to="/php/sending-a-file">&larr; Sending a File</lnk>
+            <lnk to="/php/classes-and-objects">Next: Classes and Objects &rarr;</lnk>
+        </nav>
+    </spaced>
+</article>
