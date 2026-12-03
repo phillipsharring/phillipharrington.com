@@ -11,7 +11,6 @@ A content review of `/blog` as of Nov 26, 2026, after the IA and mastermind pass
 | Dev craft | Everybody Knows Alice, Did You Run This Code?! |
 | Things I built | HTML is Fun Again, A 20-Year Side Project, How in the Hell Does My Static Site Have Comments? |
 | Inner life | Say It Once, You Are Not Your Brain |
-| Music | "Smile Big" by MaShanda (2022, mostly a video embed) |
 
 Drafts live in `content/drafts/` (the dev server shows them at their own URL; the build only reads `content/pages/`, so nothing there is published): My Trick for Managing ADHD.
 

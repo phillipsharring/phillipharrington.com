@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- The default share image (og:image) for pages without their own.
+     Render: scripts/og-card.sh, which writes public/img/og-default.jpg. -->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+    @font-face { font-family: 'Manrope'; font-weight: 300 800; src: url('../public/fonts/manrope-latin.woff2') format('woff2'); }
+    @font-face { font-family: 'Sora'; font-weight: 400 800; src: url('../public/fonts/sora-latin.woff2') format('woff2'); }
+    html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+    body {
+        background: #080d18;
+        color: #d1d5db;
+        font-family: 'Manrope', sans-serif;
+        display: flex;
+        align-items: center;
+        gap: 72px;
+        padding: 0 96px;
+        box-sizing: border-box;
+    }
+    img {
+        width: 380px;
+        height: 380px;
+        border-radius: 50%;
+        border: 6px solid #8dc640;
+        flex: none;
+    }
+    h1 {
+        font-family: 'Sora', sans-serif;
+        font-weight: 800;
+        font-size: 76px;
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        color: #f3f4f6;
+        margin: 0 0 28px;
+    }
+    p { margin: 0; }
+    .tag { font-size: 36px; font-weight: 600; color: #d1d5db; }
+    .url { margin-top: 44px; font-size: 28px; font-weight: 700; color: #8dc640; }
+</style>
+</head>
+<body>
+    <img src="../public/img/phillip-harrington.webp" alt="" />
+    <div>
+        <h1>Phillip<br />Harrington</h1>
+        <p class="tag">Web nerd. Process nerd. Musician.</p>
+        <p class="url">phillipharrington.com</p>
+    </div>
+</body>
+</html>
