@@ -2,36 +2,29 @@
      Two ways (written here without angle brackets: a real tag in this comment
      would expand itself forever):
 
-     Inline, in a sentence: amzn to="https://amzn.to/xxxx", around the words,
-     e.g. The Checklist Manifesto.
+     Inline, in a sentence: amzn to="https://www.amazon.com/dp/ISBN10?tag=harrshomeonthewe",
+     around the words, e.g. The Checklist Manifesto.
 
-     A cover, floated right (like fig), with the title, the author and a link:
-     amzn to="https://amzn.to/xxxx" img="amazon/accelerate" w="300" h="450"
-     title="Accelerate" by="Forsgren, Humble and Kim" caption="..." (empty).
-     img is under /img/ without .webp (and an -400 version, like fig's);
-     by and caption are optional.
+     A small cover, floated right, before the paragraph that mentions the book:
+     amzn to="..." img="amazon/accelerate" w="240" h="360" title="Accelerate"
+     (empty). img is under /img/ without .webp; the covers are 240 wide, shown
+     at about half that. The paragraph names the book; the cover just links.
 
      Either way the link opens in a new tab and is marked sponsored (Google's
      rel for paid links); the cover says it's an affiliate link in small print,
      and the inline one says so in its title. The site-wide Associates
-     disclosure belongs on the colophon (not there yet). -->
+     disclosure is on the colophon (#amazon-links). -->
 <!-- prettier-ignore -->
-[[#if img]]<figure class="mb-10 w-full sm:float-right sm:m-0 sm:mb-4 sm:ml-4 sm:w-1/4">
-    <a href="[[to]]" rel="sponsored nofollow noopener" target="_blank" class="group block">
+[[#if img]]<figure class="float-right mt-1 ml-5 mb-2 w-24 sm:w-28">
+    <a href="[[to]]" rel="sponsored nofollow noopener" target="_blank" class="group block" title="[[title]], on Amazon (affiliate link)">
         <img
             src="/img/[[img]].webp"
-            srcset="/img/[[img]]-400.webp 400w, /img/[[img]].webp [[w]]w"
-            sizes="(min-width: 640px) 200px, 160px"
             width="[[w]]"
             height="[[h]]"
-            alt="The cover of [[title]]"
+            alt="The cover of [[title]], on Amazon"
             loading="lazy"
-            class="border-th-border-strong mx-auto w-40 rounded border shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5 sm:w-full"
+            class="border-th-border-strong w-full rounded border shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5"
         />
-        <span class="text-th-heading mt-2 block text-center font-serif font-semibold">[[title]]</span>
-        [[#if by]]<span class="text-th-sub block text-center font-serif text-sm italic">[[by]]</span>[[/if]]
-        <span class="link-themed text-th-accent mt-1 block text-center text-sm underline underline-offset-2">on Amazon</span>
     </a>
-    [[#if caption]]<figcaption class="text-th-sub mt-2 text-center font-serif text-sm italic">[[caption]]</figcaption>[[/if]]
-    <p class="text-th-muted mt-1 text-center text-xs">Affiliate link</p>
+    <figcaption class="text-th-muted mt-1 text-center text-xs leading-tight">Affiliate link</figcaption>
 </figure>[[else]]<a href="[[to]]" rel="sponsored nofollow noopener" target="_blank" title="On Amazon (affiliate link)" class="link-themed text-th-accent font-normal underline underline-offset-2 transition-colors duration-200">[[slot]]</a>[[/if]]

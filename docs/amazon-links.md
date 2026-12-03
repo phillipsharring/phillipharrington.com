@@ -1,10 +1,17 @@
 # Amazon Associates links
 
 Where an Amazon link could go, site-wide (pages, the PHP course, drafts).
-Light touch: about one link per two or three pages. Nothing is linked yet
-beyond the five that were already live. The `<amzn>` component comes later:
-an inline version (`<amzn>like in this book</amzn>`) and a float-right one with
-a cover (`<amzn img="/img/amazon/some-book-cover.webp" caption="..." />`).
+Light touch: about one link per two or three pages. The `<amzn>` component
+(content/components/amzn.html) does both kinds: inline, and a small cover
+floated right (covers in public/img/amazon/, 240 wide, from Open Library).
+Links are `https://www.amazon.com/dp/ISBN10?tag=harrshomeonthewe` (or a
+search link with the tag, for things that aren't books).
+
+Placed 2026-12-03: everything in Recommended except projects (Hypermedia
+Systems, turned down). The mastermind draft got inline links for Sivers
+(*Anything You Want*), Greene (*The Laws of Human Nature*), Tufte (*The Visual
+Display of Quantitative Information*), Tog (*Tog on Interface*) and Nielsen
+(*Designing Web Usability*).
 
 ## Already live (check the Associates tag)
 
@@ -32,7 +39,7 @@ any that don't.
 | php/client-server | *Weaving the Web*, Berners-Lee (the NeXT server aside) | suggested | float + cover |
 | php/anatomy-of-a-url | *The Art of Deception*, Mitnick (the phishing trick) | suggested | inline |
 | php/dns | *Where Wizards Stay Up Late* (the HOSTS.TXT aside) | suggested | inline |
-| projects | *Hypermedia Systems*, Carson Gross | suggested | inline |
+| projects | ~~*Hypermedia Systems*, Carson Gross~~ (no) | suggested | inline |
 | music | Vic Firth SD2 Bolero sticks | named | inline |
 | draft: the-mastermind-group | *The Elements of Style* (float), plus inline on Tufte, Tog, Nielsen, Sivers, Greene | named | float + inline |
 | draft: you-and-me-buddy | *Getting Things Done*, David Allen | named | float + cover |
@@ -41,18 +48,21 @@ any that don't.
 
 ## Maybe
 
-- php/request-and-response: *HTTP: The Definitive Guide*
-- php/forms: *Programming PHP* (Lerdorf co-wrote it; ties to the PHP/FI aside)
-- music: Pearl JG16 Jungle Gig adapter (or save it for the gig guide);
+Reviewed 2026-12-03: all turned down except the Greenspun link. The section
+stays for new maybes later.
+
+- (no) php/request-and-response: *HTTP: The Definitive Guide*
+- (no) php/forms: *Programming PHP* (Lerdorf co-wrote it; ties to the PHP/FI aside)
+- (no) music: Pearl JG16 Jungle Gig adapter (or save it for the gig guide);
   *Stick Control* (float); Janis Ian, *Between the Lines*
-- work: *Modernizing Legacy Applications in PHP*, Paul M. Jones (fits, but
+- (no) work: *Modernizing Legacy Applications in PHP*, Paul M. Jones (fits, but
   sits next to the sales pitch)
-- uses: Nielsen, *Designing Web Usability* (duplicates the mastermind pick)
-- PR/ticket series: *User Story Mapping* (Patton) on the ticket post;
+- (no) uses: Nielsen, *Designing Web Usability* (duplicates the mastermind pick)
+- (no) PR/ticket series: *User Story Mapping* (Patton) on the ticket post;
   *Continuous Delivery* on feature flags
-- static-site-comments: Greenspun, *Philip and Alex's Guide to Web
+- static-site-comments (done, linked to philip.greenspun.com/panda, no affiliate): Greenspun, *Philip and Alex's Guide to Web
   Publishing* (1999; may not be on Amazon)
-- php/reading-the-examples: *The Thrilling Adventures of Lovelace and
+- (no) php/reading-the-examples: *The Thrilling Adventures of Lovelace and
   Babbage*, Padua
 
 ## Leave clean
