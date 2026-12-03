@@ -52,8 +52,11 @@
             I was running this site past the imaginary mastermind group in my head, and Philip
             Greenspun showed up. If you built web things in the late '90s, you know the name:
             photo.net, ArsDigita, and the gospel that a website without its readers' voices is a
-            brochure. His first question would be "where's the community?" and the honest answer was
-            "there isn't one, it's static HTML on S3."
+            brochure (it's all in
+            <lnk to="https://philip.greenspun.com/panda/" blank
+                ><em>Philip and Alex's Guide to Web Publishing</em></lnk
+            >, free to read on his site). His first question would be "where's the community?" and
+            the honest answer was "there isn't one, it's static HTML on S3."
         </p>
         <p>
             The usual fix is a comment widget: Disqus, giscus, pick your poison. Every one of them
@@ -218,34 +221,41 @@
                 <li>
                     <lnk
                         to="https://github.com/phillipsharring/phillipharrington.com/blob/main/cloud/comments/app.mjs"
-                        >The Lambda</lnk>: posting, moderation and the signed links, with
+                        >The Lambda</lnk
+                    >: posting, moderation and the signed links, with
                     <lnk
                         to="https://github.com/phillipsharring/phillipharrington.com/blob/main/cloud/comments/app.test.mjs"
-                        >its tests</lnk>
+                        >its tests</lnk
+                    >
                 </li>
                 <li>
                     <lnk
                         to="https://github.com/phillipsharring/phillipharrington.com/blob/main/content/components/inject-comments.html"
-                        >The comments section</lnk>
+                        >The comments section</lnk
+                    >
                     and
                     <lnk
                         to="https://github.com/phillipsharring/phillipharrington.com/blob/main/src/comments.js"
-                        >the script that draws it</lnk>
+                        >the script that draws it</lnk
+                    >
                 </li>
                 <li>
                     <lnk
                         to="https://github.com/phillipsharring/phillipharrington.com/blob/main/deploy/deploy.sh"
-                        >The deploy script</lnk>, including the step that makes the empty files
+                        >The deploy script</lnk
+                    >, including the step that makes the empty files
                 </li>
                 <li>
                     <lnk
                         to="https://github.com/phillipsharring/phillipharrington.com/tree/main/deploy/iam"
-                        >The IAM policies</lnk>, scoped down to just these pieces
+                        >The IAM policies</lnk
+                    >, scoped down to just these pieces
                 </li>
                 <li>
                     <lnk
                         to="https://github.com/phillipsharring/phillipharrington.com/blob/main/docs/comments-plan.md"
-                        >The plan</lnk>, CloudFront routes and all
+                        >The plan</lnk
+                    >, CloudFront routes and all
                 </li>
             </list>
             <p>
@@ -266,6 +276,14 @@
             And in the spirit of full disclosure: I've spent more words planning this setup than
             people will ever spend using this setup. Prove me wrong. The form's right down there.
         </p>
+
+        <!-- Older / newer -->
+        <post-nav
+            prev="/everybody-knows-alice"
+            prev-title="Everybody Knows Alice"
+            next="/how-the-weather-picture-works"
+            next-title="A Storybook Window on Smithfield"
+        />
     </spaced>
     <inject-comments />
 </article>

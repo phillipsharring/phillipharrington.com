@@ -1,0 +1,8 @@
+{
+    "name": "phillipharrington-weather",
+    "private": true,
+    "description": "The weather picture Lambda. sharp is only for stamping the moon; the AWS SDK ships with the runtime.",
+    "dependencies": {
+        "sharp": "^0.34.0"
+    }
+}

@@ -1,0 +1,67 @@
+CONTEXT (same for every request in this series)
+
+We're building a weather picture for a personal website, in layers. It's one
+scene: the back of a small single-story house on a gentle hill, a green yard,
+a white fence in front, a leafy tree at the left edge, bushes and trees
+behind, sky above. It updates with the real weather and time of day.
+
+Style: a storybook illustration. Hand-inked, bold black outlines, fine
+hatching, flat saturated colors, cheerful and a little cartoony. Match the
+attached day-base.png exactly in line weight, color and texture. It's
+supposed to look like a storybook, not a photo, and not realistic.
+
+Canvas: 2172 x 724 pixels, landscape, the exact framing of day-base.png.
+Anything that belongs at a place in the scene must line up pixel for pixel
+with day-base.png, as if it were drawn on a transparent sheet laid over it.
+
+Unless the instruction says otherwise:
+- Transparent background (PNG with alpha). Draw ONLY the thing asked for.
+- Flat, even daylight. No cast shadows on the ground and no drop shadows;
+  we add shadows ourselves.
+- Don't add anything that wasn't asked for: no text, no signature, no
+  border, no extra objects.
+- Sprite sheets: each item whole, separated by clear empty space, none
+  touching, no ground drawn under them.
+- Mask requests: copy the picture exactly and paint only the named part
+  solid magenta (#FF00FF), edge to edge, with no anti-aliasing into the
+  neighbors. Change nothing else.
+
+*** CURRENT INSTRUCTION *******
+
+Draw only the light sources of the scene at night, as they glow in
+night-base.png, on a black background, lined up exactly with day-base.png:
+- the window glass and door glass, warm yellow
+- the two wall lamps by the doors, bright warm yellow with a small halo
+- the warm light those spill onto the patio and the grass in front of the
+  house, soft, fading outward
+Everything that doesn't give off light stays pure black.
+
+*** END CURRENT INSTRUCTION ***
+
+THE FULL LIST (for context; do only the CURRENT INSTRUCTION)
+[ ] 1  high-clouds.png: thin high clouds
+[ ] 2  flybys-sprites.png: blimp, small plane, birds
+[ ] 3  fireworks-sprites.png: fireworks bursts
+[ ] 4  mask-far.png: far scene masked
+[ ] 5  far-scene-snow.png: far scene under snow
+[ ] 6  yard.png: the yard alone, filled in
+[ ] 7  yard-wet.png / yard-frost.png / yard-snow.png
+[ ] 8  mask-house.png: house masked
+[ ] 9  mask-windows.png: window glass masked
+[ ] 10 interiors.png: the rooms behind the windows
+[ ] 11 roof-snow.png: snow on the roof
+[ ] 12 santa-sprites.png: Santa, sleigh, reindeer
+[ ] 13 chimney-smoke-sprites.png
+[ ] 14 mask-patio.png: patio and grill masked
+[ ] 15 mask-front-bushes.png: front bushes masked
+[ ] 16 front-bushes-snow.png
+[ ] 17 yard-things-sprites.png: snowman, rake
+[ ] 18 mask-front-fence.png: front fence masked
+[ ] 19 front-fence-snow.png: snow on the fence tops
+[ ] 20 tree-no-leaves-snow.png: snowy bare tree
+[ ] 21 tree-spring.png: tree in blossom
+[ ] 22 front-snow.png / front-puddles.png
+[ ] 23 wisps-2.png: new wind wisps
+[ ] 24 flying-leaves-sprites.png
+[ ] 25 lightning-sprites.png
+[ ] 26 glow-map.png: what gives off light at night

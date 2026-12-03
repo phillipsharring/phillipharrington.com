@@ -1,0 +1,21 @@
+<!-- The weather in Smithfield right now: /img/weather.webp, swapped every 10
+     minutes by a Lambda (docs/weather-plan.md). The image points at the live
+     site so the dev server shows it too; src/app.js reads /img/weather.json to
+     fill in the caption and the alt text (on the dev server that read fails and
+     the generic caption stays).
+     The negative top margin undoes <main>'s top padding (see the default
+     layout), so the picture sits flush under the header, as wide as the text. -->
+<figure class="-mt-8 mb-8 sm:-mt-12 md:-mt-16" data-weather>
+    <img
+        src="https://phillipharrington.com/img/weather.webp"
+        width="2172"
+        height="724"
+        alt="The weather in Smithfield, NC, right now."
+        fetchpriority="high"
+        class="border-th-border-strong block w-full rounded-b-lg border border-t-0"
+    />
+    <figcaption class="text-th-sub mt-2 text-center font-serif text-sm italic">
+        Right now in Smithfield, NC<span data-weather-caption></span>.
+        <lnk to="/colophon#the-weather-picture">How this works</lnk>.
+    </figcaption>
+</figure>

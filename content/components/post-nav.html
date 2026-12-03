@@ -1,0 +1,10 @@
+<!-- Older / newer links at the bottom of a blog post, in date order: the same
+     look as the lesson nav at the bottom of each PHP lesson. prev and next are
+     paths; prev-title and next-title are what the links say. Leave one pair off
+     at either end of the list. The empty span keeps a lone "Next" on the right. -->
+<hr />
+<!-- prettier-ignore -->
+<nav aria-label="Posts" class="flex justify-between gap-4 text-sm">
+    [[#if prev]]<lnk to="[[{prev}]]">&larr; [[prev-title]]</lnk>[[else]]<span></span>[[/if]]
+    [[#if next]]<lnk to="[[{next}]]">Next: [[next-title]] &rarr;</lnk>[[/if]]
+</nav>

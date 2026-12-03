@@ -1,0 +1,45 @@
+<layout name="default" title="Start With the Button" />
+<article>
+    <p>
+        seed, 2026-11-29. working title. maybe part four of the PR series (December?): breaking a
+        feature down from the top. the 70-file PR post has the short version ("Top down: feature
+        flag first").
+    </p>
+    <p>the four seams, in order (the seams themselves get their own post: where-the-seams-are):</p>
+    <list>
+        <li>
+            the front end. the form, button, link, whatever: this is what the flag shows or hides.
+            the acceptance criteria say plainly that it doesn't work yet. don't make it work. that's
+            another ticket.
+        </li>
+        <li>
+            endpoints and controllers (validation lives here). scaffold whatever the button talks
+            to, locked down by the flag on the back side too, so even if the button leaks, clicking
+            it does nothing. if your flag system is good enough, one flag covers both ends.
+        </li>
+        <li>the service, orchestrating all of that.</li>
+        <li>
+            the lower stuff: queries, events and listeners, and so on. new code under a gated entry
+            point doesn't need a flag of its own. changing an existing service might.
+        </li>
+    </list>
+    <p>
+        the schema comes last, and that's the interesting part. product can look at the screen with
+        the flag on and give feedback (an extra field, an either/or that's now multiple choice), and
+        all of that changes the model. you haven't built it yet, so you're fine.
+    </p>
+    <p>
+        the QA angle: with debug logging on in QA and logs QA can read, code that doesn't do
+        anything yet can still say "i ran." (its own post: let-qa-read-the-logs.)
+    </p>
+    <p>
+        the other way, bottom up (unwired code first), is what the ticket post shows, and what i did
+        at one job, typically. it survives a culture where it's OK to merge no-op code without QA,
+        because there's nothing to approve yet. top down lets QA see it as it's built. both work.
+        other people will have ideas. don't write it as THE WAY.
+    </p>
+    <p>
+        idea: break down the same ticket as the-ticket-that-ate-your-sprint (ORG-1247, team
+        invites), top down this time, so the two posts compare directly.
+    </p>
+</article>

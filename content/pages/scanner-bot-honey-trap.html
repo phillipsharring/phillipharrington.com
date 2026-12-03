@@ -1,0 +1,183 @@
+<layout name="default" title="Scanner Bot Honey Trap" />
+<page-head>
+    <meta
+        name="description"
+        content="The CloudFront function in front of Reuse Lists answers scanner bots with a 301 to the NIST page for the exact CVE they're probing for. About 150 lines at the edge, and the false-positive math behind it."
+    />
+    <meta
+        name="keywords"
+        content="CloudFront Functions, scanner bots, CVE-2024-4577, PHP-CGI, honeypot, edge computing, AWS, web security, 301 redirect, Reuse Lists, Phillip Harrington"
+    />
+    <meta
+        property="og:description"
+        content="Polite revenge at the edge: scanner bots probing Reuse Lists get a 301 to the NIST page for the exact bug they were looking for."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://phillipharrington.com/scanner-bot-honey-trap" />
+    <meta property="og:title" content="Scanner Bot Honey Trap" />
+    <meta
+        property="og:image"
+        content="https://phillipharrington.com/img/blog/scanner-bot-honey-trap-og.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+        property="og:image:alt"
+        content="Comic-book drawing: a boxy robot at a desk, dripping with honey, its screen reading SCANNING, IDENTIFIED CVE-2024-4577, REDIRECTING, 301 Moved Permanently, RESEARCH TIME!, beside a honey-covered monitor showing the NIST page for CVE-2024-4577"
+    />
+</page-head>
+<article>
+    <spaced>
+        <fig
+            priority
+            full
+            credit
+            img="blog/scanner-bot-honey-trap"
+            w="600"
+            h="600"
+            alt="Comic-book drawing: a boxy robot at a desk, dripping with honey, its screen reading SCANNING, IDENTIFIED CVE-2024-4577, REDIRECTING, 301 Moved Permanently, RESEARCH TIME!, beside a honey-covered monitor showing the NIST page for CVE-2024-4577"
+            caption="Research time!"
+        ></fig>
+        <heading h1 id="scanner-bot-honey-trap">Scanner Bot Honey Trap</heading>
+        <byline date="Jul 2026">Phillip Harrington</byline>
+        <p class="text-th-muted font-serif text-sm italic">
+            First published on LinkedIn, June 2026.
+        </p>
+        <comment-count />
+        <tldr>
+            The CloudFront function in front of Reuse Lists sends scanner bots a 301 to the NIST
+            page for the exact CVE they're probing for. Polite revenge, about 150 lines, running at
+            the edge.
+        </tldr>
+        <hr />
+        <p>
+            This came up while building
+            <lnk to="https://reuselists.com" blank>Reuse Lists</lnk>, the checklist app I'm working
+            on. A
+            <lnk
+                to="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-functions.html"
+                blank
+                >CloudFront function</lnk
+            >
+            runs on every request before it reaches the app, and it answers scanner bots with a
+            redirect to the NIST page for the bug they're scanning for.
+        </p>
+        <p>
+            Specifically:
+            <lnk to="https://nvd.nist.gov/vuln/detail/CVE-2024-4577" blank>CVE-2024-4577</lnk>, the
+            PHP-CGI argument-injection bug from 2024. By volume, it's the noisiest probe in the
+            Reuse Lists logs. Every flavor of <cde>?-d allow_url_include=on</cde> you can imagine,
+            plus the usual <cde>/wp-admin</cde>, <cde>/.env</cde>, <cde>/.git</cde>,
+            <cde>/xampp</cde>, <cde>/telescope</cde>, <cde>/actuator</cde> and
+            <cde>/wp-login.php</cde>, plus a long tail of credential-file probes like
+            <cde>/service-account.json</cde> and <cde>/aws-ses.env</cde>.
+        </p>
+
+        <heading h2 id="the-trap">The Trap</heading>
+        <p>
+            The function checks two things: the URI and the query string. If either matches a
+            scanner pattern, it returns this:
+        </p>
+        <!-- prettier-ignore -->
+        <code-block lang="javascript">return {
+    statusCode: 301,
+    statusDescription: 'Moved Permanently',
+    headers: {
+        location: { value: 'https://nvd.nist.gov/vuln/detail/CVE-2024-4577' },
+    },
+};</code-block>
+        <p>
+            Catching the PHP-CGI probe is the satisfying part. PHP-CGI reads a query string key that
+            starts with <cde>-</cde> as a command-line flag (<cde>-d</cde> changes a PHP setting).
+            That's the old trick, and CVE-2024-4577's twist was sneaking the dash past Windows as a
+            soft hyphen. In my logs, the probes show up as keys that start with a plain
+            <cde>-</cde>. So:
+        </p>
+        <!-- prettier-ignore -->
+        <code-block lang="javascript">var qsKeys = Object.keys(request.querystring || {});
+var isPhpCgiProbe = false;
+for (var i = 0; i &lt; qsKeys.length; i++) {
+    if (qsKeys[i].charAt(0) === '-' || qsKeys[i] === '') {
+        isPhpCgiProbe = true;
+        break;
+    }
+}</code-block>
+        <p>
+            (CloudFront Functions started out on an ES5.1 runtime, hence <cde>var</cde> and a plain
+            <cde>for</cde> loop.)
+        </p>
+        <p>
+            The path checks are a chain of regexes covering the categories that actually show up in
+            the logs: WordPress paths, framework debug endpoints (Laravel Telescope, Spring
+            Actuator, Symfony Profiler, Yii debug), Docker registry, Atlassian Jira, F5 BIG-IP,
+            Microsoft Exchange ECP, observability stacks, and a deep set of credential filenames.
+        </p>
+
+        <heading h2 id="false-positives">False Positives</heading>
+        <p>Why it won't trap a real visitor:</p>
+        <list>
+            <li>
+                Reuse Lists has no <cde>.php</cde> files, no <cde>.sql</cde> files, no
+                <cde>.env</cde> served publicly, and no <cde>/wp-*</cde> paths.
+            </li>
+            <li>
+                Legitimate query strings (<cde>utm_*</cde>, <cde>q=</cde>, <cde>filter=</cde>) never
+                start with <cde>-</cde>.
+            </li>
+            <li>
+                The trap runs <em>before</em> host canonicalization, so it catches probes against
+                all four of the app's domain variants in one shot.
+            </li>
+            <li>
+                If I ever add a route called <cde>/actuator</cde> or <cde>/telescope</cde>, I'll
+                notice on day one.
+            </li>
+        </list>
+
+        <!-- prettier-ignore -->
+        <diagram caption="The trap runs first, so one check covers all four domains.">
+            <svg viewBox="0 0 600 176" role="img" aria-label="A request from any of the four domains hits the scanner trap first, which checks the URI and query string. A match gets a 301 to the CVE page on nvd.nist.gov. Anything else goes on to host canonicalization, four domains to one, then the app." class="block h-auto w-full"><defs><marker id="trap-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--th-faint)"/></marker></defs><rect x="6" y="14" width="104" height="48" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="58.0" y="35" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--th-text)">Request</text><text x="58.0" y="52" text-anchor="middle" font-size="11.5" style="fill:var(--th-muted)">any of 4 domains</text><rect x="150" y="14" width="128" height="48" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-accent);stroke-width:1.5"/><text x="214.0" y="35" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--th-text)">Scanner trap</text><text x="214.0" y="52" text-anchor="middle" font-size="11.5" style="fill:var(--th-muted)">URI + query string</text><rect x="324" y="14" width="128" height="48" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="388.0" y="35" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--th-text)">Canonical host</text><text x="388.0" y="52" text-anchor="middle" font-size="11.5" style="fill:var(--th-muted)">4 domains to 1</text><rect x="498" y="14" width="96" height="48" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-border);stroke-width:1"/><text x="546.0" y="43" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--th-text)">The app</text><line x1="110" y1="38.0" x2="148" y2="38.0" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#trap-ah)"/><line x1="278" y1="38.0" x2="322" y2="38.0" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#trap-ah)"/><text x="300" y="30.0" text-anchor="middle" font-size="11.5" style="fill:var(--th-muted)">no match</text><line x1="452" y1="38.0" x2="496" y2="38.0" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#trap-ah)"/><line x1="214" y1="62" x2="214" y2="118" style="stroke:var(--th-faint);stroke-width:1.5" marker-end="url(#trap-ah)"/><text x="222" y="96" text-anchor="start" font-size="11.5" style="fill:var(--th-muted)">match</text><rect x="119" y="120" width="190" height="48" rx="6" style="fill:var(--th-tint-strong);stroke:var(--th-accent);stroke-width:1.5"/><text x="214.0" y="141" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--th-text)">301 to the CVE page</text><text x="214.0" y="158" text-anchor="middle" font-size="11.5" style="fill:var(--th-muted)">nvd.nist.gov</text></svg>
+        </diagram>
+
+        <heading h2 id="why-the-cve-page">Why the CVE Page</heading>
+        <p>
+            The CVE page is just for fun. A 404 would do the same job. But I get a small, real
+            pleasure out of picturing a scanner operator looking at their dashboard and seeing a 301
+            to the NIST page for the exact bug they were probing for.
+        </p>
+        <p>
+            Bots that follow the redirect get a reading assignment. Bots that don't burn a few CPU
+            cycles on a 301. Either way, I get one line in the access log, and it costs a fraction
+            of a cent.
+        </p>
+        <amzn
+            to="https://www.amazon.com/dp/1416507787?tag=harrshomeonthewe"
+            img="amazon/cuckoos-egg"
+            w="240"
+            h="373"
+            title="The Cuckoo's Egg"
+        ></amzn>
+        <p>
+            For the long version of watching an intruder in your logs, read Cliff Stoll's
+            <em>The Cuckoo's Egg</em>: a 75-cent accounting error at Berkeley in 1986 that turned
+            into a year of tracking a spy.
+        </p>
+        <two-dollars title="Your 404s are a shopping list">
+            <p>
+                Before you write a single rule, pull a week of 404s from your logs and sort them by
+                path. The scanners have already told you what they're looking for. Block what shows
+                up, not what a blog post (even this one) says to.
+            </p>
+        </two-dollars>
+
+        <!-- Older / newer -->
+        <post-nav
+            prev="/quick-and-dirty-feature-flags"
+            prev-title="Quick and Dirty Feature Flags"
+            next="/everybody-knows-alice"
+            next-title="Everybody Knows Alice"
+        />
+    </spaced>
+    <inject-comments />
+</article>
+<credits pixlr />

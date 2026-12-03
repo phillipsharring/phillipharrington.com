@@ -303,6 +303,13 @@ echo "→ Removing keys that are no longer in dist/..."
 N_GONE=0
 while IFS=$'\t' read -r key _etag; do
     [ -n "$key" ] || continue
+    # The weather Lambda writes these between deploys; they're never in dist/.
+    case "$key" in
+        img/weather.webp | img/weather.json)
+            echo "  kept: $key (written by the weather Lambda)"
+            continue
+            ;;
+    esac
     if ! grep -Fxq "$key" "$LOCAL_LIST"; then
         retry 3 aws s3 rm "s3://$S3_BUCKET_NAME/$key" --region "$REGION" >/dev/null
         echo "  deleted: $key"

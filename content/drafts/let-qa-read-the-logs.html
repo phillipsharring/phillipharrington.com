@@ -1,0 +1,26 @@
+<layout name="default" title="Let QA Read the Logs" />
+<article>
+    <p>
+        seed, 2026-11-29. working title. error messages, logging, QA visibility, and developer
+        follow-up. came out of reworking the 70-file PR post (the top down way).
+    </p>
+    <p>
+        the clue: if QA can read the logs, use them. turn debug logging on in the QA environment,
+        and make sure QA can actually read it. code that should do something but doesn't yet can log
+        that it ran, so QA can see that when they hit the button, the spot where a future ticket's
+        transaction will run got its turn.
+    </p>
+    <p>
+        how it reads to QA: "OK, there's the button. I clicked it and saw that log message. I filled
+        in the form, saw the log message, and the logs show the insert ran without errors." and so
+        on.
+    </p>
+    <p>
+        topics: error messages (the user's vs. the developer's), log levels per environment, giving
+        QA read access, how a dev follows up on a QA report that has a log line in it.
+    </p>
+    <p>
+        related: start-with-the-button, the PR series, and the env-controlled log level story
+        (~/Claude/php-course/war-stories.md skip list).
+    </p>
+</article>

@@ -13,7 +13,7 @@ A content review of `/blog` as of Nov 26, 2026, after the IA and mastermind pass
 | Inner life | Say It Once, You Are Not Your Brain |
 | Music | "Smile Big" by MaShanda (2022, mostly a video embed) |
 
-Drafts live in `drafts/` (the build only reads `content/pages/`, so nothing there is published): My Trick for Managing ADHD.
+Drafts live in `content/drafts/` (the dev server shows them at their own URL; the build only reads `content/pages/`, so nothing there is published): My Trick for Managing ADHD.
 
 ## What's working
 
@@ -38,7 +38,7 @@ Drafts live in `drafts/` (the build only reads `content/pages/`, so nothing ther
 5. **Music:** the Baby Drum Set story; "Stacy The Waitress" and meeting Janis Ian.
 6. **Leading teams:** code review, mentoring, onboarding.
 7. **Mental health:** on my terms, at my pace.
-8. **Finish or drop** My Trick for Managing ADHD (in `drafts/`).
+8. **Finish or drop** My Trick for Managing ADHD (in `content/drafts/`).
 
 ## Next mastermind members
 

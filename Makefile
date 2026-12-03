@@ -1,4 +1,4 @@
-.PHONY: help start tail stop restart vite-clear clean build deploy provision cf-report cf-report-clean comments-test deploy-comments
+.PHONY: help start tail stop restart vite-clear clean build deploy provision cf-report cf-report-clean comments-test deploy-comments weather-test weather-images weather-samples deploy-weather weather-now provision-weather
 
 help: ## Print help.
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n\nTargets:\n"} /^[a-zA-Z_-]+:.*?##/ { printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -61,3 +61,36 @@ deploy-comments: comments-test ## Ship the comments Lambda (needs a live ops MFA
 	  (cd cloud/comments && zip -q -X "$$zip" app.mjs index.mjs) && \
 	  AWS_PROFILE=ops aws lambda update-function-code --function-name phillipharrington-comments \
 	    --zip-file "fileb://$$zip" --query LastUpdateStatus --output text
+
+# Unit tests for the weather Lambda (no AWS needed).
+weather-images: ## Build the weather variants from art/weather (ONLY=fall, or ONLY="fall/day-rain day-snow").
+	ONLY="$(ONLY)" scripts/weather-images.sh
+
+weather-samples: ## Draw sample weather pictures into art/weather/samples (ONLY="fall/day-clear|2026-12-01T21:50:00Z").
+	ONLY="$(ONLY)" scripts/weather-samples.sh
+
+weather-test: ## Unit tests for the weather Lambda.
+	node --test cloud/weather/
+
+# Ship cloud/weather/ to the weather Lambda (needs a live ops MFA session).
+# First-time setup is in docs/weather-plan.md.
+# Also keeps the role policy and the memory (sharp wants more than 128 MB for
+# the moon) in step with the repo; all three are safe to repeat.
+deploy-weather: weather-test ## Ship the weather Lambda (needs a live ops MFA session).
+	@set -e; zip=$$(mktemp -d)/weather.zip; deploy/weather-zip.sh "$$zip"; \
+	  AWS_PROFILE=ops aws iam put-role-policy --role-name phillipharrington-weather-lambda --policy-name weather \
+	    --policy-document file://deploy/iam/weather-lambda-policy.json \
+	    || echo "  couldn't update the role policy from this session (it needs PutObject on img/weather.webp and img/weather.json)"; \
+	  AWS_PROFILE=ops aws lambda update-function-code --function-name phillipharrington-weather \
+	    --zip-file "fileb://$$zip" --query LastUpdateStatus --output text; \
+	  AWS_PROFILE=ops aws lambda wait function-updated-v2 --function-name phillipharrington-weather; \
+	  AWS_PROFILE=ops aws lambda update-function-configuration --function-name phillipharrington-weather \
+	    --memory-size 512 --timeout 30 --query LastUpdateStatus --output text
+
+# Run the weather Lambda once, now, and show what it picked.
+weather-now: ## Run the weather Lambda once and print its result (ops MFA session).
+	@out=$$(mktemp); AWS_PROFILE=ops aws lambda invoke --function-name phillipharrington-weather "$$out" >/dev/null && cat "$$out"; echo
+
+# First-time setup: role, Lambda, 10-minute schedule (ops MFA session).
+provision-weather: weather-test ## One-time setup for the weather Lambda (ops MFA session).
+	bash deploy/provision-weather.sh

@@ -1,0 +1,28 @@
+<!-- Back to top: hidden until you've scrolled past the first screen (or
+     halfway down a page that's shorter than two), then it waits in the
+     bottom-right corner of the window while you read. On wider screens it rides
+     up to stay above the footer instead of covering it (app.js sets
+     --footer-lift); on phones the footer leaves that corner empty anyway. A
+     click scrolls smoothly to the top, or jumps there for reduced motion. Same
+     see-through background as the header. -->
+<button
+    type="button"
+    data-back-to-top
+    aria-label="Back to top"
+    aria-hidden="true"
+    tabindex="-1"
+    class="border-th-border text-th-muted hover:text-th-accent hover:border-th-accent-soft pointer-events-none fixed right-4 bottom-4 z-40 flex size-10 translate-y-2 items-center justify-center rounded-full border bg-[var(--th-header-bg)] opacity-0 backdrop-blur-lg transition duration-300 data-shown:pointer-events-auto data-shown:translate-y-0 data-shown:opacity-100 motion-reduce:transition-none sm:right-6 sm:bottom-[calc(1.5rem+var(--footer-lift,0px))]"
+>
+    <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-5"
+    >
+        <path d="M12 19V5M5 12l7-7 7 7" />
+    </svg>
+</button>
