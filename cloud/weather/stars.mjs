@@ -4,7 +4,7 @@
 //
 // The catalog is J2000 (right ascension in hours, declination in degrees,
 // visual magnitude). Precession moves it about a degree every 72 years; that's
-// going a bit too far. The picture looks north (azimuth VIEW_AZ); see
+// going a bit too far. The picture looks northeast (azimuth VIEW_AZ); see
 // project() for the layout. The Big Dipper wheels around the pole through the
 // night and the year, and stars near the horizon slip behind the trees (the
 // sky mask hides them).
@@ -119,6 +119,17 @@ export const STARS = [
     ['zeta Lyr', 18.746, 37.61, 4.3], ['theta Aql', 20.188, -0.82, 3.2], ['eta Aql', 19.874, 1.01, 3.9],
     ['theta Dra', 16.032, 58.56, 4.0], ['eta Cep', 20.755, 61.84, 3.4], ['epsilon Cep', 22.25, 57.04, 4.2],
     ['Saclateni', 5.041, 41.08, 3.7], ['31 Lyn', 8.381, 43.19, 4.3],
+    // more of the southern sky, for the right side (the picture looks northeast)
+    ['Deneb Kaitos', 0.727, -17.99, 2.0], ['iota Cet', 0.324, -8.82, 3.6], ['eta Cet', 1.143, -10.18, 3.4],
+    ['tau Cet', 1.734, -15.94, 3.5], ['Zaurak', 3.967, -13.51, 2.9], ['Phact', 5.661, -34.07, 2.6],
+    ['Furud', 6.338, -30.06, 3.0], ['Muliphein', 7.062, -15.63, 4.1], ['Wasat', 7.335, 21.98, 3.5],
+    ['Alkes', 10.996, -18.30, 4.1], ['Alchiba', 12.140, -24.73, 4.0], ['Minkar', 12.169, -22.62, 3.0],
+    ['Zaniah', 12.332, -0.67, 3.9], ['Heze', 13.578, -0.60, 3.4], ['Fang', 15.981, -26.11, 2.9],
+    ['Alniyat', 16.353, -25.59, 2.9], ['Paikauhale', 16.598, -28.22, 2.8], ['Larawag', 16.836, -34.29, 2.3],
+    ['Sabik', 17.173, -15.72, 2.4], ['theta Oph', 17.367, -25.00, 3.3], ['Shaula', 17.560, -37.10, 1.6],
+    ['Alnasl', 18.097, -30.42, 3.0], ['Kaus Media', 18.350, -29.83, 2.7], ['Ascella', 19.044, -29.88, 2.6],
+    ['tau Sgr', 19.116, -27.67, 3.3], ['Algiedi', 20.300, -12.54, 3.6], ['Nashira', 21.668, -16.66, 3.7],
+    ['Skat', 22.911, -15.82, 3.3],
 ];
 
 // A little color for the stars that have it (most are white enough):

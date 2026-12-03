@@ -107,14 +107,14 @@ function skyPosition(L, now, lat = LAT, lon = LON) {
     return { alt: alt / rad, az: ((az / rad) % 360 + 360) % 360 };
 }
 
-// The picture looks north, a little east (the back of the house faces the
-// viewer). A shadow falls away from the sun: at noon straight up the
-// picture (away from us), in the morning down and to the left, in the
+// The picture looks northeast (the back of the house faces the
+// viewer). A shadow falls away from the sun: at noon up and to the left
+// (away from us), in the morning down and to the left, in the
 // afternoon to the right. The ground is seen at a slant, so going away is
 // squashed (FORESHORTEN). Returns the shadow's reach per pixel of a thing's
 // height, rounded so it changes every half hour or so, or null when the sun is
 // too low to bother.
-export const VIEW_AZ = 10;
+export const VIEW_AZ = 45;
 export const FORESHORTEN = 0.35;
 export const MAX_LENGTH = 2.2; // the longest shadow, in heights
 export function shadowVector(sun) {
@@ -211,7 +211,7 @@ export function layout(entry, { now, galeSince = null }) {
 //                the sky on the sun's side, and the whole picture warmed
 //   twilight     the sun up to 9° under the horizon, on the night picture: the
 //                glow alone, fading as the sun sinks
-// The picture looks north, so the sun sets off to the left (west) and rises
+// The picture looks northeast, so the sun sets off to the left (west) and rises
 // off to the right (east). Rounded to twentieths, so the picture is redrawn
 // every ten minutes or so while it's changing. null: plain daylight or night.
 export function lightFor(time, sky, sun) {
@@ -259,7 +259,7 @@ export function venusPosition(now) {
 
 // Venus in the picture, on clear evenings and mornings: when the sun is down
 // (under 2° below) and Venus is up (over 3°). The real Venus is off to the
-// west or east, out of frame (the picture looks north), so it's set in the
+// west or east, out of frame (the picture looks northeast), so it's set in the
 // sky on that side, in the open sky between the tree and the house (evening)
 // or over the right-hand trees (morning), as high as it really is. null when
 // it isn't out.

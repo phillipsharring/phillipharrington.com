@@ -12,9 +12,9 @@ test('sunPosition: about right for Smithfield', () => {
     assert.ok(sunPosition(new Date('2026-06-21T05:00:00Z')).alt < 0); // 1 am
 });
 
-test('shadowVector: away at noon, down-left in the morning, right in the afternoon', () => {
+test('shadowVector: away and left at noon (we look northeast), down-left in the morning, right in the afternoon', () => {
     const noon = shadowVector({ alt: 60, az: 180 });
-    assert.ok(noon.dy < 0 && Math.abs(noon.dx) < 0.15); // up the picture, away
+    assert.ok(noon.dy < 0 && noon.dx < 0); // away, and to the left
     const morning = shadowVector({ alt: 15, az: 70 });
     assert.ok(morning.dx < 0 && morning.dy > 0); // down and to the left
     const afternoon = shadowVector({ alt: 20, az: 260 });

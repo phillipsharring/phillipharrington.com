@@ -198,9 +198,10 @@ the two layers (`cloud/weather/things.mjs`, `render.mjs`), in spots it picks:
   house on hot days.
 - **Blown cushions:** once per gale, with a little tumble; they stay put for
   the whole gale. A soft shadow under them by day.
-- **Sun shadows** on clear days, from the real sun: the picture looks about
-  N+10°, so the sun is behind us at noon (shadows short, up the picture),
-  the morning ones lean down and left, the afternoon ones right. Subtle.
+- **Sun shadows** on clear days, from the real sun: the picture looks
+  northeast (VIEW_AZ 45°; it was 10° from memory until the compass said
+  otherwise), so the noon sun is behind us and to the right (shadows away and
+  to the left), the morning ones lean down and left, the afternoon ones right.
 
 - **Sunrise and sunset** on clear skies (half as much under clouds): golden
   hour (the sun under 12° up) warms the day picture and puts a glow low in
