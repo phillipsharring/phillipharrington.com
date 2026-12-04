@@ -8,20 +8,50 @@
         name="keywords"
         content="Phillip Harrington, developer setup, local development, Homebrew, Docker, Docker Compose, MySQL, Adminer, Mailpit, nginx reverse proxy, mkcert, .test domains, iTerm2, VS Code"
     />
+    <meta
+        property="og:description"
+        content="Install as little as possible, run everything in Docker, and give every project the same shared database, mail catcher and front door."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://phillipharrington.com/one-mans-setup" />
+    <meta property="og:title" content="One Man's Setup" />
+    <meta
+        property="og:image"
+        content="https://phillipharrington.com/img/blog/one-mans-setup-og.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+        property="og:image:alt"
+        content="Newspaper-comic drawing of a laptop on a wooden desk, with little shipping containers built into the keyboard, piped to one shared database. The screen shows reuselists.test with a padlock."
+    />
 </page-head>
 <article>
     <spaced>
-        <tk>[ Hero image: TK. ]</tk>
+        <fig
+            priority
+            full
+            credit
+            img="blog/one-mans-setup"
+            w="600"
+            h="600"
+            alt="Newspaper-comic drawing of a laptop on a wooden desk, with little shipping containers built into the keyboard, piped to one shared database. The screen shows reuselists.test with a padlock."
+            caption="Some assembly required, but not much."
+        ></fig>
         <heading h1 id="one-mans-setup">One Man's Setup</heading>
-        <byline date="Nov 2026">Phillip Harrington</byline>
+        <byline date="Dec 2026">Phillip Harrington</byline>
+        <comment-count />
         <tldr>
             Install as little as possible, run everything else in Docker, and keep one shared set of
             local services that every project plugs into. Every project gets a real-looking address
             like <cde>reuselists.test</cde>, with real HTTPS, so local behaves like production.
         </tldr>
+        <hr />
         <p>
-            Every developer's setup is a pile of decisions they made once and stopped thinking
-            about. These are mine, with the reasons, because the reasons are the useful part.
+            If you're a web developer juggling more than one project on one machine, and you want
+            local development to be boring in the good way, maybe there's an idea here you can
+            steal. And some code, too: the Compose file for the shared services, the proxy config,
+            and the Makefile that makes it all work together are linked below.
         </p>
 
         <heading h2 id="install-as-little-as-possible">Install as Little as Possible</heading>
@@ -31,6 +61,7 @@
             uninstall. Software in a container is a line in a file, and it goes away when I'm done
             with it.
         </p>
+        <heading h2 id="homebrew">Homebrew</heading>
         <p>
             The few things that do live on the Mac come from
             <lnk to="https://brew.sh" blank>Homebrew</lnk>, never from installers downloaded off
@@ -51,62 +82,90 @@
             Code, Inkscape, and the non-dev ones like Spotify, Slack and Zoom. Updating everything
             on the machine is one command.
         </p>
+        <screenshot
+            wide
+            img="blog/brew-upgraded"
+            w="1966"
+            h="928"
+            alt="A terminal after brew update and brew upgrade: Upgraded 16 outdated packages, listing each with its old and new version, including gh, awscli, node, claude-code, codex and spotify"
+            caption="One command: sixteen upgrades, tools and apps alike. Spotify, too."
+        ></screenshot>
         <p>
-            PHP and Composer are in there too, which breaks my own rule a little. They're for quick
+            PHP and Composer are in there too (which breaks my own rule a little). They're for quick
             one-offs. Every real project runs its PHP in a container, pinned to the version
             production runs.
         </p>
 
         <heading h2 id="docker">Docker</heading>
         <p>
-            Docker Desktop is the one big install, and it comes from Homebrew like everything else.
             Every project has a Docker Compose file that says exactly what it needs to run: which
             PHP, which web server, which settings. Clone the repo, run one command, and it's up. No
-            "works on my machine," because my machine isn't really involved.
+            "it works on my machine," because my machine isn't really involved.
         </p>
         <p>
             It also means a project from five years ago still runs, on the PHP it was written for,
             without me keeping five years of PHP versions around.
         </p>
+        <screenshot
+            wide
+            img="blog/docker-desktop"
+            w="1400"
+            h="761"
+            alt="Docker Desktop's container list: one Compose project called services, running redis-commander, mailpit, adminer, db and proxy, with their images and ports"
+            caption="Docker Desktop: basic services, all running, on 0.64% of the CPU."
+        ></screenshot>
 
         <heading h2 id="basic-services">Basic Services</heading>
         <p>
             Most of my projects need the same few things: a database, a way to look at the database,
             somewhere for email to go, and a front door. Rather than give every project its own
-            copies, I keep them in one Compose project I call basic services, and every other
-            project joins its network.
+            copies of that plumbing (and compete for ports on the host), I keep them in one Compose
+            project I call
+            <lnk to="https://github.com/phillipsharring/basic-services" blank>basic services</lnk>,
+            and every other project joins its network.
         </p>
+        <heading h3 id="the-shared-services">The Shared Services</heading>
         <list>
             <li>
-                <strong>MySQL.</strong> One database server for every project, each project with its
-                own database. Same version as production, 8.4, because a database that behaves
-                differently locally is a bug you haven't met yet. The exception is a project that
-                needs a particular setup, like a primary and a replica to test replication. Those
-                run their own, in that project.
+                <strong>An nginx proxy.</strong> The front door, on ports 80 and 443, for every
+                project at once. Each project gets a few lines of config, and the proxy sends a host
+                like <cde>reuselists.test</cde> to Reuse Lists, <cde>streamtostory.test</cde> to
+                Stream to Story, and so on. Projects don't fight over ports.
+            </li>
+            <li>
+                <strong>Mailpit.</strong> Every email any project sends locally lands here instead
+                of in someone's inbox. Nothing local ever emails a real person by accident. Mailpit
+                replaced MailHog, which I'd used for years and which stopped getting updates.
+            </li>
+            <li>
+                <strong>MySQL.</strong> One database server for all projects, each project with its
+                own schema. Same version as production, 8.4. The exceptions are projects that need a
+                particular database setup, like an older version, or a primary and a replica to test
+                replication. Those run their own containers, in that project.
             </li>
             <li>
                 <strong>Adminer.</strong> A database admin tool in a single PHP file, running in its
-                own container. It's a browser tab, not an app, and it's there when I need it.
-            </li>
-            <li>
-                <strong>Mailpit.</strong> Every email any project sends lands here instead of in
-                someone's inbox. Nothing local ever emails a real person by accident. It replaced
-                MailHog, which I'd used for years and which stopped getting updates.
-            </li>
-            <li>
-                <strong>An nginx proxy.</strong> The front door, on ports 80 and 443, for every
-                project at once. Each project gets a few lines of config, and the proxy sends
-                <cde>reuselists.test</cde> to Reuse Lists, <cde>streamtostory.test</cde> to Stream
-                to Story, and so on. Projects don't fight over ports.
+                own container. It's a browser tab, not an app, and it's there when I need it. It
+                does almost everything phpMyAdmin does, but without the bloat and the security
+                headaches. If your VPN or SSH tunnel is set up, Adminer can reach any database on
+                the network, even one in the cloud.
             </li>
         </list>
+        <screenshot
+            wide
+            img="blog/local-adminer"
+            w="1400"
+            h="623"
+            alt="Adminer in the browser, open to a database called store_front from the PHP course's examples: two tables, categories and products, with their engine, collation, sizes and row counts"
+            caption="Adminer, in the PHP course's store front (lesson coming soon): seven products, three categories, zero customers."
+        ></screenshot>
         <p>
-            Redis isn't in there. It runs only in the projects that actually need it, when they need
-            it, instead of always. A tool for looking inside it would be a different story: like
-            Adminer, a web app I'd want handy across projects, it would go in basic services. At my
-            last job I used a simple Redis viewer for exactly that.
+            A Redis server isn't in basic services. It runs only in the projects that actually need
+            it, when they need it, instead of always. Redis Commander, the web app I use for looking
+            inside Redis, is in basic services, though. Like Adminer, it's handy across projects. It
+            just doesn't start with everything else: <cde>make start-redis</cde> brings it up when I
+            need it.
         </p>
-        <tk>[ The Redis viewer from the last job: name it, or leave it unnamed. ]</tk>
 
         <heading h2 id="dot-test">.test and Real HTTPS</heading>
         <p>
@@ -119,9 +178,10 @@
         <p>
             Why <cde>.test</cde> and not <cde>.dev</cde>, which a lot of us used for years? Because
             <cde>.dev</cde> became a real top-level domain, owned by Google, and in late 2017 Chrome
-            started forcing every <cde>.dev</cde> address to HTTPS. Local sites broke overnight, all
-            over the world, and <cde>.test</cde> became the usual choice. (In Chrome, type the
-            <cde>https://</cde> in front, or it may search for the address instead of going there.)
+            started forcing every <cde>.dev</cde> address to HTTPS. Local sites on HTTP broke
+            overnight, all over the world, and <cde>.test</cde> became the usual choice. (In Chrome,
+            type the <cde>https://</cde> in front, or it may search for the address instead of going
+            there.)
         </p>
         <p>
             And they all use HTTPS, with a real padlock.
@@ -129,16 +189,43 @@
             makes a little certificate authority that only my machine trusts, and signs a
             certificate for each project. The proxy serves them.
         </p>
+        <screenshot
+            wide
+            credit
+            img="blog/one-mans-setup-building"
+            w="1360"
+            h="768"
+            alt="Comic-style cutaway of a small apartment building at dusk: lit offices upstairs, a basement with a shared water heater and one overflowing mail bin, and a doorman with a padlock badge pointing a visitor up the stairs"
+            caption="Everybody gets their own apartment. Nobody gets their own water heater."
+        ></screenshot>
+        <heading h3>Why bother?</heading>
         <p>
-            Why bother? Because production is HTTPS, and things behave differently without it.
-            Cookies marked Secure don't get sent. Some browser features refuse to work. I once
-            shipped login cookies without the Secure flag for months, because the code that was
-            supposed to notice HTTPS never saw it. The closer local is to production, the fewer of
-            those I find in production.
+            Because production is HTTPS, and things behave differently without it. Cookies marked
+            Secure don't get sent. Some browser features refuse to work. I once shipped login
+            cookies without the Secure flag for months, because the code that was supposed to notice
+            HTTPS never saw it.
         </p>
+        <p>
+            Single sign-on is the big one. Google and Microsoft will only send a login back to an
+            HTTPS address, with an exception for <cde>localhost</cde>, and
+            <cde>reuselists.test</cde> isn't <cde>localhost</cde>. Without real HTTPS locally, you
+            can't even log in to test the login. The closer local is to production, the fewer
+            surprises I find in production.
+        </p>
+        <!-- prettier-ignore -->
+        <diagram caption="One request, from the address bar to the database. Everything inside the dashes is on one Docker network, called shared.">
+            <svg viewBox="0 0 520 300" role="img" aria-label="One request, top to bottom: the browser asks for https://reuselists.test; /etc/hosts says that's this machine; the nginx proxy answers on port 443 with an mkcert certificate and passes the request, by host name, to the reuselists app's own container (streamtostory.test would go to its own). The app reaches MySQL, Mailpit and the rest by name. The proxy, the apps and the shared services all sit on one Docker network called shared. The proxy and the services are basic services; the apps are the projects." class="block h-auto w-full"><defs><marker id="setup-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" style="fill:var(--th-muted)"/></marker></defs><g font-size="13" style="fill:var(--th-text)"><rect x="170" y="8" width="290" height="30" rx="4" fill="none" stroke-width="1.5" style="stroke:var(--th-muted)"/><text x="315" y="28" text-anchor="middle">the browser: https://reuselists.test</text><line x1="315" y1="38" x2="315" y2="80" stroke-width="1.5" marker-end="url(#setup-arrow)" style="stroke:var(--th-muted)"/><text x="324" y="58" font-size="11" style="fill:var(--th-muted)">/etc/hosts: that's this machine</text><rect x="120" y="70" width="390" height="200" rx="6" fill="none" stroke-dasharray="6 4" stroke-width="1.5" style="stroke:var(--th-muted)"/><text x="510" y="290" font-size="12" text-anchor="end" style="fill:var(--th-muted)">the shared network</text><rect x="195" y="84" width="240" height="30" rx="3" style="fill:var(--th-accent);opacity:0.35"/><text x="315" y="104" text-anchor="middle">nginx proxy, :443, mkcert certificate</text><text x="10" y="104" font-size="12" style="fill:var(--th-muted)">basic services</text><line x1="270" y1="114" x2="222" y2="148" stroke-width="1.5" marker-end="url(#setup-arrow)" style="stroke:var(--th-muted)"/><line x1="360" y1="114" x2="408" y2="148" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#setup-arrow)" style="stroke:var(--th-muted)"/><text x="315" y="138" font-size="11" text-anchor="middle" style="fill:var(--th-muted)">by host name</text><rect x="135" y="150" width="170" height="30" rx="3" style="fill:var(--th-accent);opacity:0.15"/><text x="220" y="170" text-anchor="middle">reuselists app</text><rect x="325" y="150" width="170" height="30" rx="3" style="fill:var(--th-accent);opacity:0.15"/><text x="410" y="170" text-anchor="middle" style="fill:var(--th-muted)">streamtostory app</text><text x="10" y="170" font-size="12" style="fill:var(--th-muted)">projects</text><line x1="220" y1="180" x2="220" y2="220" stroke-width="1.5" marker-end="url(#setup-arrow)" style="stroke:var(--th-muted)"/><text x="228" y="204" font-size="11" style="fill:var(--th-muted)">by name: db, mailpit</text><rect x="135" y="222" width="85" height="34" rx="3" style="fill:var(--th-accent);opacity:0.35"/><text x="177" y="243" text-anchor="middle">MySQL</text><rect x="226" y="222" width="85" height="34" rx="3" style="fill:var(--th-accent);opacity:0.35"/><text x="268" y="243" text-anchor="middle">Mailpit</text><rect x="317" y="222" width="85" height="34" rx="3" style="fill:var(--th-accent);opacity:0.35"/><text x="359" y="243" text-anchor="middle">Adminer</text><rect x="408" y="222" width="87" height="34" rx="3" style="fill:var(--th-accent);opacity:0.35"/><text x="451" y="236" font-size="11" text-anchor="middle">Redis</text><text x="451" y="250" font-size="11" text-anchor="middle">Commander</text><text x="10" y="243" font-size="12" style="fill:var(--th-muted)">basic services</text></g></svg>
+        </diagram>
+
+        <quote citation="CDW’s “Fred” TV commercial campaign from around 2002">
+            <p>"Fred, my email is down, I emailed you about it."</p>
+        </quote>
 
         <heading h2 id="apps">The Apps</heading>
-        <p>The list of things I actually open every day is short:</p>
+        <p>
+            The list of things I actually open every day is short. (The full inventory, hardware
+            included, is on my <lnk to="/uses">Uses</lnk> page.)
+        </p>
         <list>
             <li><strong>iTerm2</strong>, for the terminal. Most of my day happens in it.</li>
             <li>
@@ -148,23 +235,32 @@
             <li>
                 <strong>Inkscape</strong>, for anything drawn: logos, icons, the occasional diagram.
             </li>
-            <li><strong>Spotify</strong>, always.</li>
+            <li><strong>Spotify</strong>, lock it in, and rip the knob off.</li>
         </list>
 
         <heading h2 id="and-claude">And Claude</heading>
         <p>
             There's one more thing in the terminal these days: Claude, Anthropic's AI, working right
-            alongside me in the same project. A good chunk of the work on this site, and the setup
-            above, got done that way. How that actually works, the good and the weird, is a post of
-            its own.
+            alongside me in the same project. A good chunk of the work on this site, and some
+            helpful tweaks to the basic-services setup above, got done that way. How I work with
+            Claude, the good, the bad and the weird, will soon be a post of its own.
         </p>
 
         <two-dollars title="Write your setup down">
             <p>
                 Keep your setup in a repo, even a small one: the Compose file, the proxy config, a
-                README with the steps you'd otherwise forget. Mine is basic services. The next time
-                you get a new computer, or a new teammate, it's an afternoon instead of a week.
+                README with the steps you'd otherwise forget. Mine is
+                <lnk to="https://github.com/phillipsharring/basic-services" blank
+                    >basic services</lnk
+                >, and it's public, so start there if you like. When I moved to a new Mac in April
+                2026, I was back up and running on the first day.
             </p>
         </two-dollars>
+        <post-nav
+            prev="/how-the-weather-picture-works"
+            prev-title="A Storybook Window on Smithfield"
+        />
     </spaced>
+    <inject-comments />
 </article>
+<credits chatgpt />
