@@ -93,7 +93,7 @@ prepare() {
     magick "$C/mask-day.png" \( "$C/glass.png" -morphology Dilate Disk:1 -negate \) -compose multiply -composite "$C/mask-day.png"
     fresh "$C/mask-snow-day.png" snow-day.png || mask_color snow-day.png '#4AB5FD' 13% "$C/mask-snow-day.png"
     fresh "$C/mask-night.png" night-base.png ||
-        mask_fill night-base.png "$C/mask-night.png" 2150,10 20,10 1086,10 1600,200 500,200 30,380 2160,430 1500,300 700,300 300,330 1900,360 575,307 520,290
+        mask_fill night-base.png "$C/mask-night.png" 2150,10 20,10 1086,10 1600,200 500,200 30,380 2160,430 1500,300 300,330 1900,360 575,307 520,290
     fresh "$C/mask-snow-night.png" snow-night.png ||
         mask_fill snow-night.png "$C/mask-snow-night.png" 2150,10 20,10 1086,10 300,250 1900,300 1500,280 1600,150 500,150
 

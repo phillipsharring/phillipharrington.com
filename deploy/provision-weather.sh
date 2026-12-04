@@ -48,7 +48,7 @@ ZIP="$(mktemp -d)/weather.zip"
 ENVVARS="Variables={BUCKET=$BUCKET,STATION=$STATION,USER_AGENT=$USER_AGENT}"
 if ! aws lambda get-function --function-name "$FUNCTION" --region "$REGION" >/dev/null 2>&1; then
     aws lambda create-function --function-name "$FUNCTION" --region "$REGION" \
-        --runtime nodejs22.x --handler index.handler --timeout 30 --memory-size 512 \
+        --runtime nodejs26.x --handler index.handler --timeout 30 --memory-size 512 \
         --role "arn:aws:iam::$ACCOUNT:role/$ROLE" --zip-file "fileb://$ZIP" \
         --environment "$ENVVARS" --query FunctionArn --output text
     aws lambda wait function-active-v2 --function-name "$FUNCTION" --region "$REGION"
