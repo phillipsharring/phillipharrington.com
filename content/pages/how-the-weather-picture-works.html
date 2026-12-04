@@ -97,20 +97,21 @@
             Join them with hyphens, leave out the boring ones, and you have a file name:
             <cde>night-rain-cold-windy</cde>. If that picture exists, it goes up. If it doesn't, the
             picker falls back one step at a time (<cde>night-rain-cold</cde>, then
-            <cde>night-rain-windy</cde>, then <cde>night-rain</cde>) until it finds one that does.
-            So you never need every combination, only the ones that look different. The first
-            version had thirteen placeholder pictures, and the Lambda just copied the winner to
-            <cde>/img/weather.webp</cde>.
+            <cde>night-rain-windy</cde>, then <cde>night-rain</cde>) until it finds one that
+            matches. So you never need every combination, only the ones that look different. The
+            first version had thirteen placeholder pictures, and the Lambda just copied the winner
+            to <cde>/img/weather.webp</cde>. It checked every ten minutes, but the picture only
+            changed when the weather moved on to a different one, and that could take hours.
         </p>
 
         <heading h3 id="the-art-in-layers">The Art, in Layers</heading>
         <p>
             The art is a storybook illustration: bold ink lines, flat colors, a house on a hill with
-            a white fence and a big tree. I made it with ChatGPT: it took my prompts and gave me
-            art. It took a while to get the first images going and eke out the style and the basic
-            details I wanted. After that it was one piece at a time, from a long, very specific
-            prompt: the same paragraph of context every time, then the one thing I wanted, then the
-            whole list of pieces so it knew where we were. (The prompts are
+            a white fence and a big tree. I made it with ChatGPT: it took many prompts to get the
+            first images going and eke out the style and the basic details I wanted. After that it
+            was one piece at a time, from a long, very specific prompt: the same paragraph of
+            context every time, then the one thing I wanted, then the whole list of pieces so it
+            knew where we were. (The prompts are
             <lnk
                 to="https://github.com/phillipsharring/phillipharrington.com/blob/main/docs/weather-chaz-prompts.md"
                 blank
@@ -119,10 +120,10 @@
         </p>
         <p>
             The trick was to stop asking for whole pictures and ask for layers instead: a base with
-            the house and the yard and no tree, the trees on their own (summer, fall, bare, windy),
-            the rain, the clouds, the chairs, the dogs. A build script stacks them with ImageMagick.
-            One new layer makes a dozen new pictures. Thirteen pictures became thirty-eight, then
-            seventy, then ninety-six, and most of them I never drew.
+            the house, the yard and no tree, the trees on their own layer (summer, fall, bare,
+            windy), the rain, the clouds, the chairs and the dogs. A build script stacks them with
+            ImageMagick. One new layer makes a dozen new pictures. Thirteen pictures became
+            thirty-eight, then seventy, then ninety-six, and most of them I never drew.
         </p>
         <screenshot
             wide
@@ -184,7 +185,7 @@
             The chairs and dogs get shadows from the real sun, too. The Lambda works out where the
             sun is over Smithfield right then and casts each thing's outline along the ground. In
             December the sun rises in the southeast, off to our right, and the shadows stretch out
-            to the left all morning. I thought that one was a bug. It isn't.
+            to the left all morning. I thought that was a bug at first, but it's not.
         </p>
         <p>
             That was the first version: about a hundred pictures, a picker, and a Lambda that moved
@@ -233,6 +234,14 @@
             wider than the fence, unevenly, so the script cuts it at each post and stretches each
             piece to fit.
         </p>
+        <screenshot
+            wide
+            img="blog/weather-snow"
+            w="1400"
+            h="436"
+            alt="Just the snow, on a slate background: the snow for the roof, with icicles and a cap for the chimney, and below it the snow for the fence tops, a little wider than the fence and uneven, with a cap for each post"
+            caption="Just the snow: the roof, and the fence tops before they're cut to fit."
+        ></screenshot>
 
         <heading h3 id="the-scene">The Scene</heading>
         <p>
@@ -280,7 +289,7 @@
             The sky mask leaves the glass out now.
         </p>
 
-        <heading h3 id="the-light">The Light</heading>
+        <heading h3 id="lighting">Lighting</heading>
         <p>
             A sunset used to mean a sunset picture. Now it's light, worked out from the sun's height
             each time the Lambda draws. When the sun is low, a gold-to-pink glow rises along the
@@ -297,9 +306,9 @@
             caption="An October sunset: the glow on the left, the lights coming on."
         ></screenshot>
         <p>
-            And the lights come on. ChatGPT drew a glow map: just the lights, on black (the windows,
-            the porch lights, the warm spill on the grass). As the sun goes down, the Lambda adds it
-            to the day picture as light, a little more each time, rain or shine.
+            ChatGPT drew a glow map: just the lights, on black (the windows, the porch lights, the
+            warm spill on the grass). As the sun goes down, the Lambda adds it to the day picture as
+            light, a little more each time, rain or shine.
         </p>
         <screenshot
             wide
@@ -309,6 +318,7 @@
             alt="The scene in black except the lights: glowing windows, two porch lights, and a warm spill of light on the grass"
             caption="The glow map: just the lights."
         ></screenshot>
+        <quote citation="Tom Bodett, for Motel 6">We'll leave the light on for you.</quote>
 
         <heading h3 id="the-moon">The Moon</heading>
         <p>
@@ -328,7 +338,7 @@
             caption="The moon strip: every phase, plus the harvest moon."
         ></screenshot>
 
-        <heading h2 id="part-three-a-little-wild">Part Three: A Little Wild</heading>
+        <heading h2 id="part-three-crazy-go-nuts">Part Three: Crazy Go Nuts</heading>
         <p>
             Once the Lambda was drawing everything, every new idea was a layer and a rule, not a
             stack of new pictures. So the ideas kept coming. It's the same four words from Part One,
@@ -392,13 +402,13 @@
         <list>
             <li>
                 <strong>Fly-bys:</strong> now and then a plane, a V of birds, a bird or two, and
-                about one hour in a dozen, a blimp drifting across. Never over the house, mostly
-                small and far away, except the occasional plane coming in low, because the airport
-                is down the block.
+                roughly every 12 hours, a blimp drifting across. Never over the house, mostly small
+                and far away, except the occasional plane coming in low, because the airport is down
+                the block.
             </li>
             <li>
-                <strong>Trash day:</strong> the carts are out front on Friday mornings, 7 to 10,
-                leaning a little.
+                <strong>Trash day:</strong> the trash cans are out front on Friday mornings, 7 to
+                10, leaning a little.
             </li>
             <li><strong>Fireworks</strong> on the Fourth of July and New Year's Eve.</li>
             <li>
@@ -430,8 +440,8 @@
             here's how it came out:
         </p>
         <!-- prettier-ignore -->
-        <diagram caption="From above, roughly (not to scale), turned so we're looking straight up the page at the back of the house. North is off to the left. The real tree is a sapling out front, and the trash carts live out front too.">
-            <svg viewBox="0 0 520 410" role="img" aria-label="A rough overhead sketch, turned so the view runs straight up the page: we stand at the bottom center of the fenced back yard, looking straight at the back of the house, with its covered porch in the middle. The street curves around the front, beyond the house. Out front, small circles mark the real tree, a sapling, on the left, and the trash carts. A north arrow points up and to the left, about 45 degrees off our view: we look northeast, and so does the sky's math." class="block h-auto w-full"><g font-size="13" style="fill:var(--th-text)"><path d="M 20 40 Q 260 -20 500 40" fill="none" stroke-width="26" style="stroke:var(--th-border);opacity:0.6"/><text x="370" y="22" style="fill:var(--th-muted)">the street</text><rect x="175" y="90" width="170" height="80" rx="4" style="fill:var(--th-accent);opacity:0.25"/><rect x="235" y="170" width="50" height="22" rx="2" style="fill:var(--th-accent);opacity:0.25"/><text x="228" y="136">the house</text><text x="292" y="186" font-size="11" style="fill:var(--th-muted)">the porch</text><rect x="95" y="150" width="330" height="225" fill="none" stroke-dasharray="6 4" stroke-width="2" style="stroke:var(--th-muted)"/><text x="95" y="398" font-size="12" style="fill:var(--th-muted)">the back yard (fenced)</text><circle cx="175" cy="72" r="9" fill="none" stroke-width="2.5" style="stroke:var(--th-accent)"/><text x="190" y="76" font-size="12">the real tree</text><circle cx="330" cy="66" r="12" fill="none" stroke-width="2.5" style="stroke:var(--th-accent)"/><text x="348" y="70" font-size="12">the trash carts</text><circle cx="260" cy="340" r="6" style="fill:var(--th-accent)"/><text x="272" y="344" font-size="12">we're here</text><line x1="260" y1="340" x2="167" y2="150" stroke-width="2" style="stroke:var(--th-accent)"/><line x1="260" y1="340" x2="353" y2="150" stroke-width="2" style="stroke:var(--th-accent)"/><text x="318" y="232" font-size="12">what we see: northeast, about 45°</text><g transform="translate(470 300) rotate(-45)"><line x1="0" y1="22" x2="0" y2="-16" stroke-width="2" style="stroke:var(--th-text)"/><path d="M -6 -8 L 0 -20 L 6 -8 Z" style="fill:var(--th-text)"/></g><text x="452" y="270" font-size="12">N</text></g></svg>
+        <diagram caption="From above, roughly (not to scale), turned so we're looking straight up the page at the back of the house. North is off to the left. The real tree is a sapling out front, and the trash cans are put out front, too.">
+            <svg viewBox="0 0 520 432" role="img" aria-label="A rough overhead sketch, turned so the view runs straight up the page: we stand at the bottom center, just outside the back fence, looking across the yard at the back of the house, with its covered porch in the middle. The street curves around the front, beyond the house. Out front, small circles mark the real tree, a sapling, on the left, and the real trash cans. A north arrow points up and to the left, about 45 degrees off our view: we look northeast, and so does the sky's math." class="block h-auto w-full"><g font-size="13" style="fill:var(--th-text)"><path d="M 20 40 Q 260 -20 500 40" fill="none" stroke-width="26" style="stroke:var(--th-border);opacity:0.6"/><text x="370" y="22" style="fill:var(--th-muted)">the street</text><rect x="175" y="90" width="170" height="80" rx="4" style="fill:var(--th-accent);opacity:0.25"/><rect x="235" y="170" width="50" height="22" rx="2" style="fill:var(--th-accent);opacity:0.25"/><text x="228" y="136">the house</text><text x="292" y="186" font-size="11" style="fill:var(--th-muted)">the porch</text><rect x="95" y="150" width="330" height="225" fill="none" stroke-dasharray="6 4" stroke-width="2" style="stroke:var(--th-muted)"/><text x="95" y="398" font-size="12" style="fill:var(--th-muted)">the back yard (fenced)</text><circle cx="175" cy="72" r="9" fill="none" stroke-width="2.5" style="stroke:var(--th-accent)"/><text x="190" y="76" font-size="12">the real tree</text><circle cx="330" cy="66" r="12" fill="none" stroke-width="2.5" style="stroke:var(--th-accent)"/><text x="348" y="70" font-size="12">the real trash cans</text><circle cx="260" cy="402" r="6" style="fill:var(--th-accent)"/><text x="260" y="426" font-size="12" text-anchor="middle">we're here</text><line x1="260" y1="402" x2="160" y2="150" stroke-width="2" style="stroke:var(--th-accent)"/><line x1="260" y1="402" x2="360" y2="150" stroke-width="2" style="stroke:var(--th-accent)"/><text x="338" y="232" font-size="12">what we see: northeast, about 45°</text><g transform="translate(470 300) rotate(-45)"><line x1="0" y1="22" x2="0" y2="-16" stroke-width="2" style="stroke:var(--th-text)"/><path d="M -6 -8 L 0 -20 L 6 -8 Z" style="fill:var(--th-text)"/></g><text x="452" y="270" font-size="12">N</text></g></svg>
         </diagram>
         <list>
             <li>
@@ -475,17 +485,18 @@
                 outer quarters of it underground, as far as the math was concerned. So the sky got
                 stretched like a map of the world: the horizon flat along the treeline, north in the
                 middle, and the edges looking much further south than any real window could.
+                Stretched, but still true: every star is where it really is for the date and the
+                hour, just spread out wider.
             </li>
             <li>
                 <strong>The planets.</strong> They ride the southern sky, usually high or behind us,
                 so most of the time their real spot isn't in the picture. When one's up, it gets
-                moved into the open sky on its side: east on the right, west on the left, as high as
-                it really is.
+                moved into the open sky on its side: east on the right, west on the left.
             </li>
         </list>
         <p>
-            So there's a lot of real math in here, and then a lot of the time we ignored it. Real
-            where it's fun, storybook where the real thing gets in the way.
+            So there's a lot of real math in here, but the picture also asks you to suspend your
+            disbelief a little. Real where it's fun, storybook where the real thing gets in the way.
         </p>
 
         <heading h2 id="how-it-runs">How It Runs</heading>
@@ -502,9 +513,10 @@
                 Goldsboro, then Raleigh-Durham. If none are fresh, it leaves the picture alone.
             </li>
             <li>
-                The build script is bash and ImageMagick, and takes about four minutes to make
-                everything. The Lambda's logic is plain JavaScript with no AWS in it, so the tests
-                run in a second.
+                The build script is bash and ImageMagick, run locally. It makes the parts that don't
+                change (the backgrounds, the masks, the layers, and the steps the Lambda follows)
+                and takes about four minutes. The Lambda's logic is plain JavaScript with no AWS in
+                it, so the tests run in a second.
             </li>
         </list>
         <p>The code is all open:</p>
@@ -524,7 +536,7 @@
                     to="https://github.com/phillipsharring/phillipharrington.com/blob/main/scripts/weather-images.sh"
                     blank
                     >scripts/weather-images.sh</lnk
-                >: the build.
+                >: the local build (the backgrounds, the masks, the layers).
             </li>
             <li>
                 <lnk
@@ -535,21 +547,25 @@
             </li>
         </list>
 
+        <quote citation="The Tin Man, The Wizard of Oz">What have you learned, Dorothy?</quote>
         <heading h2 id="what-i-learned">What I Learned</heading>
         <p>
-            Ask for layers instead of pictures. Measure instead of guessing (the night tree's
-            colors, the hot grass, where the fence posts really are). When something looks like a
-            bug, check the sky first: the December shadows, the half moon that was technically
-            gibbous. And when the math says the edges of your picture are underground, change the
-            map.
+            Ask for layers instead of pictures. If you want a picture for every combination of
+            things, don't draw the combinations: draw the things, one layer each, and let a script
+            stack them, so one new thing is one drawing instead of a dozen. Better yet, let the
+            program do the stacking live, and there's no set of pictures at all.
         </p>
-        <two-dollars title="Layers make the intersections cheap">
+        <p>
+            Mostly, though, Dorothy had it right. Next time I go looking for something to make, I
+            won't look any further than my own back yard.
+        </p>
+        <two-dollars title="Ship the dumb version first">
             <p>
-                If you want a picture for every combination of things, don't draw the combinations.
-                Draw the things, one layer each, and let a script stack them, so adding one thing is
-                one drawing instead of a dozen. Better yet, let the program do the stacking live.
-                Then there's no set of pictures at all: the weather, the clock and the sky make a
-                new one every ten minutes, and it's never quite the same twice.
+                The first version was thirteen placeholder pictures and a Lambda that copied a file.
+                It was dumb, and it was live. Everything since grew out of it, one piece at a time:
+                the real art, the layers, the seasons, the moon, the stars, Santa. If I'd waited for
+                the version in my head, there'd be no picture at all. Ship the dumb one, then
+                iterate.
             </p>
         </two-dollars>
         <post-nav
