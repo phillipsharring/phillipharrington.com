@@ -28,7 +28,12 @@ src/
 └── styles/style.css           tailwind v4 + custom theme palette + selection colors
 
 public/                        static assets passed through as-is
-├── img/                       photos (name.webp + name-400.webp, some name-full.webp), logos, icons.svg
+├── img/                       page photos (name.webp + name-400.webp, some name-full.webp), logos, icons.svg,
+│   │                          og-default.jpg (the share image for pages without their own)
+│   ├── blog/                  everything a post uses: name.webp, name-400.webp, name-full.webp, name-og.jpg (1200x630)
+│   ├── php/<lesson>/          course screenshots
+│   ├── amazon/                book covers
+│   └── weather/               the weather picture's layers, parts and fallbacks
 └── favicons, manifest.json, robots.txt, browserconfig.xml
 
 assets/graphics/               source artwork (PSDs, originals); raw phone photos are gitignored
