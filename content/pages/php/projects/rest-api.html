@@ -15,7 +15,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Projects</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#projects">Projects</lnk>
+        </p>
         <heading h1 id="rest-api">REST API</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -46,7 +49,8 @@
             <li>
                 <xref to="/php/request-and-response">Request and Response</xref> and
                 <xref to="/php/expressive-response-codes"
-                    >Expressive HTTP Response Codes, and When Not to Be</xref>
+                    >Expressive HTTP Response Codes, and When Not to Be</xref
+                >
             </li>
             <li>
                 <xref to="/php/single-point-of-entry">Single Point of Entry</xref>: one file sees
@@ -96,7 +100,8 @@
             <li>
                 <strong><cde>readJson()</cde></strong> refuses a <term def="body">body</term> that
                 isn't labeled JSON, <cde>415</cde>, or isn't valid JSON, <cde>400</cde>.
-                <strong><xref to="/php/never-trust-input">Never trust input</xref></strong>: a body is whatever the caller sent, and the label on it is too.
+                <strong><xref to="/php/never-trust-input">Never trust input</xref></strong
+                >: a body is whatever the caller sent, and the label on it is too.
             </li>
         </list>
 

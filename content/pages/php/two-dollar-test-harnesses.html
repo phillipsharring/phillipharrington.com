@@ -23,7 +23,8 @@
 <article>
     <spaced>
         <p class="text-sm">
-            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; PHP Not So Basics
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#php-not-so-basics">PHP Not So Basics</lnk>
         </p>
         <heading h1 id="two-dollar-test-harnesses">Two-Dollar Test Harnesses</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
@@ -103,7 +104,8 @@ mail($_POST['email'], 'Verify your email', "Click here: {$link}");</code-block>
         <code-block example="two-dollar-test-harnesses/src/verification.php" />
         <p>
             The link will come back to your site in a <term def="request">request</term>, and
-            <strong><xref to="/php/never-trust-input">never trust input</xref></strong>: anyone can edit a <term def="url">URL</term>. The signature, made with a secret only
+            <strong><xref to="/php/never-trust-input">never trust input</xref></strong
+            >: anyone can edit a <term def="url">URL</term>. The signature, made with a secret only
             the server knows, is what proves the server wrote it. Now the harness,
             <cde>harness.php</cde>:
         </p>

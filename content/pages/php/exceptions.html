@@ -23,7 +23,8 @@
 <article>
     <spaced>
         <p class="text-sm">
-            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; PHP Not So Basics
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#php-not-so-basics">PHP Not So Basics</lnk>
         </p>
         <heading h1 id="exceptions">Exceptions and Try/Catch</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
@@ -126,7 +127,8 @@ curl -i 'http://localhost:8000/?cents=lots&amp;people=3'</code-block>
             <cde>334, 333, 333</cde>: ten dollars, three ways, adding up to the cent. Then two 400s,
             each saying what was wrong. <cde>wholeNumber()</cde> threw a <cde>BadRequest</cde>, and
             the <cde>catch</cde> around the call turned it into an answer. That's the input check,
-            and <strong><xref to="/php/never-trust-input">never trust input</xref></strong>: the <term def="query-string">query string</term> is whatever anyone typed, and
+            and <strong><xref to="/php/never-trust-input">never trust input</xref></strong
+            >: the <term def="query-string">query string</term> is whatever anyone typed, and
             <cde>filter_var()</cde> takes only a whole number in range. Now the unplanned one:
         </p>
         <!-- prettier-ignore -->
@@ -229,7 +231,8 @@ curl -i 'http://localhost:8000/?cents=lots&amp;people=3'</code-block>
         <nav aria-label="Lesson" class="flex justify-between gap-4 text-sm">
             <lnk to="/php/autoloading">&larr; Autoloading with Composer and PSR-4</lnk>
             <lnk to="/php/constants-and-statics"
-                >Next: Constants, Static Variables and Functions &rarr;</lnk>
+                >Next: Constants, Static Variables and Functions &rarr;</lnk
+            >
         </nav>
     </spaced>
 </article>

@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Database</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#database">Database</lnk>
+        </p>
         <heading h1 id="relating-tables">Relating Tables: Keys and Foreign Keys</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -189,7 +192,8 @@ docker compose run --rm php php add-book.php 99 'Nobody' 2000</code-block>
             <li>
                 <cde
                     >filter_var($id, FILTER_VALIDATE_INT, ['options' =&gt; ['min_range' =&gt;
-                    1]])</cde>
+                    1]])</cde
+                >
                 before any id goes near a query. Ids start at 1.
             </li>
         </list>

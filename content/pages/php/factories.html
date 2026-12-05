@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Various Patterns</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#patterns">Various Patterns</lnk>
+        </p>
         <heading h1 id="factories">Factories</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -162,7 +165,8 @@ docker run --rm -e MAILER=smtp -e SMTP_HOST=smtp.example.com -e SMTP_PORT=abc -v
                 <cde>getenv()</cde> with no argument returns every environment variable as an
                 <term def="array">array</term>, which is what the factory gets here. See
                 <xref to="/php/configuration-and-the-environment"
-                    >Configuration and the Environment</xref>.
+                    >Configuration and the Environment</xref
+                >.
             </li>
             <li>
                 <cde>filter_var($value, FILTER_VALIDATE_INT, ['options' =&gt; [...]])</cde> turns a

@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; PHP Basics</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#php-basics">PHP Basics</lnk>
+        </p>
         <heading h1 id="scope">Scope</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -148,7 +151,8 @@
             <li>
                 <cde>static $count = 0;</cde> inside a function keeps a value between calls.
                 <xref to="/php/constants-and-statics"
-                    >Constants, Static Variables and Functions</xref>
+                    >Constants, Static Variables and Functions</xref
+                >
                 has more.
             </li>
         </list>
@@ -158,7 +162,8 @@
         <list>
             <li>
                 <strong
-                    >A <cde>foreach</cde> with <cde>&amp;</cde> leaves a reference behind.</strong>
+                    >A <cde>foreach</cde> with <cde>&amp;</cde> leaves a reference behind.</strong
+                >
                 Use the same name in a later loop, and you overwrite the last item.
                 <cde>unset()</cde> it right after the loop.
             </li>

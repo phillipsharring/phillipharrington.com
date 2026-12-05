@@ -397,8 +397,8 @@ html {
 }
 
 /* The current page in either nav. app.js sets aria-current; screen readers announce it too. */
-#main-nav a[aria-current='page'],
-nav[aria-label='More pages'] a[aria-current='page'] {
+#main-nav a[aria-current],
+nav[aria-label='More pages'] a[aria-current] {
     color: var(--color-th-accent);
     background-color: var(--color-th-tint-strong);
     border-radius: 0.5rem;

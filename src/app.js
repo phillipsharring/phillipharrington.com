@@ -30,13 +30,24 @@ window.onReady(() => {
         }
     }
 
-    // Mark the current page in the header and footer navs
-    const here = location.pathname.replace(/\/+$/, '') || '/';
-    document.querySelectorAll('#main-nav a, nav[aria-label="More pages"] a').forEach((a) => {
-        if ((new URL(a.href).pathname.replace(/\/+$/, '') || '/') === here) {
-            a.setAttribute('aria-current', 'page');
+    // Mark the current page in the header and footer navs. A page that isn't
+    // in the nav itself marks its section instead (aria-current="true": part of
+    // it, not it): a post says so on its <article data-section="/blog">, and a
+    // page under a nav link's path (/x/y under /x) marks that link.
+    const clean = (p) => p.replace(/\/+$/, '') || '/';
+    const here = clean(location.pathname);
+    const navLinks = [...document.querySelectorAll('#main-nav a, nav[aria-label="More pages"] a')];
+    const pathOf = (a) => clean(new URL(a.href).pathname);
+    const exact = navLinks.filter((a) => pathOf(a) === here);
+    exact.forEach((a) => a.setAttribute('aria-current', 'page'));
+    if (!exact.length) {
+        const section =
+            document.querySelector('article[data-section]')?.dataset.section ||
+            navLinks.map(pathOf).find((p) => p !== '/' && here.startsWith(p + '/'));
+        if (section) {
+            navLinks.filter((a) => pathOf(a) === clean(section)).forEach((a) => a.setAttribute('aria-current', 'true'));
         }
-    });
+    }
 
     // Hamburger menu toggle
     const hamburger = document.getElementById('hamburger-menu');

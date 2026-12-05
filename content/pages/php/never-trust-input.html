@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Security</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#security">Security</lnk>
+        </p>
         <heading h1 id="never-trust-input">Never Trust Input</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -209,7 +212,8 @@
             <li>
                 <cde
                     >filter_var($value, FILTER_VALIDATE_INT, ['options' =&gt; ['min_range' =&gt; 1,
-                    'max_range' =&gt; 10]])</cde>
+                    'max_range' =&gt; 10]])</cde
+                >
                 returns the number, or <cde>false</cde>. There are filters for
                 <term def="float">floats</term>, <term def="boolean">booleans</term>, email
                 addresses, URLs and <term def="ip-address">IP addresses</term> too.

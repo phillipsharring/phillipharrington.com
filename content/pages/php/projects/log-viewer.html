@@ -15,7 +15,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Projects</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#projects">Projects</lnk>
+        </p>
         <heading h1 id="log-viewer">Log Viewer</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -197,7 +200,8 @@ curl -u 'editor:correct horse battery staple' 'http://localhost:8000/?file=app.l
             <li>
                 <strong
                     >When you can't list the files ahead of time, check where the path
-                    lands.</strong>
+                    lands.</strong
+                >
                 <cde>realpath()</cde> resolves every <cde>..</cde> and link into the real location;
                 then make sure it starts with your folder plus a slash, and refuse it otherwise.
             </li>

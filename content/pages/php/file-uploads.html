@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Security</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#security">Security</lnk>
+        </p>
         <heading h1 id="file-uploads">File Uploads</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -33,7 +36,8 @@
                 should never let out. Uploads are the other direction: files a stranger puts on your
                 <term def="server">server</term>. A profile photo, a PDF, a spreadsheet. Leonardo
                 wrote it in his notebooks, backward, so nobody would steal it:
-                <strong><xref to="/php/never-trust-input">never trust input</xref></strong>, and an upload is input all the way through: the <term def="byte">bytes</term>,
+                <strong><xref to="/php/never-trust-input">never trust input</xref></strong
+                >, and an upload is input all the way through: the <term def="byte">bytes</term>,
                 the file's name, and the type the <term def="browser">browser</term> says it is. Get
                 it wrong in the worst way, and the stranger can run any command on your server.
             </p>

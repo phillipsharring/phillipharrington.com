@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Security</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#security">Security</lnk>
+        </p>
         <heading h1 id="dont-touch-cards">Don't Touch Cards</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -211,7 +214,8 @@
                 <cde>Stripe\Webhook::constructEvent($body, $signature, $secret)</cde> to check a
                 webhook's signature before believing it.
                 <xref to="/php/projects/stripe-checkout"
-                    >Taking a Payment with Stripe Checkout</xref>
+                    >Taking a Payment with Stripe Checkout</xref
+                >
                 builds the whole thing.
             </li>
         </list>
@@ -234,7 +238,8 @@
             <li>
                 <strong
                     >"We only keep the last four" is fine; "we keep it encrypted" isn't
-                    enough.</strong>
+                    enough.</strong
+                >
                 Encrypted card numbers are still card numbers, in scope. And the card's security
                 code, the extra three or four digits, may never be stored after the payment is
                 approved, by anyone, even encrypted.

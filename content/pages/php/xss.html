@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Security</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#security">Security</lnk>
+        </p>
         <heading h1 id="xss">XSS and Escaping Output</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -170,7 +173,8 @@
             <li>
                 <cde
                     >json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS |
-                    JSON_HEX_QUOT)</cde>
+                    JSON_HEX_QUOT)</cde
+                >
                 to put a value inside a <cde>&lt;script&gt;</cde>, so a
                 <cde>&lt;/script&gt;</cde> in the data can't end your script early.
             </li>

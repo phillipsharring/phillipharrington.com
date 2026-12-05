@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Security</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#security">Security</lnk>
+        </p>
         <heading h1 id="sql-injection">SQL Injection</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -182,7 +185,8 @@
                 an allow list:
                 <cde
                     >$column = match ($_GET['sort'] ?? '') { 'email' =&gt; 'email', default =&gt;
-                    'name' };</cde>, then put <cde>$column</cde> in the SQL.
+                    'name' };</cde
+                >, then put <cde>$column</cde> in the SQL.
             </li>
             <li>
                 <strong><cde>LIKE</cde> has its own wildcards.</strong> A bound value is safe, but a

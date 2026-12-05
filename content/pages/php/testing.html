@@ -23,7 +23,8 @@
 <article>
     <spaced>
         <p class="text-sm">
-            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; PHP Not So Basics
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#php-not-so-basics">PHP Not So Basics</lnk>
         </p>
         <heading h1 id="testing">Testing</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
@@ -132,7 +133,8 @@
         <p>
             <cde>tamperedLinks()</cde> is a data provider: one test, run once for each link in the
             list. Every one is a link someone edited, or made up, and
-            <strong><xref to="/php/never-trust-input">never trust input</xref></strong>: each has to come back <cde>null</cde>. Then the welcome email, in
+            <strong><xref to="/php/never-trust-input">never trust input</xref></strong
+            >: each has to come back <cde>null</cde>. Then the welcome email, in
             <cde>tests/WelcomeTest.php</cde>, with the fake mailer:
         </p>
         <code-block example="testing/tests/WelcomeTest.php" />
@@ -212,7 +214,8 @@ Tests: 13, Assertions: 15, Failures: 1.</code-block>
             </li>
             <li>
                 <strong
-                    >Tests that need the time, the network or a database are slow and flaky.</strong>
+                    >Tests that need the time, the network or a database are slow and flaky.</strong
+                >
                 Hand those in, as in the last two lessons, and test the logic on its own. Keep a few
                 bigger tests for the wiring, and run them less often.
             </li>

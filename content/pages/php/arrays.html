@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; PHP Basics</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#php-basics">PHP Basics</lnk>
+        </p>
         <heading h1 id="arrays">Arrays</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -141,7 +144,8 @@ curl -g 'http://localhost:8000/query.php?tag[]=php&amp;tag[]=web&amp;size[shirt]
         <p>
             The second <term def="request">request</term> made <cde>$_GET['tag']</cde> a list and
             <cde>$_GET['size']</cde> a named-key array, just by putting brackets in the names. (<cde
-                >-g</cde>
+                >-g</cde
+            >
             tells curl to leave the brackets alone.) Any visitor can do that to any field.
             <strong>Never trust input:</strong> code that expects a string has to check it got one,
             as <cde>query.php</cde> does, and refuse the rest.

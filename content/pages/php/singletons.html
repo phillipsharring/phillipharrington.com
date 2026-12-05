@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Various Patterns</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#patterns">Various Patterns</lnk>
+        </p>
         <heading h1 id="singletons">Singletons</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -201,7 +204,8 @@ docker run --rm -v "$PWD":/app -w /app php:8.4-cli php after/app.php</code-block
                 <cde>Thing::doIt()</cde> calls has the same hidden dependencies, even with no
                 instance. See
                 <xref to="/php/constants-and-statics"
-                    >Constants, Static Variables and Functions</xref>.
+                    >Constants, Static Variables and Functions</xref
+                >.
             </li>
             <li>
                 <strong>"Only one" is the app's decision, not the class's.</strong> Today there's

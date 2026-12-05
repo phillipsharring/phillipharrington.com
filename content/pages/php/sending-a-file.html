@@ -23,7 +23,8 @@
 <article>
     <spaced>
         <p class="text-sm">
-            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; PHP Not So Basics
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#php-not-so-basics">PHP Not So Basics</lnk>
         </p>
         <heading h1 id="sending-a-file">Sending a File</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
@@ -92,7 +93,8 @@
         <nti>
             <p>
                 Step two is where downloads go wrong. The name in the query string is input, and
-                <strong><xref to="/php/never-trust-input">never trust input</xref></strong>. Build a <term def="path">path</term> from it, and someone will ask for
+                <strong><xref to="/php/never-trust-input">never trust input</xref></strong
+                >. Build a <term def="path">path</term> from it, and someone will ask for
                 <cde>../.env</cde>, and get it, because, as the prophecy foretold, the code forgot
                 to never trust input. Look it up in a list of the files you offer instead, and
                 anything not on the list is a 404.

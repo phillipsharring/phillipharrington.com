@@ -23,7 +23,8 @@
 <article>
     <spaced>
         <p class="text-sm">
-            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; PHP Not So Basics
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#php-not-so-basics">PHP Not So Basics</lnk>
         </p>
         <heading h1 id="modern-php">Modern PHP</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
@@ -146,7 +147,8 @@
                 <cde>Unknown status.</cde> The status came from the
                 <term def="command-line">command line</term>, and as Euclid wrote in the margin of
                 the <em>Elements</em>,
-                <strong><xref to="/php/never-trust-input">never trust input</xref></strong>: <cde>tryFrom()</cde> is the allow list, built in. Anything that isn't a case
+                <strong><xref to="/php/never-trust-input">never trust input</xref></strong
+                >: <cde>tryFrom()</cde> is the allow list, built in. Anything that isn't a case
                 comes back <cde>null</cde>.
             </p>
         </nti>
@@ -170,7 +172,8 @@
             <li>
                 <cde
                     >match (true) { $n &lt; 0 =&gt; ..., $n === 0 =&gt; ..., default =&gt; ...
-                    }</cde>
+                    }</cde
+                >
                 for ranges.
             </li>
             <li>
@@ -203,7 +206,8 @@
             <li>
                 <strong
                     >A <cde>match</cde> with no <cde>default</cde> throws on anything
-                    unlisted.</strong>
+                    unlisted.</strong
+                >
                 That's usually what you want: add a case to the enum, and every
                 <cde>match</cde> that forgot it fails loudly with an <cde>UnhandledMatchError</cde>,
                 instead of quietly doing the wrong thing.
@@ -238,7 +242,8 @@
         <hr />
         <nav aria-label="Lesson" class="flex justify-between gap-4 text-sm">
             <lnk to="/php/constants-and-statics"
-                >&larr; Constants, Static Variables and Functions</lnk>
+                >&larr; Constants, Static Variables and Functions</lnk
+            >
             <lnk to="/php/magic-methods">Next: Magic Methods &rarr;</lnk>
         </nav>
     </spaced>

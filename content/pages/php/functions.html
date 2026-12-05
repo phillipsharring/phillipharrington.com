@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; PHP Basics</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#php-basics">PHP Basics</lnk>
+        </p>
         <heading h1 id="functions">Functions</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -207,7 +210,8 @@
             <li>
                 <strong
                     >An <cde>&amp;</cde> in front of a parameter changes the caller's
-                    variable.</strong>
+                    variable.</strong
+                >
                 <cde>function add_tax(int &amp;$cents)</cde> works on the original, not a copy.
                 PHP's own <cde>sort()</cde> does this. Don't, in your own functions: return the new
                 value instead.

@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Security</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#security">Security</lnk>
+        </p>
         <heading h1 id="sessions-and-cookie-flags">Sessions and Cookie Flags</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -161,7 +164,8 @@
             <li>
                 <cde
                     >session_set_cookie_params(['secure' =&gt; true, 'httponly' =&gt; true,
-                    'samesite' =&gt; 'Lax', ...])</cde>, before <cde>session_start()</cde>. Or the same in <cde>php.ini</cde>:
+                    'samesite' =&gt; 'Lax', ...])</cde
+                >, before <cde>session_start()</cde>. Or the same in <cde>php.ini</cde>:
                 <cde>session.cookie_secure</cde>, <cde>session.cookie_httponly</cde>,
                 <cde>session.cookie_samesite</cde>.
             </li>
@@ -180,7 +184,8 @@
             <li>
                 <cde
                     >setcookie('name', $value, ['secure' =&gt; true, 'httponly' =&gt; true,
-                    'samesite' =&gt; 'Lax'])</cde>
+                    'samesite' =&gt; 'Lax'])</cde
+                >
                 for any other cookie that matters.
             </li>
         </list>

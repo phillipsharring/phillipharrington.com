@@ -23,7 +23,8 @@
 <article>
     <spaced>
         <p class="text-sm">
-            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; PHP Not So Basics
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#php-not-so-basics">PHP Not So Basics</lnk>
         </p>
         <heading h1 id="dependency-injection">Dependency Injection</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
@@ -141,7 +142,8 @@
         <code-block example="dependency-injection/src/Welcome.php" />
         <p>
             The address and name came from a signup <term def="form">form</term>, so they're input,
-            and <strong><xref to="/php/never-trust-input">never trust input</xref></strong>: the address has to be an address, and line breaks are taken out of the name before it
+            and <strong><xref to="/php/never-trust-input">never trust input</xref></strong
+            >: the address has to be an address, and line breaks are taken out of the name before it
             goes near an email. Now wire it by hand, in <cde>by-hand.php</cde>:
         </p>
         <code-block example="dependency-injection/by-hand.php" />

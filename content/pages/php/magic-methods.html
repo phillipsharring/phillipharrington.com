@@ -23,7 +23,8 @@
 <article>
     <spaced>
         <p class="text-sm">
-            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; PHP Not So Basics
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#php-not-so-basics">PHP Not So Basics</lnk>
         </p>
         <heading h1 id="magic-methods">Magic Methods</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
@@ -55,7 +56,9 @@
                 <term def="string">string</term>, in <cde>echo</cde> or <cde>"{$money}"</cde>.
             </li>
             <li>
-                <strong><cde>__get()</cde></strong>, <strong><cde>__set()</cde></strong>, <strong><cde>__isset()</cde></strong> and <strong><cde>__unset()</cde></strong>
+                <strong><cde>__get()</cde></strong
+                >, <strong><cde>__set()</cde></strong
+                >, <strong><cde>__isset()</cde></strong> and <strong><cde>__unset()</cde></strong>
                 when code reads, writes, checks or removes a property that doesn't exist, or that it
                 isn't allowed to see.
             </li>
@@ -213,7 +216,8 @@
                 <cde>unserialize()</cde> on data from outside can build objects of your classes and
                 trigger their <cde>__wakeup()</cde>, <cde>__unserialize()</cde> and
                 <cde>__destruct()</cde>.
-                <strong><xref to="/php/never-trust-input">Never trust input</xref></strong>: use <cde>json_decode()</cde> for anything that came from outside.
+                <strong><xref to="/php/never-trust-input">Never trust input</xref></strong
+                >: use <cde>json_decode()</cde> for anything that came from outside.
             </li>
         </list>
 

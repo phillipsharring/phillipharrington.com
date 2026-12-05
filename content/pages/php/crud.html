@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Various Patterns</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#patterns">Various Patterns</lnk>
+        </p>
         <heading h1 id="crud">CRUD</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -204,7 +207,8 @@ curl -i -X DELETE http://localhost:8000/notes/1</code-block>
             </li>
             <li>
                 <strong>Delete is forever.</strong> Many apps "<term def="soft-delete"
-                    >soft delete</term>" instead: a <cde>deleted_at</cde> <term def="column">column</term>, set rather
+                    >soft delete</term
+                >" instead: a <cde>deleted_at</cde> <term def="column">column</term>, set rather
                 than removed, and every Read that leaves those rows out. It's kinder to people who
                 click the wrong button.
             </li>

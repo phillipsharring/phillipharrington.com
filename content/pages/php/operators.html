@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; PHP Basics</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#php-basics">PHP Basics</lnk>
+        </p>
         <heading h1 id="operators">Operators</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -235,7 +238,8 @@ curl 'http://localhost:8000/code.php?code=0'</code-block>
             <li>
                 <strong
                     ><cde>and</cde> and <cde>or</cde> aren't <cde>&amp;&amp;</cde> and
-                    <cde>||</cde>.</strong>
+                    <cde>||</cde>.</strong
+                >
                 They bind looser than <cde>=</cde>, so <cde>$ok = false or true;</cde> leaves
                 <cde>$ok</cde> false. Use the symbols.
             </li>
@@ -258,7 +262,8 @@ curl 'http://localhost:8000/code.php?code=0'</code-block>
                 one line:
                 <cde
                     >usort($people, fn($a, $b) =&gt; [$a['last'], $a['first']] &lt;=&gt;
-                    [$b['last'], $b['first']]);</cde>. Swap <cde>$a</cde> and <cde>$b</cde> on one side to sort that key backwards.
+                    [$b['last'], $b['first']]);</cde
+                >. Swap <cde>$a</cde> and <cde>$b</cde> on one side to sort that key backwards.
             </p>
         </two-dollars>
 

@@ -22,7 +22,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Security</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#security">Security</lnk>
+        </p>
         <heading h1 id="rate-limiting">Rate Limiting</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -140,7 +143,8 @@ curl --data-urlencode 'email=alice@example.com' --data-urlencode 'password=tigge
             <li>
                 <cde
                     >SELECT COUNT(*) ... WHERE `email` = ? AND `failed_at` &gt; NOW() - INTERVAL 15
-                    MINUTE</cde>, with an index that starts with the <term def="column">column</term> you count by.
+                    MINUTE</cde
+                >, with an index that starts with the <term def="column">column</term> you count by.
             </li>
             <li>
                 <cde>http_response_code(429)</cde> and <cde>header('Retry-After: 900')</cde> when
@@ -163,7 +167,8 @@ curl --data-urlencode 'email=alice@example.com' --data-urlencode 'password=tigge
                 <cde>REMOTE_ADDR</cde> behind a CDN, and fifty failures from anyone locks out
                 everyone. Count by the first <cde>X-Forwarded-For</cde> entry, and anyone can claim
                 a new address with every guess.
-                <strong><xref to="/php/never-trust-input">Never trust input</xref></strong>; headers are input.
+                <strong><xref to="/php/never-trust-input">Never trust input</xref></strong
+                >; headers are input.
             </li>
             <li>
                 <strong>A per-account limit is also a way to lock someone out.</strong> Anyone can

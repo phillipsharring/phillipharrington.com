@@ -15,7 +15,10 @@
 </page-head>
 <article>
     <spaced>
-        <p class="text-sm"><lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Projects</p>
+        <p class="text-sm">
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#projects">Projects</lnk>
+        </p>
         <heading h1 id="queues">Queues</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
 
@@ -119,7 +122,8 @@
         </p>
         <code-block example="project-queues/src/WelcomeEmail.php" />
         <p>
-            <strong><xref to="/php/never-trust-input">Never trust input</xref></strong>, even when it comes back out of your own <term def="database">database</term>. The
+            <strong><xref to="/php/never-trust-input">Never trust input</xref></strong
+            >, even when it comes back out of your own <term def="database">database</term>. The
             address went in from a <term def="form">form</term>; it might have been written by a
             different version of your code, or by hand. Check it again where it's used.
         </p>

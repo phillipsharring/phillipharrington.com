@@ -23,7 +23,8 @@
 <article>
     <spaced>
         <p class="text-sm">
-            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo; Web Server Basics
+            <lnk to="/php">Web Nerdism w/ PHP 101</lnk> &rsaquo;
+            <lnk to="/php#web-server-basics">Web Server Basics</lnk>
         </p>
         <heading h1 id="how-php-runs">How PHP Actually Runs: nginx and PHP-FPM</heading>
         <byline date="Nov 2026">Phillip Harrington</byline>
@@ -214,7 +215,8 @@ curl -I http://localhost:8000/style.css</code-block>
                     <cde>try_files $uri =404</cde> in the PHP block stops an old trick, where a path
                     like <cde>/uploads/cat.jpg/x.php</cde> got an uploaded image run as PHP. Uploads
                     are input, and, as I may have mentioned,
-                    <strong><xref to="/php/never-trust-input">never trust input</xref></strong>; this one line keeps them from running.
+                    <strong><xref to="/php/never-trust-input">never trust input</xref></strong
+                    >; this one line keeps them from running.
                 </nti>
             </li>
             <li>
@@ -249,7 +251,8 @@ curl -I http://localhost:8000/style.css</code-block>
         <nav aria-label="Lesson" class="flex justify-between gap-4 text-sm">
             <lnk to="/php/access-and-error-logs">&larr; Access and Error Logs</lnk>
             <lnk to="/php/configuration-and-the-environment"
-                >Next: Configuration and the Environment &rarr;</lnk>
+                >Next: Configuration and the Environment &rarr;</lnk
+            >
         </nav>
     </spaced>
 </article>
