@@ -9,6 +9,8 @@
      amzn to="..." img="amazon/accelerate" w="240" h="360" title="Accelerate"
      (empty). img is under /img/ without .webp; the covers are 240 wide, shown
      at about half that. The paragraph names the book; the cover just links.
+     plain: a cutout (gear, not a book), so no border or shadow; it also wants
+     a 480-wide name-480.webp for sharp screens.
 
      Either way the link opens in a new tab and is marked sponsored (Google's
      rel for paid links); the cover says it's an affiliate link in small print,
@@ -17,14 +19,22 @@
 <!-- prettier-ignore -->
 [[#if img]]<figure class="float-right mt-1 ml-5 mb-2 w-24 sm:w-28">
     <a href="[[to]]" rel="sponsored nofollow noopener" target="_blank" class="group block" title="[[title]], on Amazon (affiliate link)">
-        <img
+        [[#if plain]]<img
+            src="/img/[[img]].webp"
+            srcset="/img/[[img]].webp 1x, /img/[[img]]-480.webp 2x"
+            width="[[w]]"
+            height="[[h]]"
+            alt="[[title]], on Amazon"
+            loading="lazy"
+            class="w-full transition-transform duration-200 group-hover:-translate-y-0.5"
+        />[[else]]<img
             src="/img/[[img]].webp"
             width="[[w]]"
             height="[[h]]"
             alt="The cover of [[title]], on Amazon"
             loading="lazy"
             class="border-th-border-strong w-full rounded border shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5"
-        />
+        />[[/if]]
     </a>
     <figcaption class="text-th-muted mt-1 text-center text-xs leading-tight">Affiliate link</figcaption>
 </figure>[[else]]<a href="[[to]]" rel="sponsored nofollow noopener" target="_blank" title="On Amazon (affiliate link)" class="link-themed text-th-accent font-normal underline underline-offset-2 transition-colors duration-200">[[slot]]</a>[[/if]]
