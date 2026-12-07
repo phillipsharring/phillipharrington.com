@@ -1,0 +1,55 @@
+<layout name="default" title="No Magic" />
+<article>
+    <p>
+        seed, 2026-12-07. working title. Handlr's principles page as a post: what i believe about
+        frameworks, and why mine looks the way it does. source:
+        <lnk to="https://handlr.dev/principles" blank>Handlr Principles</lnk>
+        (~/Sites/handlr/mono/docs/principles.md).
+    </p>
+    <p>
+        the hook: on 2026-12-01 Taylor Otwell released Laravel Rust, a new framework next to Laravel
+        PHP (which keeps going). per the coverage, it dropped facades, dynamic properties and
+        $fillable, because they make no sense in Rust. Handlr never had them. no magic, no facades,
+        constructor injection, one shape in. Rust didn't force that on Handlr; it's just what i
+        think is right. (check the coverage claim against Laravel's own posts before publishing.)
+    </p>
+    <p>the principles that carry the post, maybe four or five, not the whole page:</p>
+    <list>
+        <li>
+            explicit over magic. to know what a route does, read its pipe list. to know what a pipe
+            needs, read its constructor.
+        </li>
+        <li>boring over clever. "cleverness is a loan against the next person to open the file."</li>
+        <li>
+            the code teaches you how to use it. errors name the value and the expected shape: fact,
+            why, fix.
+        </li>
+        <li>
+            no query builder. learn some SQL. (the page doesn't say it that bluntly. the post can.)
+            a fluent builder approximates SQL and leaks the moment a query gets interesting.
+        </li>
+        <li>
+            authorization is structural: a forgotten check is an IDOR bug, so make the check
+            unforgettable.
+        </li>
+    </list>
+    <p>
+        the war story, and it's honest: in Nov 2026 Reuse Lists found that Handlr let the request
+        body override the route's id. PATCH /checklists/{mine} with {"id": "{yours}"} renamed
+        someone else's list. the policy checked the URL; the handler used the body. patched in the
+        app the same day, fixed in the framework on 2026-12-07 (route params now beat the body,
+        with tests). no magic means you can see exactly where it went wrong, and fix it in one
+        place. structural safety is only as good as the structure.
+    </p>
+    <p>
+        to figure out: who it's for (developers tired of memorizing conventions? people curious
+        after Laravel Rust?). how much Handlr pitch vs. how much "here's what i believe." the
+        "kindred spirits" line (Rust, Go, Elm) might be the ending. link the obsolete feeling
+        or not? maybe a companion: "Laravel Went to Rust. I'm Staying."
+    </p>
+    <p>
+        panel notes: Greenspun wants the IDOR scar up front. Sivers: one line that says it all
+        ("no magic" might be the whole tagline). Agent Smith: the principles page leans on em
+        dashes and "X, not Y" shapes; the post shouldn't.
+    </p>
+</article>
