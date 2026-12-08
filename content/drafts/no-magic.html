@@ -19,18 +19,33 @@
             explicit over magic. to know what a route does, read its pipe list. to know what a pipe
             needs, read its constructor.
         </li>
-        <li>boring over clever. "cleverness is a loan against the next person to open the file."</li>
+        <li>
+            boring over clever. (the "cleverness is a loan" line got cut from the principles page on
+            2026-12-08 as too aphoristic. the page now says: somebody has to read the clever one
+            later, often you, six months on, and they pay for it then.)
+        </li>
         <li>
             the code teaches you how to use it. errors name the value and the expected shape: fact,
             why, fix.
         </li>
         <li>
             no query builder. learn some SQL. (the page doesn't say it that bluntly. the post can.)
-            a fluent builder approximates SQL and leaks the moment a query gets interesting.
+            a query builder only imitates SQL, and the imitation stops being enough the moment a
+            query gets interesting; then you're fighting the builder for SQL you could have just
+            written.
         </li>
         <li>
-            authorization is structural: a forgotten check is an IDOR bug, so make the check
-            unforgettable.
+            authorization goes on the route: a forgotten check is an IDOR bug, so the check goes on
+            the route. (was "make the check unforgettable." walked back on 2026-12-08: the framework
+            can't check what you didn't declare. a handler can still findById() on its own and
+            skip the policy, and that route has no wall. say that out loud in the post; it's the
+            honest version, and it sets up the war story.) define IDOR in one line for readers:
+            change /checklists/41 to /checklists/42 and get somebody else's list.
+        </li>
+        <li>
+            one shape in, and it fails loud. the Postel's law answer ("be liberal in what you
+            accept") is good post material: Postel was writing about network protocols, where you
+            can't fix the other side's code. a framework is called from your code, which you can.
         </li>
     </list>
     <p>
@@ -42,6 +57,26 @@
         place. structural safety is only as good as the structure.
     </p>
     <p>
+        second story, maybe the better one: count() vs. counted rows. at an old job i had an
+        exists() on the base gateway, and a little SQL layer where one base query (SELECT id, name
+        FROM posts WHERE user_id = ?) answered "which", "how many" and "any at all", so they could
+        never disagree. it replaced a million inline queries that sometimes didn't match: "we
+        counted and found none, but selected and there were ten." Handlr's count() took a
+        COUNT(*) query you wrote, because i didn't know wrapping SQL in a subquery was a thing.
+        on 2026-12-08 count() became the real thing (SELECT COUNT(*) FROM (your query)), with a
+        new exists(). no SQL parsing, no dialect engine. and it fails loud: hand it a COUNT(*)
+        query and it throws instead of quietly returning 1. the ecosystem check found 7 calls
+        that would have returned 1, including a mail throttle and a collaborator cap. (don't
+        name the old employer in the post; the repo is public.)
+    </p>
+    <p>
+        third thing, a theme more than a story: rewriting the principles page in plain English,
+        with a code example for every principle, found real bugs. the Table doc comment documented
+        an argument order the code already rejected. the Kernel quietly overwrote a module's
+        change recorder and an app's session transport. count() didn't count what you'd expect.
+        explaining a thing plainly is a code review. "show me the code" keeps you honest.
+    </p>
+    <p>
         to figure out: who it's for (developers tired of memorizing conventions? people curious
         after Laravel Rust?). how much Handlr pitch vs. how much "here's what i believe." the
         "kindred spirits" line (Rust, Go, Elm) might be the ending. link the obsolete feeling
@@ -49,7 +84,9 @@
     </p>
     <p>
         panel notes: Greenspun wants the IDOR scar up front. Sivers: one line that says it all
-        ("no magic" might be the whole tagline). Agent Smith: the principles page leans on em
-        dashes and "X, not Y" shapes; the post shouldn't.
+        ("no magic" might be the whole tagline). Agent Smith: the principles page leaned on em
+        dashes and "X, not Y" shapes; it got a cleanup pass on 2026-12-08, and the post shouldn't
+        bring them back. the page now has a not-this/this code pair for every principle; the post
+        could steal one or two (the IDOR pair is the obvious one).
     </p>
 </article>
